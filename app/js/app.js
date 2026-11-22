@@ -1233,6 +1233,7 @@ function traceScreen(o){
   const font=fontOf(st); const text=o.layoutFn?o.text:font.transform(o.text);
   const escolar=st.cfg.font==="cursiva";
   const ordered=o.layoutFn ? true : escolar ? ESCOLAR.supports(text) : TRAZOS.supports(text);
+  const startMsg=o.blank?"Escribe en la pauta y pulsa «He terminado»":ordered?"Empieza en el punto verde y sigue la flecha":"Repasa la letra con el dedo";
   const showWord=o.word && (st.helps.picto || o.lvl>1 || o.blank);
   h(`${topBar((o.progress?"Escribir · ":"")+esc(o.title),true)}
   <div class="main trace-main">
@@ -1244,8 +1245,9 @@ function traceScreen(o){
           <button class="btn primary" data-say>${ICON.speaker}<span>Escuchar</span></button>
           ${ordered&&!o.blank?`<button class="btn" data-demo>${ICON.play}<span>Ver cómo se hace</span></button>`:""}
           <button class="btn" data-clear>${ICON.eraser}<span>Borrar</span></button>
-          ${ordered?"":`<button class="btn ok" data-check>${ICON.check}<span>He terminado</span></button>`}
-          <div class="side-card status"><div class="meter"><i data-meter></i></div><div class="hint" data-msg>${o.blank?"Empieza en el punto verde":ordered?"Empieza en el punto verde y sigue la flecha":"Repasa la letra con el dedo"}</div></div>
+          ${o.blank?`<button class="btn" data-hint>${ICON.eye}<span>Pista</span></button>`:""}
+          ${ordered&&!o.blank?"":`<button class="btn ok" data-check>${ICON.check}<span>He terminado</span></button>`}
+          <div class="side-card status"><div class="meter"><i data-meter></i></div><div class="hint" data-msg>${startMsg}</div></div>
         </div>
       </div>
       <div class="trace-board">${text.replace(/ /g,"").length>3&&!o.layoutFn?`<div class="rotate-hint">📱↻ Gira el móvil para escribir más grande</div>`:""}<canvas data-guide></canvas><canvas data-demo-c></canvas><canvas data-ink></canvas></div>
@@ -1267,13 +1269,14 @@ function traceScreen(o){
   };
   const opts={text,guide:app.querySelector("[data-guide]"),ink:app.querySelector("[data-ink]"),demo:app.querySelector("[data-demo-c]"),
     tol,colors,onProgress,onSuccess,say:m=>tts(m),still:sens,fontCss:font.css,layout:o.layoutFn||(escolar?ESCOLAR.layout:null),blank:!!o.blank};
-  const eng=ordered?createStrokeEngine(opts):createCoverageEngine(opts);
+  const eng=o.blank?createFreeEngine(opts):ordered?createStrokeEngine(opts):createCoverageEngine(opts);
   startPending({area:"escritura",lvl:o.lvl,act:o.act,item:o.item||o.text,getTries:()=>eng.errors});
   let touched=false;
   app.querySelector("[data-ink]").addEventListener("pointerdown",()=>{ touched=true; if(S.pending) S.pending.touched=true; });
   bindBack(()=>{ cleanup(); o.onBack(); });
   app.querySelector("[data-say]").onclick=o.speak;
-  app.querySelector("[data-clear]").onclick=()=>{ eng.clear(); msg.textContent=ordered?"Empieza en el punto verde y sigue la flecha":"Repasa la letra con el dedo"; };
+  app.querySelector("[data-clear]").onclick=()=>{ eng.clear(); msg.textContent=startMsg; };
+  const hb=app.querySelector("[data-hint]"); if(hb) hb.onclick=()=>{ eng.hint(); msg.textContent="Fíjate bien… ¡ahora tú!"; };
   const ch=app.querySelector("[data-check]"); if(ch) ch.onclick=()=>eng.check(true);
   const dm=app.querySelector("[data-demo]"); if(dm) dm.onclick=()=>eng.demo();
   let first=true;

@@ -432,6 +432,116 @@ function createStrokeEngine(o) {
    Se comprueba que el dedo recorre toda la letra, zona a zona,
    sin salirse demasiado. No comprueba el orden de los trazos.
    ========================================================= */
+/* =========================================================
+   ESCRITURA LIBRE (copia, dictado, completa): sin camino que seguir.
+   El niño escribe a su manera (en el orden y con los trazos que quiera) sobre la pauta y pulsa «He terminado».
+   Se compara la FORMA: se ajusta lo escrito al tamaño y sitio del modelo (se perdona escribir más grande,
+   más pequeño o desplazado) y se mira cuánto del modelo está cubierto y cuánto de lo escrito cae cerca del modelo,
+   también letra a letra (por columnas) para que no falte ninguna.
+   ========================================================= */
+function createFreeEngine(o) {
+  const L = (o.layout || TRAZOS.layout)(o.text);
+  const C = Object.assign({ ink: "#3C7DD9", done: "#2E9E5B", hint: "#E3DDF0", lines: ["#D9D2E6", "#8FB7F0", "#4E8FE8"] }, o.colors || {});
+  const tk = (o.tol && o.tol.k) || 1;
+  let W = 0, H = 0, u = 1, ox = 0, oy = 0, target = [], strokes = [], cur = null, active = null, finished = false, tries = 0, hintOn = false, hintT = 0;
+  const nLetters = Math.max(1, [...o.text].filter(c => c !== " ").length);
+  function geometry() {
+    const bw = Math.max(1, L.maxX - L.minX), bh = L.maxY - L.minY;
+    u = Math.min(H * .84 / bh, W * .86 / bw, H / 120 * 1.15);
+    ox = (W - bw * u) / 2 - L.minX * u; oy = (H - bh * u) / 2 - L.minY * u;
+    target = L.strokes.map(s => s.pts.map(([x, y]) => [ox + x * u, oy + y * u]));
+    window.__free = { target, text: o.text, get strokes() { return strokes; }, u };
+  }
+  const resample = (pts, step) => { if (!pts.length) return []; const out = [pts[0]];
+    for (let i = 1; i < pts.length; i++) { const a = out[out.length - 1], b = pts[i]; const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (d < step) { if (i === pts.length - 1) out.push(b); continue; } const n = Math.floor(d / step);
+      for (let j = 1; j <= n; j++) out.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); }
+    return out; };
+  const brush = () => Math.max(8, 7 * u);
+  function line(ctx, pts) { if (!pts.length) return; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); if (pts.length === 1) ctx.lineTo(pts[0][0] + .1, pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke(); }
+  function drawGuide() {
+    const g = o.guide.getContext("2d"); g.clearRect(0, 0, W, H); g.lineCap = "round"; g.lineJoin = "round";
+    [[0, C.lines[0], [10, 10]], [50, C.lines[1], [14, 10]], [100, C.lines[2], []], [140, C.lines[0], [10, 10]]].forEach(([y, c, d]) => {
+      const Y = oy + y * u; g.beginPath(); g.setLineDash(d); g.strokeStyle = c; g.lineWidth = 3; g.moveTo(W * .03, Y); g.lineTo(W * .97, Y); g.stroke(); });
+    g.setLineDash([]);
+    if (hintOn) { g.strokeStyle = C.hint; g.lineWidth = 13 * u; target.forEach(s => line(g, s)); }
+  }
+  function drawInk() { const c = o.ink.getContext("2d"); c.clearRect(0, 0, W, H); c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = finished ? C.done : C.ink; c.lineWidth = brush(); strokes.forEach(s => line(c, s)); }
+  const bbox = P => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; P.forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); return { x0: a, y0: b, x1: c, y1: d, w: c - a, h: d - b, cx: (a + c) / 2, cy: (b + d) / 2 }; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function evaluate() {
+    const step = 2.5 * u;
+    const T = target.flatMap(s => resample(s, step)); let I = strokes.flatMap(s => resample(s, step));
+    if (I.length < 4) return null;
+    const tb = bbox(T), ib = bbox(I);
+    // se ajusta al modelo: escala vertical (0,55×–1,8×) y horizontal algo libre respecto a la vertical
+    const sy = clamp(tb.h / Math.max(ib.h, 8 * u), .55, 1.8), sx = clamp(tb.w / Math.max(ib.w, 8 * u), sy * .65, sy * 1.5);
+    I = I.map(([x, y]) => [(x - ib.cx) * sx + tb.cx, (y - ib.cy) * sy + tb.cy]);
+    const FC = window.__FREE_CFG || {}; const r = (FC.r || 10.5) * u * tk, r2 = r * r;
+    // rejilla para buscar vecinos rápido
+    const grid = (P) => { const G = new Map(); P.forEach(p => { const k = Math.floor(p[0] / r) + "," + Math.floor(p[1] / r); (G.get(k) || G.set(k, []).get(k)).push(p); }); return G; };
+    const near = (G, p) => { const gx = Math.floor(p[0] / r), gy = Math.floor(p[1] / r);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L2 = G.get((gx + a) + "," + (gy + b)); if (L2) for (const q of L2) if ((q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 <= r2) return true; } return false; };
+    // Ajuste fino letra a letra: cada columna (una por letra) puede moverse un poco por su cuenta,
+    // porque los niños no separan las letras igual que el modelo
+    const colOf = x => clamp(Math.floor((x - tb.x0) / Math.max(1, tb.w) * nLetters), 0, nLetters - 1);
+    const TC = Array.from({ length: nLetters }, () => []), IC = Array.from({ length: nLetters }, () => []);
+    T.forEach(p => TC[colOf(p[0])].push(p)); I.forEach(p => IC[colOf(p[0])].push(p));
+    const cw = tb.w / nLetters;
+    let hit = 0, good = 0, inkN = 0; const segs = [];
+    for (let c = 0; c < nLetters; c++) {
+      const Tc = TC[c]; if (!Tc.length) continue;
+      // tinta que puede pertenecer a esta letra: su columna y medio vecino a cada lado
+      const x0 = tb.x0 + c * cw - cw * .5, x1 = tb.x0 + (c + 1) * cw + cw * .5;
+      const Ic = I.filter(p => p[0] >= x0 && p[0] <= x1);
+      let best = null;
+      for (let dx = -12; dx <= 12; dx += 4) for (let dy = -8; dy <= 8; dy += 4) {
+        const S2 = Ic.map(([x, y]) => [x + dx * u, y + dy * u]); const G = grid(S2);
+        let h = 0; Tc.forEach(p => { if (near(G, p)) h++; });
+        const rec = h / Tc.length; if (!best || rec > best.rec) best = { rec, h, dx, dy };
+      }
+      hit += best.h; segs.push(best.rec);
+      // precisión: la tinta propia de la columna, con el mismo desplazamiento, ¿cae cerca del modelo?
+      const own = IC[c].map(([x, y]) => [x + best.dx * u, y + best.dy * u]); const GT = grid(T);
+      own.forEach(p => { if (near(GT, p)) good++; }); inkN += own.length;
+    }
+    const recall = hit / T.length, precision = inkN ? good / inkN : 0;
+    const minSeg = segs.length ? Math.min(...segs) : recall;
+    window.__lastFree = { recall, precision, minSeg };
+    return { recall, precision, minSeg, acc: Math.round(clamp((recall + precision) * 50 - (1 - minSeg) * 20, 20, 100)) };
+  }
+  function check(manual) {
+    if (finished) return;
+    if (!strokes.length) { if (manual) { o.onProgress(0, "Primero escribe en la pauta"); o.say && o.say("Primero escribe"); } return; }
+    if (!manual) return;
+    const R = evaluate(); if (!R) { o.onProgress(0, "Escribe un poco más grande"); return; }
+    const FC = window.__FREE_CFG || {}; const need = FC.need || .88, seg = FC.seg || .6;
+    if (R.recall >= need && R.precision >= need && R.minSeg >= seg) { finished = true; hintOn = false; drawGuide(); drawInk(); o.onProgress(1, ""); return o.onSuccess(R.acc, tries); }
+    tries++;
+    const frac = Math.min(1, Math.min(R.recall, R.precision) / need);
+    if (R.minSeg < seg && R.recall >= .55) { o.onProgress(frac, "¡Casi! Falta una parte o una letra."); o.say && o.say("Casi. Falta una parte"); }
+    else if (R.precision < need && R.recall >= need) { o.onProgress(frac, "Sobra algo. Borra y prueba otra vez."); o.say && o.say("Sobra algo. Prueba otra vez"); }
+    else { o.onProgress(frac, "No se parece mucho. Mira el modelo y prueba otra vez."); o.say && o.say("Prueba otra vez"); }
+  }
+  const pos = e => { const r = o.ink.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  function down(e) { if (finished || active !== null || isPalm(e)) return; active = e.pointerId; try { o.ink.setPointerCapture(e.pointerId); } catch (_) { } cur = [pos(e)]; strokes.push(cur); drawInk(); o.onProgress(Math.min(.9, strokes.length * .12), "Cuando acabes, pulsa «He terminado»"); }
+  function move(e) { if (e.pointerId !== active || !cur) return; const p = pos(e), l = cur[cur.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 2) return; cur.push(p);
+    const c = o.ink.getContext("2d"); c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = C.ink; c.lineWidth = brush(); c.beginPath(); c.moveTo(l[0], l[1]); c.lineTo(p[0], p[1]); c.stroke(); }
+  function up(e) { if (e.pointerId !== active) return; active = null; cur = null; }
+  const ev = [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]];
+  ev.forEach(([n, f]) => o.ink.addEventListener(n, f));
+  return {
+    resize(w, h) { const sx = W ? w / W : 1, sy = H ? h / H : 1; W = w; H = h; const dpr = window.devicePixelRatio || 1;
+      [o.guide, o.ink, o.demo].forEach(c => { c.width = W * dpr; c.height = H * dpr; c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0); });
+      strokes = strokes.map(s => s.map(([x, y]) => [x * sx, y * sy])); geometry(); drawGuide(); drawInk(); },
+    clear() { if (finished) return; if (strokes.length) tries++; strokes = []; drawInk(); o.onProgress(0, ""); },
+    // Pista: el modelo aparece unos segundos en la pauta, muy clarito (cuenta como un intento)
+    hint() { if (finished) return; tries++; hintOn = true; drawGuide(); clearTimeout(hintT); hintT = setTimeout(() => { hintOn = false; drawGuide(); }, 3500); },
+    check, hasDemo: false, demo() { return Promise.resolve(); },
+    destroy() { clearTimeout(hintT); ev.forEach(([n, f]) => o.ink.removeEventListener(n, f)); },
+    get errors() { return tries; }, get finished() { return finished; }
+  };
+}
 function createCoverageEngine(o) {
   // o: {text, fontCss, guide, ink, demo, tol:{cover,cell,out,k}, colors, onProgress, onSuccess}
   const tol = o.tol; const text = o.text;
