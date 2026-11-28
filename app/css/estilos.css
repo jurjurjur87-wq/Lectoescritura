@@ -999,3 +999,5 @@ body.sensible .xp-dg .a-grow,body.sensible .xp-dg .a-slide,body.sensible .xp-dg 
 .xp h4{margin-bottom:.3em}
 .xp-steps.two .s5{display:flex;align-items:center;gap:1.2em}
 .xp-steps.two .s5 h4{margin:0}
+.m-expr.bad{color:var(--bad)}
+.m-expr.shake{animation:shake .45s}

@@ -561,9 +561,14 @@ function actMath(it, ctx) {
   // Operación
   const sel = p.ops.map(() => null);
   const exEl = app.querySelector("[data-expr]");
+  // En la resta y la división el orden importa (no son conmutativas): primero el total o lo que se reparte
+  const [ordA, , ordB] = opNums(p);
+  const reversed = () => { if (sel.length !== 1 || !["−", ":"].includes(sel[0]) || sel[0] !== p.ops[0]) return false;
+    const vs = picked.map(k => p.v[k]), ia = vs.indexOf(ordA), ib = vs.indexOf(ordB); return ordA !== ordB && ia >= 0 && ib >= 0 && ib < ia; };
   function paintExpr() { if (!exEl) return;
     if (sel.length === 1 && sel[0] && picked.length >= 2) exEl.textContent = picked.map(k => fmt(p.v[k])).join(` ${sel[0]} `) + " = ?";
-    else exEl.textContent = ""; }
+    else exEl.textContent = "";
+    exEl.classList.toggle("bad", reversed()); }
   app.querySelectorAll(".m-opb").forEach(b => b.onclick = () => { if (locked) return; const i = +b.dataset.slot; sel[i] = b.dataset.op;
     app.querySelectorAll(`.m-opb[data-slot="${i}"]`).forEach(x => x.classList.toggle("on", x === b)); paintExpr(); });
   // Solución: teclado
@@ -585,7 +590,14 @@ function actMath(it, ctx) {
     if (locked) return;
     if (!L1 && sel.some(x => !x)) { toast(p.ops.length > 1 ? "Elige las dos operaciones" : "Elige la operación"); speak([{ t: "Elige la operación" }]); return; }
     if (vals.some(v => v === "")) { toast("Escribe la solución"); speak([{ t: "Escribe la solución" }]); return; }
-    const opsOk = L1 || [...sel].sort().join() === [...p.ops].sort().join();
+    const opsOk = L1 || sel.join() === p.ops.join();   // también el orden de las operaciones en los retos
+    if (opsOk && reversed()) {      // números al revés: 36 − 84 o 4 : 84
+      tries++; if (S.pending) S.pending.tries = tries;
+      const msg = sel[0] === "−" ? `En la resta, primero va el número mayor: ${fmt(ordA)} menos ${fmt(ordB)}` : `En la división, primero va lo que se reparte: ${fmt(ordA)} entre ${fmt(ordB)}`;
+      exEl.classList.remove("shake"); void exEl.offsetWidth; exEl.classList.add("shake");
+      toast(msg.replace(" menos ", " − ").replace(" entre ", " : ")); speak([{ t: msg }]);
+      if (tries >= 3) { locked = true; record("mates", lvl, it.key, tries + 1, 0, performance.now() - t0, it.act); setTimeout(() => explain(p, ctx, false, false), 1400); }
+      return; }
     const ansOk = vals.every((v, i) => +v === [].concat(p.ans)[i]);
     if (opsOk && ansOk) {
       locked = true; app.querySelectorAll(".m-field").forEach(f => f.classList.add("ok"));
