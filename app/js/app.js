@@ -203,7 +203,9 @@ function stressWord(w){
   if(j<0) return w;
   pos+=j; return w.slice(0,pos)+(ACCV[w[pos]]||w[pos])+w.slice(pos+1);
 }
-const voiceText=t=>String(t).replace(/[A-Za-zÁÉÍÓÚáéíóúÑñÜü]+/g,stressWord);
+// Los signos de apertura (¿ ¡) se quitan solo para la voz: algunas voces cortan la entonación al encontrarlos;
+// la de pregunta o exclamación la marca el signo final (?) (!), que se deja.
+const voiceText=t=>String(t).replace(/[¿¡]/g,"").replace(/[A-Za-zÁÉÍÓÚáéíóúÑñÜü]+/g,stressWord);
 // Nombres de letras para la voz: «be», «de», «te», «a», «i»… se leen a veces en inglés («bi», «ti», «ei») aunque vayan
 // dentro de una frase. Con tilde (bé, dé, té, á, í) la voz los dice en español. En pantalla no cambia nada.
 const LV=l=>{ const n=LETTER_NAMES[l]||l; return /^[^aeiouáéíóú]*[aeiou][^aeiouáéíóú]*$/.test(n)?sylVoice(n):n; };
@@ -2377,6 +2379,9 @@ function tabSettings(body){
     ${opt("cel","check",cur==="check","Solo una marca ✓","Aparece un ✓ verde y desaparece.")}
     ${opt("cel","nada",cur==="nada","Sin animaciones","Solo cambia de color la respuesta o el trazo.")}
     <div class="row" style="margin-top:.4em"><button class="btn small" data-test>${ICON.eye} Probar</button></div></div>
+  <div class="panel"><h3>Voz de la app</h3>
+    <p class="muted small-t" style="margin:.2em 0 .6em">Cada equipo tiene sus propias voces. Algunas no suben el tono en las preguntas: prueba las que haya y quédate con la que suene mejor. Las frases que grabes tú en la pestaña Audios suenan siempre con tu voz.</p>
+    <div class="row"><select data-voice style="min-width:16em"></select><button class="btn small" data-vtest>${ICON.speaker} Probar con preguntas</button></div></div>
   <div class="panel"><h3>Voz de ánimo</h3>
     ${opt("praise","1",st.praise!==false,"Decir «¡Muy bien!» al acertar","Si lo desactivas, la voz solo lee los enunciados. Puedes grabar tus propios ánimos en la pestaña Audios.","checkbox")}</div>
   <div class="panel"><h3>Dibujos</h3>
@@ -2415,6 +2420,13 @@ function tabSettings(body){
   body.querySelectorAll("input[name=cel]").forEach(r=>r.onchange=()=>{st.celebration=r.value; save(); rerender(); toast("Guardado");});
   body.querySelector("input[name=praise]").onchange=e=>{st.praise=e.target.checked; save(); rerender(); toast("Guardado");};
   body.querySelectorAll("input[name=pic]").forEach(r=>r.onchange=()=>{st.pictos=r.value; save(); rerender(); toast("Guardado");});
+  // Elegir la voz de este equipo (solo voces en español)
+  const vsel=body.querySelector("[data-voice]");
+  const fillVoices=()=>{ if(!vsel||!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
+    vsel.innerHTML=`<option value="">Automática${VOICE?` (${esc(VOICE.name)})`:""}</option>`+vs.map(v=>`<option value="${esc(v.voiceURI)}" ${st.voice===v.voiceURI?"selected":""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join(""); };
+  fillVoices(); if("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged",fillVoices);
+  if(vsel) vsel.onchange=()=>{ st.voice=vsel.value||undefined; save(); pickVoice(); toast("Voz guardada en este equipo"); };
+  const vt=body.querySelector("[data-vtest]"); if(vt) vt.onclick=()=>tts("¿Lleva tilde? ¿Cuántas palmadas tiene? ¡Muy bien!");
   body.querySelector("input[name=lock]").onchange=e=>{st.lock=e.target.checked; save(); rerender(); toast("Guardado");};
   body.querySelector("[data-fixed]").onchange=e=>{st.fixedGroup=e.target.value||null; save(); toast("Guardado");};
   body.querySelector("input[name=turns]").onchange=e=>{st.turns=e.target.checked; save(); rerender(); toast("Guardado");};
