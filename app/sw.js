@@ -1,5 +1,5 @@
 // Permite usar la app sin conexión una vez abierta (tablet / PC con la versión web)
-const CACHE = "lectoescritura-v70";
+const CACHE = "lectoescritura-v71";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./css/estilos.css",
   "./js/banco.js", "./js/contenidos.js", "./js/trazos.js", "./js/medios.js", "./js/tonica.js", "./js/mates.js", "./js/app.js",
   "./fonts/andika.woff2", "./fonts/andika-bold.woff2", "./fonts/playwrite-es.woff2",

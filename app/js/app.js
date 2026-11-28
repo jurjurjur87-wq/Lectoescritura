@@ -1245,7 +1245,10 @@ function actTonic(it,ctx){
         b.classList.add("ok"); tlEl.querySelectorAll("[data-v]").forEach(x=>{ if(x!==b) x.classList.add("off"); x.disabled=true; });
         showAcc=w.tilde; paint(); if(w.tilde) el.classList.add("acc-on");
         const txt=TONICA.why(w); explEl.innerHTML=`<b>✔</b> ${esc(txt)}${w.tilde?` <span class="tn-where">La tilde va en la sílaba tónica: «${esc(show(st,w.s[w.t]))}».</span>`:""}`;
-        tlEl.hidden=true; explEl.hidden=false; finish(); speak([{t:txt}]);   // la explicación ocupa el sitio de los botones
+        tlEl.hidden=true; explEl.hidden=false; finish();
+        // Para la voz, las letras sueltas se dicen por su nombre («n o s.» lo leía como abreviatura: «siglo»)
+        const said=txt.replace(/«(.)»/g,(m,c)=>LV(c)).replace(/\bn o s\b/g,"ene o ese").replace(/\bn ni s\b/g,"ene ni ese");
+        speak([{t:said}]);   // la explicación ocupa el sitio de los botones
         const ok=app.querySelector("[data-ok]"); ok.innerHTML=`${ICON.next} Siguiente`; ok.classList.add("ready");
         ok.onclick=()=>{ try{ speechSynthesis.cancel(); }catch(e){} ctx.done(errors===0); };
         return;
