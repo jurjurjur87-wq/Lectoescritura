@@ -354,7 +354,7 @@ function setupCount(p, el) {
   let marks = {}; let count = 0;
   const paint = () => {
     el.innerHTML = `<div class="m-groups">${groups.map((n, gi) => `<div class="m-grp">${Array.from({ length: Math.min(n, cap) }, (_, j) => { const id = gi + "-" + j;
-      return `<button class="m-obj emoji ${marks[id] ? (minus ? "x" : "c") : ""}" data-o="${id}">${e}${marks[id] && !minus ? `<b>${marks[id]}</b>` : ""}</button>`; }).join("")}</div>`).join(`<span class="m-plus">${minus ? "" : "+"}</span>`)}</div>`;
+      return `<button class="m-obj ${marks[id] ? (minus ? "x" : "c") : ""}" data-o="${id}"><span class="emoji" style="${d.k === "join" ? tintStyle(d.labels[gi]) : ""}">${e}</span>${marks[id] && !minus ? `<b>${marks[id]}</b>` : ""}</button>`; }).join("")}</div>`).join(`<span class="m-plus">${minus ? "" : "+"}</span>`)}</div>`;
     el.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { const id = b.dataset.o;
       if (marks[id]) { delete marks[id]; if (!minus) { count = 0; Object.keys(marks).forEach(k => marks[k] = ++count); } }
       else { marks[id] = minus ? 1 : ++count; if (!minus) tts(String(count)); }
@@ -362,6 +362,19 @@ function setupCount(p, el) {
   };
   reset = () => { marks = {}; count = 0; paint(); }; paint(); return reset;
 }
+
+/* ---------- Colores de los grupos: si el problema dice «rojos», «azules»…, el dibujo y la barra se pintan de ese color ---------- */
+const COLORS = [["roj", "#E53935", -35], ["azul", "#1E88E5", 185], ["verde", "#43A047", 85], ["amarill", "#FDD835", 8], ["morad", "#8E24AA", 245],
+  ["blanc", "#F4F4F4", null], ["negr", "#37474F", null], ["gris", "#9E9E9E", null]];
+function colorOf(label) { const l = String(label || "").toLowerCase(); const c = COLORS.find(([k]) => l.startsWith(k)); return c ? { hex: c[1], rot: c[2], k: c[0] } : null; }
+function tintStyle(label) {
+  const c = colorOf(label); if (!c) return "";
+  if (c.k === "blanc") return "filter:grayscale(1) brightness(1.7) drop-shadow(0 0 1px #888)";
+  if (c.k === "negr") return "filter:grayscale(1) brightness(.35)";
+  if (c.k === "gris") return "filter:grayscale(1) brightness(1.05)";
+  return `filter:grayscale(1) sepia(1) saturate(${c.k === "amarill" ? 9 : 6}) hue-rotate(${c.rot}deg)${c.k === "amarill" ? " brightness(1.35)" : ""}`;
+}
+const segColor = label => { const c = colorOf(label); return c ? `background:${c.hex};color:${["negr", "azul", "morad", "roj", "verde"].includes(c.k) ? "#fff" : "#2E2A3B"}` : ""; };
 
 /* ---------- Explicación visual paso a paso ---------- */
 const calc = (a, op, b) => op === "+" ? a + b : op === "−" ? a - b : op === "×" ? a * b : Math.floor(a / b);
@@ -423,50 +436,100 @@ function describe(p) {
   if (d.k === "steps") return `Este problema tiene dos pasos.`;
   return "";
 }
-// Dibujo del problema animado: barras (números grandes) u objetos (números pequeños).
-// Cada pieza lleva data-a="n" (orden de aparición) y un tipo de animación (a-grow, a-slide, a-pop, a-drop);
-// las que se van llevan data-leave="n". La «?» se cambia por la respuesta al final (data-ans).
+// Dibujo del problema animado: barras (números grandes) u objetos (números pequeños) que se mueven, se juntan y se cuentan.
+// Cada pieza lleva data-a="n" (orden), y un tipo de animación (a-grow, a-slide, a-pop, a-drop); las que se van, data-leave="n";
+// los contenedores que se juntan, data-merge="n"; lo que se cuenta, la clase «cnt» (se le pone el número al aparecer).
+// La «?» se cambia por la respuesta al final (data-ans).
 function diagram(p, small) {
   const d = p.dg, f = MATES.fmt, ans = [].concat(p.ans)[0];
   const lab = (v, isUnk) => isUnk ? `<b class="unk" data-ans="${f(ans)}">?</b>` : f(v);
-  const objs = (n, cls = "", a = 1, each = false) => `<span class="xo ${cls} ${each ? "" : "a-pop"}" ${each ? "" : `data-a="${a}"`}>${Array.from({ length: Math.min(n, 30) }, (_, i) => `<i class="emoji ${each ? "a-pop" : ""}" ${each ? `data-a="${a + i}"` : ""}>${p.e}</i>`).join("")}</span>`;
+  const it = (cls = "", tint = "", extra = "") => `<i class="emoji ${cls}" ${extra}><span style="${tint}">${p.e}</span></i>`;   // el color va dentro: el número que aparece encima no se tiñe
+  const many = (n, cls, tint) => Array.from({ length: Math.min(n, 30) }, () => it(cls, tint)).join("");
+  const grp = (inner, a, cls = "", extra = "") => `<span class="xo ${cls} a-pop" data-a="${a}" ${extra}>${inner}</span>`;
+  // numera lo marcado con «cnt» a partir del paso «from» (o con el número que traiga data-k)
+  const counted = (html, from) => { let k = 0, step = from;
+    const out = html.replace(/<(i|div) class="([^"]*)\bcnt\b([^"]*)"([^>]*)>/g, (m, tag, c1, c2, rest) => { k++; const dk = /data-k="/.test(rest) ? "" : ` data-k="${k}"`;
+      return `<${tag} class="${c1}a-count${c2}"${rest}${dk} data-a="${step++}">`; });
+    return { html: out, next: step }; };
   const seg = (v, l, c, total, a, anim = "a-grow", extra = "") => `<div class="xs ${c} ${anim}" data-a="${a}" ${extra} style="flex:${Math.max(v, total * .16)}"><span>${l}</span></div>`;
   const brace = (l, a) => `<div class="xbr a-pop" data-a="${a}"><span>${l}</span></div>`;
+
   if (d.k === "change") {
     const T = Math.max(d.start, d.end);
-    if (small) return d.sign > 0
-      ? `<div class="xrow">${objs(d.start, "", 1)}<span class="xop a-pop" data-a="2">+</span>${objs(d.delta, "new", 3, true)}</div><div class="xlab a-pop" data-a="${3 + d.delta}">${lab(d.end, d.unk === "end")} en total</div>`
-      : `<div class="xrow">${objs(d.end, "", 1)}<span class="xo gone a-pop" data-a="1" data-leave="2" data-cross>${Array.from({ length: d.delta }, () => `<i class="emoji">${p.e}</i>`).join("")}</span></div><div class="xlab a-pop" data-a="3">Quedan ${lab(d.end, d.unk === "end")}</div>`;
+    if (small) {
+      if (d.sign > 0) {     // se juntan lo que tenía y lo que llega; se cuenta lo que se pregunta
+        const cA = d.unk === "end" || d.unk === "start" ? " cnt" : "", cB = d.unk === "end" || d.unk === "delta" ? " cnt" : "";
+        const base = `<div class="xrow xmerge" data-merge="3">${grp(many(d.start, cA.trim()), 1)}<span class="xop a-pop" data-a="1">+</span>${grp(many(d.delta, cB.trim()), 2, "new")}</div>`;
+        const c = counted(base, 4);
+        return `${c.html}<div class="xlab a-pop" data-a="${c.next}">${d.unk === "end" ? "Total" : d.unk === "delta" ? "Ha conseguido" : "Tenía"}: ${lab(d.unk === "end" ? d.end : d.unk === "delta" ? d.delta : d.start, true)}</div>`;
+      }
+      // se quitan: se tachan y se apartan; se cuenta lo que queda (o lo que se fue, o todo si se pregunta el principio)
+      const keep = many(d.end, d.unk === "end" || d.unk === "start" ? "cnt" : ""), gone = many(d.delta, d.unk === "delta" || d.unk === "start" ? "cnt" : "");
+      const base = `<div class="xrow">${grp(keep, 1)}${grp(gone, 1, "gone", 'data-leave="2"')}</div>`;
+      const c = counted(base, 3);
+      return `${c.html}<div class="xlab a-pop" data-a="${c.next}">${d.unk === "end" ? "Quedan" : d.unk === "delta" ? "Se han ido" : "Al principio"}: ${lab(d.unk === "end" ? d.end : d.unk === "delta" ? d.delta : d.start, true)}</div>`;
+    }
     return d.sign > 0
       ? `<div class="xb">${seg(d.start, lab(d.start, d.unk === "start"), "c1", T, 1)}${seg(d.delta, "+ " + lab(d.delta, d.unk === "delta"), "c2", T, 2, "a-slide")}</div>${brace("Al final: " + lab(d.end, d.unk === "end"), 3)}`
       : `${brace("Al principio: " + lab(d.start, d.unk === "start"), 1)}<div class="xb">${seg(d.end, "Quedan " + lab(d.end, d.unk === "end"), "c1", T, 1)}${seg(d.delta, "− " + lab(d.delta, d.unk === "delta"), "gone", T, 1, "a-grow", 'data-leave="2"')}</div>`;
   }
   if (d.k === "join") {
-    const cs = ["c1", "c2", "c3"];
-    if (small) { let a = 1; return `<div class="xrow">${d.parts.map((n, i) => { const h = objs(n, cs[i], a); a++; return h; }).join('<span class="xop">+</span>')}</div><div class="xlab a-pop" data-a="${a}">Total: ${lab(d.total, d.unk === "total")}</div>`; }
-    return `<div class="xb join">${d.parts.map((n, i) => seg(n, `${lab(n, d.unk === i)}<small>${esc(d.labels[i] || "")}</small>`, cs[i], d.total, i + 1, i ? "a-slide" : "a-grow")).join("")}</div>${brace("Total: " + lab(d.total, d.unk === "total"), d.parts.length + 1)}`;
+    const cs = ["c1", "c2", "c3"], tints = d.parts.map((_, i) => tintStyle(d.labels[i]));
+    if (small) {
+      if (d.unk === "total") {      // las partes se juntan y se cuenta todo
+        const base = `<div class="xrow xmerge" data-merge="${d.parts.length + 1}">${d.parts.map((n, i) => grp(many(n, "cnt", tints[i]), i + 1, colorOf(d.labels[i]) ? "tinted" : cs[i])).join(`<span class="xop a-pop" data-a="1">+</span>`)}</div>`;
+        const c = counted(base, d.parts.length + 2);
+        return `${c.html}<div class="xlab a-pop" data-a="${c.next}">Total: ${lab(d.total, true)}</div>`;
+      }
+      // se conoce el total: la parte conocida se aparta y se cuenta la otra
+      const u = d.unk, k = 1 - u;
+      const base = `<div class="xrow">${grp(many(d.parts[k], "", tints[k]), 1, "tinted dim", 'data-leave="2"')}${grp(many(d.parts[u], "cnt", tints[u]), 1, "tinted")}</div>`;
+      const c = counted(base, 3);
+      return `<div class="xlab a-pop" data-a="1">Total: ${f(d.total)}</div>${c.html}<div class="xlab a-pop" data-a="${c.next}">${esc(d.labels[u] || "")}: ${lab(d.parts[u], true)}</div>`;
+    }
+    return `<div class="xb join">${d.parts.map((n, i) => seg(n, `${lab(n, d.unk === i)}<small>${esc(d.labels[i] || "")}</small>`, cs[i], d.total, i + 1, i ? "a-slide" : "a-grow").replace('style="', `style="${segColor(d.labels[i])};`)).join("")}</div>${brace("Total: " + lab(d.total, d.unk === "total"), d.parts.length + 1)}`;
   }
   if (d.k === "compare" || d.k === "equal") {
     const [A, B] = d.names;
     const diffL = (d.k === "equal" ? (d.mode === "add" ? "falta " : "sobra ") : "") + lab(d.diff, d.unk === "diff");
-    if (small) return `<div class="xcmp"><div><b>${esc(A)}</b><span>${objs(d.small, "", 1)}${objs(d.diff, "new", 3)}</span></div><div><b>${esc(B)}</b><span>${objs(d.small, "", 2)}</span></div></div><div class="xlab a-pop" data-a="4">Diferencia: ${diffL}</div>`;
+    if (small) {     // en fila, uno frente a otro: se emparejan y se cuentan los que sobran (o los que faltan)
+      const addMode = d.k === "equal" && d.mode === "add", rmMode = d.k === "equal" && d.mode === "remove";
+      const cntDiff = d.unk === "diff" ? "cnt" : "";
+      const rowA = Array.from({ length: d.big }, (_, i) => i < d.small ? it(`pair${d.unk === "big" ? " cnt" : ""}`) : it(`extra ${d.unk === "big" ? "cnt" : addMode ? "" : cntDiff}`, "", rmMode ? 'data-leave="4"' : "")).join("");
+      const rowB = Array.from({ length: d.small }, () => it(`pair${d.unk === "small" ? " cnt" : ""}`)).join("") + (addMode ? Array.from({ length: d.diff }, () => it(`ghost ${cntDiff}`)).join("") : "");
+      const base = `<div class="xcmp xpair" data-merge="3"><div><b>${esc(A)}</b><span class="xo a-pop" data-a="1">${rowA}</span></div><div><b>${esc(B)}</b><span class="xo a-pop" data-a="2">${rowB}</span></div></div>`;
+      const c = counted(base, 5);
+      return `${c.html}<div class="xlab a-pop" data-a="${c.next}">${d.unk === "diff" ? (d.k === "equal" ? (addMode ? "Le faltan" : "Le sobran") : "Diferencia") : d.unk === "big" ? A : B}: ${lab(d[d.unk], true)}</div>`;
+    }
     return `<div class="xcmp"><div><b>${esc(A)}</b><div class="xb">${seg(d.small, "", "c1", d.big, 1)}${seg(d.diff, "", "c1", d.big, 1)}</div><span class="xv a-pop" data-a="1">${lab(d.big, d.unk === "big")}</span></div>
       <div><b>${esc(B)}</b><div class="xb">${seg(d.small, lab(d.small, d.unk === "small"), "c2", d.big, 2)}${seg(d.diff, diffL, "diff", d.big, 3, "a-pop blink")}</div><span></span></div></div>`;
   }
   if (d.k === "groups") {
-    const n = d.g, many = n > 10, idx = many ? [0, 1, 2, n - 1] : Array.from({ length: n }, (_, i) => i);
-    const ql = lab(d.q, d.unk === "each");
-    if (small && !d.round && d.q * n <= 30) {   // objetos que se reparten uno a uno, por turnos
-      const boxes = idx.map(i => `<div class="xg"><span class="emoji">${d.c ? d.c.e : "📦"}</span><span class="xg-in">${Array.from({ length: d.q }, (_, j) => `<i class="emoji a-drop" data-a="${2 + j * n + i}">${p.e}</i>`).join("")}</span></div>`).join("");
-      const last = 2 + d.q * n;
-      return `<div class="xgroups a-pop" data-a="1">${boxes}</div><div class="xlab a-pop" data-a="${last}">${lab(d.g, d.unk === "groups")} ${esc(d.c ? d.c.p : "grupos")} · ${ql} en cada ${esc(d.c ? d.c.s : "grupo")}${d.r ? ` · sobran ${f(d.r)}` : ""}</div>`;
+    const n = d.g, big = n > 10, idx = big ? [0, 1, 2, n - 1] : Array.from({ length: n }, (_, i) => i);
+    const ql = lab(d.q, d.unk === "each"), cont = d.c ? d.c.p : "grupos", cs = d.c ? d.c.s : "grupo", ce = d.c ? d.c.e : "📦";
+    if (small && !d.round && d.q * n <= 30) {
+      if (d.unk === "each") {      // repartir: de uno en uno y por turnos; luego se cuenta lo que hay en un plato
+        const per = Array.from({ length: n }, (_, i) => Array.from({ length: d.q }, (_, j) => it(`a-drop${i === 0 ? " cnt0" : ""}`, "", `data-a="${2 + j * n + i}"`)));
+        const after = 2 + d.q * n; let k = 0;
+        const boxes = per.map(items => `<div class="xg"><span class="emoji">${ce}</span><span class="xg-in">${items.join("").replace(/ cnt0"/g, () => ` a-count" data-k="${++k}" data-cnt="${after + k - 1}"`)}</span></div>`).join("");
+        const rem = d.r ? `<div class="xg left a-pop" data-a="${after}"><span>Sobran</span><span class="xg-in">${many(d.r, "")}</span></div>` : "";
+        return `<div class="xgroups a-pop" data-a="1">${boxes}${rem}</div><div class="xlab a-pop" data-a="${after + d.q}">${ql} en cada ${esc(cs)}${d.r ? ` · sobran ${f(d.r)}` : ""}</div>`;
+      }
+      if (d.unk === "total") {     // grupos iguales: aparecen, se juntan y se cuentan de tanto en tanto
+        const boxes = Array.from({ length: n }, (_, i) => `<span class="xo a-pop" data-a="${i + 1}">${Array.from({ length: d.q }, (_, j) => it(j === d.q - 1 ? "cnt" : "", "", j === d.q - 1 ? `data-k="${d.q * (i + 1)}"` : "")).join("")}</span>`).join("");
+        const c = counted(`<div class="xrow xmerge" data-merge="${n + 1}">${boxes}</div>`, n + 2);
+        return `${c.html}<div class="xlab a-pop" data-a="${c.next}">${f(n)} ${esc(cont)} de ${f(d.q)} · Total: ${lab(d.n, true)}</div>`;
+      }
+      // ¿cuántos grupos?: se van llenando bolsas de q en q y se cuentan las bolsas
+      const boxes = Array.from({ length: n }, (_, i) => `<div class="xg a-pop cnt" data-k="${i + 1}" data-a="${i + 1}"><span class="emoji">${ce}</span><span class="xg-in">${many(d.q, "")}</span></div>`).join("");
+      return `<div class="xgroups">${boxes.replace(/ cnt"/g, ' a-count"')}</div><div class="xlab a-pop" data-a="${n + 1}">${lab(n, true)} ${esc(cont)}</div>`;
     }
     // barras: el total se parte en trozos iguales (o los grupos se juntan si es multiplicar)
     const mult = d.unk === "total";
-    const pieces = idx.map((i, j) => `${many && j === 3 ? `<div class="xs dots a-pop" data-a="${mult ? 2 + j : 3}" style="flex:.6"><span>…</span></div>` : ""}<div class="xs c${(j % 3) + 1} ${mult ? "a-slide" : "a-pop"} ${d.round && i === n - 1 ? "part" : ""}" data-a="${mult ? 1 + j : 3}" style="flex:${d.round && i === n - 1 ? Math.max(.35, d.r / d.q) : 1}"><span>${d.round && i === n - 1 ? f(d.r) : ql}</span></div>`).join("");
+    const pieces = idx.map((i, j) => `${big && j === 3 ? `<div class="xs dots a-pop" data-a="${mult ? 2 + j : 3}" style="flex:.6"><span>…</span></div>` : ""}<div class="xs c${(j % 3) + 1} ${mult ? "a-slide" : "a-pop"} ${d.round && i === n - 1 ? "part" : ""}" data-a="${mult ? 1 + j : 3}" style="flex:${d.round && i === n - 1 ? Math.max(.35, d.r / d.q) : 1}"><span>${d.round && i === n - 1 ? f(d.r) : ql}</span></div>`).join("");
     const rem = d.r && !d.round ? `<div class="xs gone a-pop" data-a="4" style="flex:${Math.max(.3, d.r / d.q)}"><span>sobran ${f(d.r)}</span></div>` : "";
     return `${mult ? "" : `<div class="xb a-grow whole" data-a="1" data-leave="2"><div class="xs c1" style="flex:1"><span>${lab(d.n, false)}</span></div></div>`}
-      <div class="xb split">${pieces}${rem}</div>${brace(`${lab(d.g, d.unk === "groups")} ${esc(d.c ? d.c.p : "grupos")} · Total: ${lab(d.n, d.unk === "total")}`, mult ? idx.length + 2 : 4)}`;
+      <div class="xb split">${pieces}${rem}</div>${brace(`${lab(d.g, d.unk === "groups")} ${esc(cont)} · Total: ${lab(d.n, d.unk === "total")}`, mult ? idx.length + 2 : 4)}`;
   }
   if (d.k === "steps") {     // cada paso con su barra: juntar, quitar, grupos iguales o repartir
     let a = 1;
@@ -476,21 +539,28 @@ function diagram(p, small) {
       else if (op === "−") bar = `<div class="xb">${seg(r, q, "c1", x, A)}${seg(y, "− " + f(y), "gone", x, A, "a-grow", `data-leave="${A + 1}"`)}</div>`;
       else if (op === "×") bar = `<div class="xb split">${Array.from({ length: Math.min(x, 8) }, (_, j) => `<div class="xs c${(j % 3) + 1} a-slide" data-a="${A + (j ? 1 : 0)}" style="flex:1"><span>${f(y)}</span></div>`).join("")}${x > 8 ? `<div class="xs dots a-pop" data-a="${A + 1}" style="flex:.6"><span>…</span></div>` : ""}</div>`;
       else bar = `<div class="xb split">${Array.from({ length: Math.min(y, 8) }, (_, j) => `<div class="xs c${(j % 3) + 1} a-pop" data-a="${A + 1}" style="flex:1"><span>${q}</span></div>`).join("")}</div>`;
-      return `<div class="xstepb"><div class="xstep-h a-pop" data-a="${A}"><b>${i + 1}.º</b> ${f(x)} ${op} ${f(y)} = ${op === "−" || op === ":" ? q.replace('class="unk"', 'class="unk dup"') : q}</div>${bar}</div>`; };
+      return `<div class="xstepb"><div class="xstep-h a-pop" data-a="${A}"><b>${i + 1}.º</b> ${f(x)} ${op} ${f(y)} = ${q}</div>${bar}</div>`; };
     return `<div class="xsteps">${d.steps.map(row).join("")}</div>`;
   }
   return "";
 }
 // Reproduce la animación del dibujo, paso a paso
 async function animateDiagram(el, alive) {
-  const steps = [...new Set([...el.querySelectorAll("[data-a],[data-leave]")].flatMap(e => [+e.dataset.a || 0, +e.dataset.leave || 0]))].filter(Boolean).sort((a, b) => a - b);
-  const fast = el.querySelectorAll("[data-a]").length > 14;
+  const steps = [...new Set([...el.querySelectorAll("[data-a],[data-leave],[data-merge],[data-cnt]")].flatMap(e => [+e.dataset.a || 0, +e.dataset.leave || 0, +e.dataset.merge || 0, +e.dataset.cnt || 0]))].filter(Boolean).sort((a, b) => a - b);
+  const fast = el.querySelectorAll("[data-a]:not(.a-count)").length > 14;
   for (const n of steps) { if (!alive()) return;
-    el.querySelectorAll(`[data-a="${n}"]`).forEach(e => e.classList.add("go"));
+    const now = [...el.querySelectorAll(`[data-a="${n}"]`)];
+    now.forEach(e => e.classList.add("go"));
     el.querySelectorAll(`[data-leave="${n}"]`).forEach(e => e.classList.add("leave"));
-    await sleep(fast ? 260 : 750); }
+    el.querySelectorAll(`[data-merge="${n}"]`).forEach(e => e.classList.add("merged"));
+    const cnt = [...el.querySelectorAll(`[data-cnt="${n}"]`)]; cnt.forEach(e => e.classList.add("counted"));
+    const counting = (now.length && now.every(e => e.classList.contains("a-count"))) || cnt.length;
+    await sleep(counting ? 420 : el.querySelector(`[data-merge="${n}"]`) ? 1100 : fast ? 260 : 750); }
 }
-function revealAnswers(el) { el.querySelectorAll("[data-ans]").forEach(e => { e.textContent = e.dataset.ans; e.classList.add("solved"); }); }
+// La «?» se convierte en el resultado; los números grandes suben contando hasta su valor
+function revealAnswers(el) { el.querySelectorAll("[data-ans]").forEach(e => { const fin = e.dataset.ans, v = +fin.replace(/\./g, ""); e.classList.add("solved");
+  if (!(v > 20)) { e.textContent = fin; return; }
+  const t0 = performance.now(), dur = 900; const step = t => { const k = Math.min(1, (t - t0) / dur); e.textContent = k < 1 ? MATES.fmt(Math.round(v * (1 - Math.pow(1 - k, 3)))) : fin; if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }); }
 /* Cuenta en vertical (suma, resta y multiplicación) y división en «galera» */
 function column(a, op, b) {
   if (op === ":") {

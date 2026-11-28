@@ -920,3 +920,37 @@ body.sensible .xp-dg .a-grow,body.sensible .xp-dg .a-slide,body.sensible .xp-dg 
 .m-opslot{padding:.35em .5em 0}
 .m-opb{width:2.1em;height:2.1em}
 .m-chips{min-height:2.6em}
+
+/* Explicación: los grupos se juntan y luego se cuentan */
+.xmerge{transition:gap .8s ease}
+.xmerge .xop{display:inline-block;max-width:2em;overflow:hidden;transition:max-width .8s,opacity .5s}
+.xmerge.merged{gap:0}
+.xmerge.merged .xop{max-width:0;opacity:0}
+.xmerge .xo{transition:border-radius .6s,padding .6s,margin .6s}
+.xmerge.merged .xo{border-radius:0;background:#F1ECFB}
+.xmerge.merged .xo:first-child{border-radius:14px 0 0 14px}
+.xmerge.merged .xo:last-child{border-radius:0 14px 14px 0}
+.xo.tinted{background:#F5F3FA}
+.xp-dg i.a-count::before{content:attr(data-k);position:absolute;top:-.35em;right:-.25em;font-size:.42em;font-style:normal;font-weight:800;background:var(--ok);color:#fff;border-radius:999px;min-width:1.4em;padding:.05em .3em;text-align:center;line-height:1.3;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1);z-index:1;font-family:'Andika',sans-serif}
+.xp-dg i.a-count.go::before{transform:scale(1)}
+.m-obj .emoji{font-size:1em;display:inline-block}
+/* contar: el número aparece encima de cada objeto */
+.xp-dg i.a-count.counted::before{transform:scale(1)}
+.xp-dg .xo i{display:inline-block}
+/* comparar e igualar: emparejados uno a uno */
+.xpair .xo{display:flex;flex-wrap:nowrap;gap:.15em;background:none;padding:.1em 0}
+.xpair .xo i{padding:.05em .1em;border-radius:10px;transition:background .5s}
+.xpair.merged .pair{background:#E1F3E8}
+.xpair.merged .extra{background:#FFE27A}
+.xpair .ghost{opacity:0;outline:3px dashed #E0A400;outline-offset:-3px}
+.xpair .ghost span{filter:grayscale(1);opacity:.55}
+.xpair .ghost.go{opacity:1}
+.xpair>div{grid-template-columns:7em 1fr}
+/* grupos: contar las bolsas */
+.xg.a-count::before{content:attr(data-k);position:absolute;top:-.6em;right:-.6em;background:var(--ok);color:#fff;border-radius:999px;min-width:1.6em;padding:.05em .35em;font-weight:800;font-size:.9em;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.xg.a-count.go::before{transform:scale(1)}
+.xg{position:relative}
+.xg.left{border-style:dashed;border-color:#E0618A}
+.xp-dg .xo.dim.leave{transform:none!important;opacity:.3!important}
+.xp-dg .xpair .extra.leave{transform:translateY(-.6em)!important;opacity:1!important}
+.xp-dg .xpair .extra.leave span{opacity:.3;transition:opacity .8s}
