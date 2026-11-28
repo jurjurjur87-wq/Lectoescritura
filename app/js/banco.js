@@ -496,3 +496,19 @@ cine 🎬|teatro 🎭|parque 🏞️|aeropuerto ✈️|granja 🐄|palacio 🏰|
 pescadería 🐟|carnicería 🥩|librería 📚|juguetería 🧸|osito 🧸|canica 🔮|patines 🛼|piscina 🏊|videojuego 🎮|consola 🎮
 flauta 🪈|maraca 🪇|castañuelas 💃|pandereta 🪘
 `;
+
+/* Complementos de lugar y tiempo para alargar las frases de «Escucha y ordena» (k: pictograma, t: texto, e: emoji) */
+const BANCO_COMPLEMENTOS = {
+  parque:{t:"en el parque",e:"🏞️"}, casa:{t:"en casa",e:"🏠"}, jardín:{t:"en el jardín",e:"🌷"}, playa:{t:"en la playa",e:"🏖️"},
+  cocina:{t:"en la cocina",e:"🍳"}, colegio:{t:"en el colegio",e:"🏫"},
+  mañana:{t:"por la mañana",e:"🌅"}, tarde:{t:"por la tarde",e:"🌇"}, noche:{t:"por la noche",e:"🌙"}
+};
+// Qué complementos le van bien a cada acción (el colegio y la cocina, solo con personas)
+const COMPLEMENTOS_DE = {
+  comer:["parque","casa","playa","jardín","mañana","tarde","noche"], beber:["parque","casa","playa","mañana","tarde","noche"],
+  jugar:["parque","casa","playa","jardín","tarde"], pintar:["casa","colegio","mañana","tarde"], dormir:["noche","tarde"],
+  leer:["casa","colegio","parque","tarde","noche"], lavar:["mañana","tarde"], tocar:["casa","colegio","parque","tarde","noche"],
+  subir:["mañana","tarde","noche"], abrir:["mañana","tarde","noche"], llevar:["mañana","tarde"], ponerse:["mañana","tarde","noche"],
+  conducir:["mañana","tarde","noche"], cortar:["cocina","casa"], coger:["parque","casa","mañana","tarde"],
+  mirar:{luna:["noche"],estrella:["noche"],arcoíris:["tarde","mañana"],"*":["casa","parque","tarde"]}
+};

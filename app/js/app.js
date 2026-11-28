@@ -166,6 +166,7 @@ const INSTR={
   "escribe-ves":"¿Qué es? Escribe su nombre","ordena":"Ordena las letras","escribe-oyes":"Escribe lo que oyes",
   "empieza-letra":"¿Con qué letra empieza? Escríbela","pre":"Repasa el camino sin salirte","completa-frase":"¿Qué palabra falta? Escríbela",
   "dictado-frase":"Escucha y forma la frase",
+  "ordena-pictos":"Escucha y ordena los pictogramas","ordena-palabras":"Ahora ordena las palabras",
   "tonica-separa":"Separa la palabra en sílabas","tonica-marca":"Toca la sílaba que suena más fuerte","tonica-tipo":"¿Es aguda, llana o esdrújula?",
   "toca":"Toca una de las respuestas","huecos":"Primero completa todos los huecos","ayuda":"Te ayudo: he quitado una"
 };
@@ -551,6 +552,7 @@ function buildItems(area,lvl,st,n=ROUND,only){
     else if(act==="da-la-vuelta"){ it={act,word:pickN(WORDS.filter(w=>w.s.length===2&&w.s[0]!==w.s[1]),1)[0]}; it.key=it.word.w; }
     else if(act==="mas-larga"||act==="termina-en"||act==="intrusa"||act==="rima"){ it={act}; }
     else if(act==="sonido-en"||act==="empieza-por"){ it={act}; }
+    else if(act==="escucha-ordena"){ it={act,scene:orderScene()}; it.key=sceneText(it.scene); }
     else if(act==="elige-escena"||act==="monta-escena"){ it={act,scene:randomScene()}; it.key=sceneText(it.scene); }
     else if(["mas-corta","suena-igual","encadenadas","anade-silaba","une-dibujo","intrusa-lee"].includes(act)){ it={act}; }
     else if(act==="verdad-mentira"){ const P2=VERDAD.filter(v=>stripAcc(v.t.toLowerCase()).replace(/[^a-zñ]/g,"").split("").every(c=>enabledLetters(st).includes(c)));
@@ -595,7 +597,7 @@ function runRound(area,lvl,items,again,title){
       "contar-silabas":actCountSyl,"mas-larga":actLonger,"une-silabas":actBlend,"cuenta-palabras":actCountWords,"termina-en":actEnds,
       "intrusa":actOddOne,"rima":actRhyme,"quita-silaba":actDelete,"da-la-vuelta":actReverse,"sonido-en":actSound,"empieza-por":actSound,"elige-escena":actChooseScene,"monta-escena":actBuildScene,
       "mas-corta":actLonger,"suena-igual":actSameStart,"encadenadas":actChain,"anade-silaba":actAdd,
-      "une-dibujo":actMatch,"silaba-tonica":actTonic,"intrusa-lee":actWrongCard,"verdad-mentira":actTrueFalse,"copia":actCopy,"completa":actComplete,
+      "une-dibujo":actMatch,"escucha-ordena":actListenOrder,"silaba-tonica":actTonic,"intrusa-lee":actWrongCard,"verdad-mentira":actTrueFalse,"copia":actCopy,"completa":actComplete,
       "preescritura":actPre,"dictado-mano":actDictHand,"empieza-letra":actFirstLetter,"escribe-dibujo":actBuild,"ordena-letras":actBuild,"completa-frase":actBuild
     }[it.act]||(it.act.startsWith("m-")?actMath:null);
     if(!TRACE_ACTS.includes(it.act)) startPending({area,lvl,act:it.act,ref:it});
@@ -1071,7 +1073,17 @@ function randomScene(){
     sc={s,a,o}; if(!recentList().includes(sceneText(sc))) break; }
   remember(sceneText(sc)); return sc;
 }
-function sceneText(sc){ return `${sc.s.t} ${sc.a.t} ${sc.o.t}.`; }
+function sceneText(sc){ return `${sc.s.t} ${sc.a.t} ${sc.o.t}${sc.c?" "+sc.c.t:""}.`; }
+// Escena con complemento de lugar o tiempo (si le va bien a la acción): «El niño come una manzana en el parque.»
+function orderScene(){
+  let sc;
+  for(let i=0;i<25;i++){ const a=pick(SCENE_ACT); const s=pick(SCENE_SUBJ.filter(x=>a.who.includes(x.k))); const o=pick(a.objs);
+    let cs=COMPLEMENTOS_DE[a.k]||[]; if(!Array.isArray(cs)) cs=cs[o.k]||cs["*"]||[];
+    if(!["niño","niña"].includes(s.k)) cs=cs.filter(k=>k!=="colegio"); if(!PERSONAS.includes(s.k)) cs=cs.filter(k=>k!=="cocina");
+    const ck=cs.length&&Math.random()<.75?pick(cs):null;
+    sc={s,a,o,c:ck?{k:ck,...BANCO_COMPLEMENTOS[ck]}:null}; if(!recentList().includes(sceneText(sc))) break; }
+  remember(sceneText(sc)); return sc;
+}
 function sceneHTML(sc,cls=""){ return `<span class="scene ${cls}">${pic(sc.s.k,sc.s.e,"emoji sc-s")}<span class="sc-a">${pic(sc.a.k,sc.a.e,"emoji sc-v")}</span>${pic(sc.o.k,sc.o.e,"emoji sc-o")}</span>`; }
 function actChooseScene(it,ctx){
   const sc=it.scene; const txt=sceneText(sc);
@@ -1223,6 +1235,63 @@ function actTonic(it,ctx){
     }
     btn.classList.remove("bad","picked"); void btn.offsetWidth; btn.classList.add("bad"); selKind=null; fail();
     if(failsHere===2&&help()){ const live=[...kindsEl.querySelectorAll("[data-k]")].filter(b=>!b.disabled&&b.dataset.k!==w.k); if(live.length>1){ live[0].disabled=true; live[0].classList.add("off"); errors++; setTimeout(()=>speak([I("ayuda")]),900); } }
+  };
+  setPhase(0);
+}
+
+/* Escucha y ordena: suena una frase; 1) se ordenan los pictogramas, 2) se ordenan las palabras (con los pictogramas de apoyo). */
+function actListenOrder(it,ctx){
+  const st=student(); applyLook(); const fcss=fontOf(st).css, sc=it.scene, sentence=sceneText(sc), title=actName(ctx.area,ctx.lvl,it.act);
+  const chunks=[sc.s,sc.a,sc.o,sc.c].filter(Boolean).map(x=>({k:x.k,e:x.e,t:x.t}));
+  const words=sentence.replace(/\.$/,"").split(" ");
+  let phase=0, errors=0, failsHere=0, locked=false; const t0=performance.now();
+  let target=chunks, tiles=shuffle(chunks.map((c,i)=>({...c,i}))), slots=chunks.map(()=>null);
+  h(`${actHeader(ctx,title)}
+  <div class="main act-main lorder">
+    ${dots(ctx.idx,ctx.n)}
+    <div class="prompt"><button class="speak" data-say aria-label="Escuchar">${ICON.speaker}</button><span class="ask" data-ask></span></div>
+    <ol class="tn-steps">${["Pictogramas","Palabras"].map((t,i)=>`<li data-st="${i}"><b>${i+1}</b>${t}</li>`).join("")}</ol>
+    <div class="lo-strip" data-strip hidden></div>
+    <div class="slots" data-slots></div>
+    <div class="tiles" data-tiles></div>
+    ${okBar()}
+  </div>`);
+  bindBack(backToArea);
+  app.querySelector("[data-say]").onclick=()=>say(sentence,"frase:"+sentence);
+  setTimeout(()=>announce(title),350);
+  const sEl=app.querySelector("[data-slots]"), tEl=app.querySelector("[data-tiles]"), ask=app.querySelector("[data-ask]"), strip=app.querySelector("[data-strip]"), okBtn=app.querySelector("[data-ok]");
+  const same=(a,b)=>phase===0?a.k===b.k:a.t===b.t;
+  const face=t=>phase===0?pic(t.k,t.e,"emoji in-slot"):txt(st,t.t);
+  function setPhase(n){ phase=n; failsHere=0;
+    ask.textContent=n===0?"Escucha la frase y ordena los pictogramas":"Ahora ordena las palabras";
+    app.querySelectorAll("[data-st]").forEach(li=>{ const i=+li.dataset.st; li.classList.toggle("on",i===n); li.classList.toggle("done",i<n); });
+    sEl.classList.toggle("words",n===1); sEl.classList.toggle("scene-slots",n===0); tEl.classList.toggle("scene-tiles",n===0);
+    sEl.style.fontFamily=tEl.style.fontFamily=n===1?fcss:"";
+    if(n===1){ strip.hidden=false; strip.innerHTML=chunks.map(c=>`<span class="lo-pic">${pic(c.k,c.e,"emoji")}</span>`).join("");
+      target=words.map(t=>({t})); tiles=shuffle(words.map((t,i)=>({t,i}))); slots=words.map(()=>null); }
+    paint(); }
+  function paint(bad){
+    sEl.innerHTML=slots.map((t,i)=>`<button class="slot ${phase===0?"pic-slot":""} ${t?"full":""} ${bad&&bad.has(i)?"bad":""}" data-si="${i}" aria-label="${t?esc(t.t):"Hueco "+(i+1)}">${t?face(t):`<span class="slot-n">${i+1}</span>`}</button>`).join("")+(phase===1?`<span class="lo-dot">.</span>`:"");
+    tEl.innerHTML=tiles.map((t,i)=>`<button class="piece ${phase===0?"pic-piece":""} ${slots.includes(t)?"used":""}" data-ti="${i}" aria-label="${esc(t.t)}">${face(t)}</button>`).join("");
+    sEl.querySelectorAll("[data-si]").forEach(b=>b.onclick=()=>{ if(locked) return; const i=+b.dataset.si; if(slots[i]&&!slots[i].fixed){ slots[i]=null; paint(); } });
+    tEl.querySelectorAll("[data-ti]").forEach(b=>b.onclick=()=>{ if(locked) return; const t=tiles[+b.dataset.ti]; if(slots.includes(t)) return;
+      const f=slots.indexOf(null); if(f<0) return; slots[f]=t; paint(); });
+    okBtn.classList.toggle("ready",!slots.includes(null));
+  }
+  okBtn.onclick=()=>{
+    if(locked) return; if(slots.includes(null)){ speak([I("huecos")]); return; }
+    const wrong=new Set(slots.map((s,i)=>same(s,target[i])?-1:i).filter(i=>i>=0));
+    if(!wrong.size){
+      if(phase===0){ locked=true; sEl.classList.add("ok"); setTimeout(()=>{ sEl.classList.remove("ok"); locked=false; setPhase(1); speak([I("ordena-palabras")]); },1000); return; }
+      locked=true; sEl.classList.add("ok"); app.querySelectorAll("[data-st]").forEach(li=>li.classList.add("done"));
+      record(ctx.area,ctx.lvl,it.key,errors+1,errors?Math.max(0,100-25*errors):100,performance.now()-t0,it.act);
+      celebrate(); praise(); setTimeout(()=>ctx.done(errors===0),1600); return;
+    }
+    errors++; failsHere++; if(S.pending) S.pending.tries=errors+1; locked=true; paint(wrong); tryAgain();
+    setTimeout(()=>{ wrong.forEach(i=>{ slots[i]=null; });
+      // ayuda tras dos fallos en el mismo paso: se coloca bien el primer hueco que estaba mal
+      const s2=student(); if(failsHere===2&&!(s2&&s2.helps&&s2.helps.pista===false)){ const i=[...wrong][0]; const t=tiles.find(x=>same(x,target[i])&&!slots.includes(x)); if(t){ t.fixed=true; slots[i]=t; errors++; speak([I("ayuda")]); } }
+      locked=false; paint(); },1200);
   };
   setPhase(0);
 }

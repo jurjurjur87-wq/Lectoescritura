@@ -57,7 +57,7 @@ const ROUND = 6;
 const ACTIVITIES = {
   lectura:  {1:["toca-letra"], 2:["toca-silaba","falta-silaba"], 3:["elige-palabra","forma-palabra","falta-letra","une-dibujo","intrusa-lee"], 4:["elige-dibujo","ordena-frase","tijeras","verdad-mentira"]},
   escritura:{1:["preescritura","copia","dictado-mano","empieza-letra"], 2:["trazo","dictado","copia","dictado-mano","completa"], 3:["trazo","dictado","copia","completa","dictado-mano","escribe-dibujo","ordena-letras"], 4:["trazo","copia","dictado","completa-frase"]},
-  escucha:  {1:["contar-silabas","mas-larga","une-silabas","cuenta-palabras","mas-corta"], 2:["sonido-en","empieza-por","termina-en","intrusa","suena-igual"], 3:["elige-escena"], 4:["monta-escena"], 5:["rima","quita-silaba","da-la-vuelta","encadenadas","anade-silaba"], 6:["silaba-tonica"]}
+  escucha:  {1:["contar-silabas","mas-larga","une-silabas","cuenta-palabras","mas-corta"], 2:["sonido-en","empieza-por","termina-en","intrusa","suena-igual"], 3:["elige-escena","escucha-ordena"], 4:["monta-escena"], 5:["rima","quita-silaba","da-la-vuelta","encadenadas","anade-silaba"], 6:["silaba-tonica"]}
 };
 const ACT_NAMES = {"toca-letra":"Escucha y toca la letra","toca-silaba":"Escucha y toca la sílaba","falta-silaba":"¿Qué sílaba falta?",
   "elige-palabra":"¿Qué palabra es?","forma-palabra":"Forma la palabra","falta-letra":"¿Qué letra falta?","elige-dibujo":"Lee y toca el dibujo",
@@ -105,6 +105,7 @@ const CATALOG = {
     {lvl:2,act:"intrusa",name:"La intrusa",icon:"🕵️"},
     {lvl:2,act:"suena-igual",name:"¿Suena igual?",icon:"👯"},
     {lvl:3,act:"elige-escena",name:"Escucha y elige",icon:"🖼️"},
+    {lvl:3,act:"escucha-ordena",name:"Escucha y ordena",icon:"🗂️"},
     {lvl:4,act:"monta-escena",name:"Monta la escena",icon:"🎬"},
     {lvl:5,act:"rima",name:"Rimas",icon:"🎵"},
     {lvl:5,act:"quita-silaba",name:"Quita una sílaba",icon:"🧽"},
@@ -194,7 +195,7 @@ function rimaKey(word){
 const SCENE_SUBJ = BANCO_SUJETOS;
 const SCENE_ACT = BANCO_ACCIONES;
 // Palabras que se descargan como pictogramas (además de las de WORDS)
-const PICTO_EXTRA = [...new Set([...(typeof BANCO_TONICA==="string"?BANCO_TONICA.split(/[|\n]/).map(x=>x.trim().split(" ")[0]).filter(Boolean):[]),...SCENE_SUBJ.map(x=>x.k),...SCENE_ACT.map(x=>x.k),...SCENE_ACT.flatMap(a=>a.objs.map(o=>o.k))])];
+const PICTO_EXTRA = [...new Set([...(typeof BANCO_COMPLEMENTOS==="object"?Object.keys(BANCO_COMPLEMENTOS):[]),...(typeof BANCO_TONICA==="string"?BANCO_TONICA.split(/[|\n]/).map(x=>x.trim().split(" ")[0]).filter(Boolean):[]),...SCENE_SUBJ.map(x=>x.k),...SCENE_ACT.map(x=>x.k),...SCENE_ACT.flatMap(a=>a.objs.map(o=>o.k))])];
 
 // Separación en sílabas (aproximada; el docente puede corregirla)
 function silabear(word){

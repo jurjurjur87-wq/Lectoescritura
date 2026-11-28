@@ -1068,3 +1068,18 @@ body.sensible .xp-dg .a-grow,body.sensible .xp-dg .a-slide,body.sensible .xp-dg 
 .tonic .tn-word{padding:.5em .6em}
 .tonic .tn-kinds{margin-top:.6em}
 .tonic .okbar{margin-top:.6em}
+
+/* Escucha y ordena: pictogramas y después palabras */
+.lorder .tn-steps{display:flex;gap:.6em;justify-content:center;list-style:none;padding:0;margin:.2em 0 .6em}
+.lorder .tn-steps li{display:flex;align-items:center;gap:.4em;padding:.25em .8em .25em .3em;border-radius:999px;background:var(--card);border:2px solid #DDD6EA;color:var(--muted);font-weight:700}
+.lorder .tn-steps li b{width:1.6em;height:1.6em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#E9E4F4;color:var(--muted)}
+.lorder .tn-steps li.on{border-color:var(--primary);color:var(--ink)}.lorder .tn-steps li.on b{background:var(--primary);color:#fff}
+.lorder .tn-steps li.done{border-color:var(--ok);color:var(--ok)}.lorder .tn-steps li.done b{background:var(--ok);color:#fff}
+.lo-strip{display:flex;justify-content:center;gap:.6em;margin:0 auto .5em;padding:.4em .8em;background:#E1F3E8;border:2px solid var(--ok);border-radius:18px;width:max-content;max-width:100%}
+.lo-strip[hidden]{display:none}
+.lo-pic{font-size:2.6em;line-height:1;display:inline-flex}
+.lo-pic img{width:1.25em;height:1.25em}
+.lo-dot{font-size:2.4em;font-weight:800;align-self:flex-end;margin-left:-.1em}
+.lo-strip .emoji{font-size:1em!important;width:auto;height:auto;line-height:1}
+.lo-strip img{width:1.2em!important;height:1.2em!important;object-fit:contain}
+.lorder .prompt{margin-bottom:.2em}
