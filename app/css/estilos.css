@@ -56,7 +56,11 @@ input,select,textarea{font-family:inherit;font-size:1em;color:var(--ink);user-se
 .iconbtn{width:3em;height:3em;border-radius:50%;background:var(--card);box-shadow:var(--shadow-btn);font-size:1.15em;display:grid;place-items:center;flex:none;color:var(--primary)}
 .iconbtn:active{transform:translateY(3px);box-shadow:none}
 .main{flex:1;overflow:auto;padding:0 1.2em 1.2em}
-.center{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+/* Centrado vertical que no corta: con márgenes automáticos, si el contenido no cabe empieza arriba y se puede desplazar
+   (con justify-content:center la parte de arriba quedaba fuera de la pantalla y no se podía alcanzar) */
+.center>:first-child,.main.center>:first-child{margin-top:auto}
+.center>:last-child,.main.center>:last-child{margin-bottom:auto}
 
 /* Tarjetas */
 .grid{display:grid;gap:1em;grid-template-columns:repeat(auto-fill,minmax(11em,1fr))}
@@ -1083,3 +1087,29 @@ body.sensible .xp-dg .a-grow,body.sensible .xp-dg .a-slide,body.sensible .xp-dg 
 .lo-strip .emoji{font-size:1em!important;width:auto;height:auto;line-height:1}
 .lo-strip img{width:1.2em!important;height:1.2em!important;object-fit:contain}
 .lorder .prompt{margin-bottom:.2em}
+
+.demo-bar label{display:inline-flex;align-items:center;gap:.4em}
+@media (max-width:600px){ .demo-bar{display:grid;grid-template-columns:1fr;gap:.6em} .demo-bar label{justify-content:space-between} .demo-bar select{min-width:10em} }
+/* Escucha y ordena: un pictograma por palabra y, en el paso 2, cada palabra debajo de su pictograma */
+.lo-slots{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:.5em;margin:.2em auto .8em;max-width:100%}
+.lo-cell{display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--card);border:3px dashed #CFC8DD;font:inherit;color:var(--ink);padding:.15em}
+.lo-cell.pic{width:4.6em;height:4.6em;font-size:1em}
+.lo-cell.pic .emoji{font-size:2.9em;line-height:1}
+.lo-cell.pic img{width:3.9em;height:3.9em;object-fit:contain}
+.lo-cell.full{border-style:solid;border-width:4px}
+.lo-cell.done{cursor:default}
+.lo-cell.word{min-width:4.6em;height:2.4em;font-size:1.4em;padding:0 .3em;margin-top:.3em}
+.lo-cell.bad{border-color:var(--bad)!important;background:var(--bad-soft);animation:shake .4s}
+.lo-slots.ok .lo-cell.full:not(.done){border-color:var(--ok)}
+.lo-col{display:flex;flex-direction:column;align-items:center}
+.lo-col .lo-cell.word{font-size:1.4em;width:auto}
+.lo-col .lo-cell.pic{width:4.2em;height:4.2em}
+.r-per{border-color:#E8B400!important}.r-ver{border-color:#3FA34D!important}.r-sus{border-color:#E8873D!important}.r-fn{border-color:#9A93AE!important}
+.lo-tiles .lo-pp{width:4.4em;height:4.4em;display:flex;align-items:center;justify-content:center;border-width:4px;border-style:solid;padding:.1em}
+.lo-tiles .lo-pp .emoji{font-size:2.8em;line-height:1}
+.lo-tiles .lo-pp img{width:3.7em;height:3.7em;object-fit:contain}
+.fn-w{font-weight:800;font-size:1.35em;color:#5E5873;font-family:'Andika',sans-serif;letter-spacing:.02em}
+.lo-tiles{gap:.5em}
+.lo-tiles .piece{font-size:1em;min-width:0;min-height:0;margin:0}
+.lo-tiles .piece:not(.lo-pp){font-size:1.4em;padding:.1em .55em;height:auto}
+@media (min-width:1400px) and (min-height:900px){ .lorder:not(.p2) .lo-slots,.lorder:not(.p2) .lo-tiles{font-size:1.4em} .lorder.p2 .lo-slots,.lorder.p2 .lo-tiles{font-size:1.05em} .lorder.p2 .tn-steps{margin-bottom:.3em} }

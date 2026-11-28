@@ -166,7 +166,7 @@ const INSTR={
   "escribe-ves":"¿Qué es? Escribe su nombre","ordena":"Ordena las letras","escribe-oyes":"Escribe lo que oyes",
   "empieza-letra":"¿Con qué letra empieza? Escríbela","pre":"Repasa el camino sin salirte","completa-frase":"¿Qué palabra falta? Escríbela",
   "dictado-frase":"Escucha y forma la frase",
-  "ordena-pictos":"Escucha y ordena los pictogramas","ordena-palabras":"Ahora ordena las palabras",
+  "ordena-pictos":"Escucha y ordena los pictogramas","ordena-palabras":"Ahora pon cada palabra debajo de su pictograma",
   "tonica-separa":"Separa la palabra en sílabas","tonica-marca":"Toca la sílaba que suena más fuerte","tonica-tipo":"¿Es aguda, llana o esdrújula?",
   "toca":"Toca una de las respuestas","huecos":"Primero completa todos los huecos","ayuda":"Te ayudo: he quitado una"
 };
@@ -1239,40 +1239,50 @@ function actTonic(it,ctx){
   setPhase(0);
 }
 
-/* Escucha y ordena: suena una frase; 1) se ordenan los pictogramas, 2) se ordenan las palabras (con los pictogramas de apoyo). */
+/* Escucha y ordena: suena una frase; 1) se ordenan los pictogramas (uno por palabra, también artículos, preposiciones
+   y pronombres, como en los sistemas de comunicación con pictogramas), 2) se escribe la frase poniendo cada palabra
+   debajo de su pictograma. Borde de color de cada pictograma según el código de colores habitual en SAAC:
+   personas amarillo, acciones verde, cosas y lugares naranja, palabras pequeñas (artículos, preposiciones…) gris. */
+const FN_WORDS=new Set(["el","la","los","las","un","una","en","por","con","al","se"]);
+const PEOPLE_K=new Set(["niño","niña","abuela","abuelo","bebé","mamá","papá","payaso","rey","reina","hada"]);
+function sceneWords(sc){
+  const out=[];
+  const add=(x,role)=>x.t.split(" ").forEach(w=>{ const lw=w.toLowerCase(); out.push(FN_WORDS.has(lw)?{t:w,k:lw,e:null,role:"fn"}:{t:w,k:x.k,e:x.e,role}); });
+  add(sc.s,PEOPLE_K.has(sc.s.k)?"per":"sus"); add(sc.a,"ver"); add(sc.o,"sus"); if(sc.c) add(sc.c,"sus");
+  return out;
+}
+// Pictograma de una palabra: el de ARASAAC si está descargado; si no, el emoji; las palabras pequeñas sin pictograma se ven escritas
+// (las palabras pequeñas llevan siempre su pictograma propio, aunque se haya elegido «solo emojis»)
+const wordPic=w=>w.role==="fn"&&PICTO.urls[w.k]?`<img class="picto in-slot" src="${PICTO.urls[w.k]}" alt="${esc(w.k)}" draggable="false">`:pic(w.k,w.e,"emoji in-slot");
 function actListenOrder(it,ctx){
   const st=student(); applyLook(); const fcss=fontOf(st).css, sc=it.scene, sentence=sceneText(sc), title=actName(ctx.area,ctx.lvl,it.act);
-  const chunks=[sc.s,sc.a,sc.o,sc.c].filter(Boolean).map(x=>({k:x.k,e:x.e,t:x.t}));
-  const words=sentence.replace(/\.$/,"").split(" ");
+  const items=sceneWords(sc), n=items.length;
   let phase=0, errors=0, failsHere=0, locked=false; const t0=performance.now();
-  let target=chunks, tiles=shuffle(chunks.map((c,i)=>({...c,i}))), slots=chunks.map(()=>null);
+  let tiles=shuffle(items.map((w,i)=>({...w,i}))), slots=items.map(()=>null);
   h(`${actHeader(ctx,title)}
   <div class="main act-main lorder">
     ${dots(ctx.idx,ctx.n)}
     <div class="prompt"><button class="speak" data-say aria-label="Escuchar">${ICON.speaker}</button><span class="ask" data-ask></span></div>
     <ol class="tn-steps">${["Pictogramas","Palabras"].map((t,i)=>`<li data-st="${i}"><b>${i+1}</b>${t}</li>`).join("")}</ol>
-    <div class="lo-strip" data-strip hidden></div>
-    <div class="slots" data-slots></div>
-    <div class="tiles" data-tiles></div>
+    <div class="lo-slots" data-slots></div>
+    <div class="tiles lo-tiles" data-tiles></div>
     ${okBar()}
   </div>`);
   bindBack(backToArea);
   app.querySelector("[data-say]").onclick=()=>say(sentence,"frase:"+sentence);
   setTimeout(()=>announce(title),350);
-  const sEl=app.querySelector("[data-slots]"), tEl=app.querySelector("[data-tiles]"), ask=app.querySelector("[data-ask]"), strip=app.querySelector("[data-strip]"), okBtn=app.querySelector("[data-ok]");
-  const same=(a,b)=>phase===0?a.k===b.k:a.t===b.t;
-  const face=t=>phase===0?pic(t.k,t.e,"emoji in-slot"):txt(st,t.t);
-  function setPhase(n){ phase=n; failsHere=0;
-    ask.textContent=n===0?"Escucha la frase y ordena los pictogramas":"Ahora ordena las palabras";
-    app.querySelectorAll("[data-st]").forEach(li=>{ const i=+li.dataset.st; li.classList.toggle("on",i===n); li.classList.toggle("done",i<n); });
-    sEl.classList.toggle("words",n===1); sEl.classList.toggle("scene-slots",n===0); tEl.classList.toggle("scene-tiles",n===0);
-    sEl.style.fontFamily=tEl.style.fontFamily=n===1?fcss:"";
-    if(n===1){ strip.hidden=false; strip.innerHTML=chunks.map(c=>`<span class="lo-pic">${pic(c.k,c.e,"emoji")}</span>`).join("");
-      target=words.map(t=>({t})); tiles=shuffle(words.map((t,i)=>({t,i}))); slots=words.map(()=>null); }
-    paint(); }
+  const sEl=app.querySelector("[data-slots]"), tEl=app.querySelector("[data-tiles]"), ask=app.querySelector("[data-ask]"), okBtn=app.querySelector("[data-ok]");
+  const same=(a,b)=>a.t.toLowerCase()===b.t.toLowerCase();
+  function setPhase(p){ phase=p; failsHere=0;
+    ask.textContent=p===0?"Escucha la frase y ordena los pictogramas":"Ahora pon cada palabra debajo de su pictograma";
+    app.querySelectorAll("[data-st]").forEach(li=>{ const i=+li.dataset.st; li.classList.toggle("on",i===p); li.classList.toggle("done",i<p); });
+    if(p===1){ tiles=shuffle(items.map((w,i)=>({t:w.t,i}))); slots=items.map(()=>null); }
+    tEl.style.fontFamily=p===1?fcss:""; sEl.classList.toggle("words",p===1); app.querySelector(".lorder").classList.toggle("p2",p===1); paint(); }
   function paint(bad){
-    sEl.innerHTML=slots.map((t,i)=>`<button class="slot ${phase===0?"pic-slot":""} ${t?"full":""} ${bad&&bad.has(i)?"bad":""}" data-si="${i}" aria-label="${t?esc(t.t):"Hueco "+(i+1)}">${t?face(t):`<span class="slot-n">${i+1}</span>`}</button>`).join("")+(phase===1?`<span class="lo-dot">.</span>`:"");
-    tEl.innerHTML=tiles.map((t,i)=>`<button class="piece ${phase===0?"pic-piece":""} ${slots.includes(t)?"used":""}" data-ti="${i}" aria-label="${esc(t.t)}">${face(t)}</button>`).join("");
+    sEl.innerHTML=items.map((w,i)=>{ const s=slots[i], b=bad&&bad.has(i)?"bad":"";
+      if(phase===0) return `<button class="lo-cell pic ${s?"full r-"+s.role:""} ${b}" data-si="${i}" aria-label="${s?esc(s.t):"Hueco "+(i+1)}">${s?wordPic(s):`<span class="slot-n">${i+1}</span>`}</button>`;
+      return `<div class="lo-col"><span class="lo-cell pic full done r-${w.role}">${wordPic(w)}</span><button class="lo-cell word ${s?"full":""} ${b}" data-si="${i}" style="font-family:${fcss}" aria-label="${s?esc(s.t):"Hueco "+(i+1)}">${s?txt(st,s.t):""}</button></div>`; }).join("")+(phase===1?`<span class="lo-dot">.</span>`:"");
+    tEl.innerHTML=tiles.map((t,i)=>`<button class="piece ${phase===0?"lo-pp r-"+t.role:""} ${slots.includes(t)?"used":""}" data-ti="${i}" aria-label="${esc(t.t)}">${phase===0?wordPic(t):txt(st,t.t)}</button>`).join("");
     sEl.querySelectorAll("[data-si]").forEach(b=>b.onclick=()=>{ if(locked) return; const i=+b.dataset.si; if(slots[i]&&!slots[i].fixed){ slots[i]=null; paint(); } });
     tEl.querySelectorAll("[data-ti]").forEach(b=>b.onclick=()=>{ if(locked) return; const t=tiles[+b.dataset.ti]; if(slots.includes(t)) return;
       const f=slots.indexOf(null); if(f<0) return; slots[f]=t; paint(); });
@@ -1280,7 +1290,7 @@ function actListenOrder(it,ctx){
   }
   okBtn.onclick=()=>{
     if(locked) return; if(slots.includes(null)){ speak([I("huecos")]); return; }
-    const wrong=new Set(slots.map((s,i)=>same(s,target[i])?-1:i).filter(i=>i>=0));
+    const wrong=new Set(slots.map((s,i)=>same(s,items[i])?-1:i).filter(i=>i>=0));
     if(!wrong.size){
       if(phase===0){ locked=true; sEl.classList.add("ok"); setTimeout(()=>{ sEl.classList.remove("ok"); locked=false; setPhase(1); speak([I("ordena-palabras")]); },1000); return; }
       locked=true; sEl.classList.add("ok"); app.querySelectorAll("[data-st]").forEach(li=>li.classList.add("done"));
@@ -1290,7 +1300,7 @@ function actListenOrder(it,ctx){
     errors++; failsHere++; if(S.pending) S.pending.tries=errors+1; locked=true; paint(wrong); tryAgain();
     setTimeout(()=>{ wrong.forEach(i=>{ slots[i]=null; });
       // ayuda tras dos fallos en el mismo paso: se coloca bien el primer hueco que estaba mal
-      const s2=student(); if(failsHere===2&&!(s2&&s2.helps&&s2.helps.pista===false)){ const i=[...wrong][0]; const t=tiles.find(x=>same(x,target[i])&&!slots.includes(x)); if(t){ t.fixed=true; slots[i]=t; errors++; speak([I("ayuda")]); } }
+      const s2=student(); if(failsHere===2&&!(s2&&s2.helps&&s2.helps.pista===false)){ const i=[...wrong][0]; const t=tiles.find(x=>same(x,items[i])&&!slots.includes(x)); if(t){ t.fixed=true; slots[i]=t; errors++; speak([I("ayuda")]); } }
       locked=false; paint(); },1200);
   };
   setPhase(0);
@@ -2313,6 +2323,7 @@ function pictoItems(){
   SCENE_SUBJ.forEach(x=>m.set(x.k,x.e)); SCENE_ACT.forEach(a=>{ m.set(a.k,a.e); a.objs.forEach(o=>m.set(o.k,o.e)); });
   TONICA.words().forEach(w=>{ if(!m.has(w.w)) m.set(w.w,w.e); });                       // palabras de «La sílaba tónica»
   Object.entries(BANCO_COMPLEMENTOS).forEach(([k,c])=>{ if(!m.has(k)) m.set(k,c.e); });  // lugares y momentos de «Escucha y ordena»
+  FN_WORDS.forEach(k=>{ if(!m.has(k)) m.set(k,""); });                                   // artículos, preposiciones y pronombres de «Escucha y ordena» (dibujos propios, no se descargan)
   return [...m].map(([k,e])=>({k,e}));
 }
 function pictoList(){ return pictoItems().map(x=>x.k); }

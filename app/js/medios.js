@@ -85,7 +85,9 @@ const AUDIO = {
 const PICTO = {
   urls: {},
   // Pictogramas de ARASAAC incluidos en la app (los que la búsqueda automática no encuentra bien)
-  BUILTIN: { "barra": "pictos/barra.png", "arcoíris": "pictos/arcoiris.png", "tacón": "pictos/tacon.png", "satélite": "pictos/satelite.png", "ponerse": "pictos/ponerse.png" },
+  BUILTIN: { "barra": "pictos/barra.png", "arcoíris": "pictos/arcoiris.png", "tacón": "pictos/tacon.png", "satélite": "pictos/satelite.png", "ponerse": "pictos/ponerse.png",
+    // palabras pequeñas de «Escucha y ordena» (dibujos propios: flecha = «este»; cuadrado azul = masculino, círculo rosa = femenino; discontinuo = «uno cualquiera»)
+    ...Object.fromEntries(["el", "la", "los", "las", "un", "una", "en", "por", "con", "al", "se"].map(k => [k, `pictos/fn-${k}.svg`])) },
   async init() {
     Object.assign(this.urls, this.BUILTIN);
     try { const all = await IDB.all("pictos"); for (const k in all) this.urls[k] = URL.createObjectURL(all[k]); } catch (e) { }
