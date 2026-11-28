@@ -167,7 +167,7 @@ const INSTR={
   "empieza-letra":"¿Con qué letra empieza? Escríbela","pre":"Repasa el camino sin salirte","completa-frase":"¿Qué palabra falta? Escríbela",
   "dictado-frase":"Escucha y forma la frase",
   "ordena-pictos":"Escucha y ordena los pictogramas","ordena-palabras":"Ahora pon cada palabra debajo de su pictograma",
-  "tonica-separa":"Separa la palabra en sílabas","tonica-marca":"Toca la sílaba que suena más fuerte","tonica-tipo":"¿Es aguda, llana o esdrújula?",
+  "tonica-separa":"Separa la palabra en sílabas","tonica-marca":"Toca la sílaba que suena más fuerte","tonica-tipo":"¿Es aguda, llana o esdrújula?","tonica-tilde":"¿Lleva tilde?",
   "toca":"Toca una de las respuestas","huecos":"Primero completa todos los huecos","ayuda":"Te ayudo: he quitado una"
 };
 const I=id=>({k:"ins:"+id,t:INSTR[id].replace(/…/g,"").trim()});
@@ -546,6 +546,8 @@ function buildItems(area,lvl,st,n=ROUND,only){
     else if(act==="elige-palabra"||act==="falta-letra"){ it={act,word:pickN(P.words,1)[0]}; it.key=it.word.w; }
     else if(act==="elige-dibujo"||act==="ordena-frase"||act==="tijeras"){ it={act,phrase:pickN(P.phr,1)[0]}; it.key=it.phrase.t; }
     else if(act==="contar-silabas"||act==="une-silabas"){ it={act,word:pickN(WORDS.filter(w=>w.s.length<=4&&(act==="contar-silabas"||w.s.length>=2)),1)[0]}; it.key=it.word.w; }
+    else if(act==="silaba-tonica-tilde"){ const T=TONICA.tildeWords(); const g=pick([["aguda",true],["aguda",false],["llana",true],["llana",false],["esdrújula",true]]);
+      it={act,word:pickN(T.filter(w=>w.k===g[0]&&w.tilde===g[1]),1)[0]||pickN(T,1)[0]}; it.key=it.word.w; }
     else if(act==="silaba-tonica"){ const T=TONICA.words(); const k=pick(["aguda","llana","esdrújula"]); it={act,word:pickN(T.filter(w=>w.k===k),1)[0]||pickN(T,1)[0]}; it.key=it.word.w; }
     else if(act==="cuenta-palabras"){ it={act,phrase:pickN(PHRASES.filter(p=>p.t.split(" ").length<=6),1)[0]}; it.key=it.phrase.t; }
     else if(act==="quita-silaba"){ it={act,word:pickN(WORDS.filter(w=>w.s.length>=3&&new Set(w.s).size===w.s.length),1)[0]}; it.key=it.word.w; }
@@ -597,7 +599,7 @@ function runRound(area,lvl,items,again,title){
       "contar-silabas":actCountSyl,"mas-larga":actLonger,"une-silabas":actBlend,"cuenta-palabras":actCountWords,"termina-en":actEnds,
       "intrusa":actOddOne,"rima":actRhyme,"quita-silaba":actDelete,"da-la-vuelta":actReverse,"sonido-en":actSound,"empieza-por":actSound,"elige-escena":actChooseScene,"monta-escena":actBuildScene,
       "mas-corta":actLonger,"suena-igual":actSameStart,"encadenadas":actChain,"anade-silaba":actAdd,
-      "une-dibujo":actMatch,"escucha-ordena":actListenOrder,"silaba-tonica":actTonic,"intrusa-lee":actWrongCard,"verdad-mentira":actTrueFalse,"copia":actCopy,"completa":actComplete,
+      "une-dibujo":actMatch,"escucha-ordena":actListenOrder,"silaba-tonica-tilde":actTonic,"silaba-tonica":actTonic,"intrusa-lee":actWrongCard,"verdad-mentira":actTrueFalse,"copia":actCopy,"completa":actComplete,
       "preescritura":actPre,"dictado-mano":actDictHand,"empieza-letra":actFirstLetter,"escribe-dibujo":actBuild,"ordena-letras":actBuild,"completa-frase":actBuild
     }[it.act]||(it.act.startsWith("m-")?actMath:null);
     if(!TRACE_ACTS.includes(it.act)) startPending({area,lvl,act:it.act,ref:it});
@@ -1171,7 +1173,8 @@ function actScissors(it,ctx){
    Cada paso se confirma con «Comprobar»; cada fallo cuenta como intento y tras dos fallos en un paso hay ayuda. */
 function actTonic(it,ctx){
   const st=student(); applyLook(); const fcss=fontOf(st).css, w=it.word, title=actName(ctx.area,ctx.lvl,it.act);
-  const chars=[...show(st,w.w)], lens=w.s.map(x=>[...x].length); const bounds=new Set(); let acc=0; lens.slice(0,-1).forEach(n=>{ acc+=n; bounds.add(acc); });
+  const TILDE=it.act==="silaba-tonica-tilde";          // variante: la palabra se ve sin tilde y hay un 4.º paso, ¿lleva tilde?
+  const chars=[...show(st,TILDE?TONICA.plain(w.w):w.w)], lens=w.s.map(x=>[...x].length); const bounds=new Set(); let acc=0; lens.slice(0,-1).forEach(n=>{ acc+=n; bounds.add(acc); });
   const curs=cfgFor(st,S.groupId).font==="cursiva";
   const glyph=c=>curs&&/[a-zñáéíóúü]/.test(c)?ESCOLAR.svgWord(c):esc(c);
   const KINDS=[["aguda","Aguda","la última"],["llana","Llana","la penúltima"],["esdrújula","Esdrújula","la antepenúltima"]];
@@ -1180,9 +1183,11 @@ function actTonic(it,ctx){
   <div class="main act-main tonic">
     ${dots(ctx.idx,ctx.n)}
     <div class="prompt">${pic(w.w,w.e)}<button class="speak" data-say aria-label="Escuchar">${ICON.speaker}</button><span class="ask" data-ask></span></div>
-    <ol class="tn-steps">${["Sílabas","Sílaba tónica","¿Qué palabra es?"].map((t,i)=>`<li data-st="${i}"><b>${i+1}</b>${t}</li>`).join("")}</ol>
+    <ol class="tn-steps">${["Sílabas","Sílaba tónica","¿Qué palabra es?",...(TILDE?["¿Lleva tilde?"]:[])].map((t,i)=>`<li data-st="${i}"><b>${i+1}</b>${t}</li>`).join("")}</ol>
     <div class="scissors tn-word" style="font-family:${fcss}" data-sc></div>
     <div class="options tn-kinds" data-kinds hidden>${KINDS.map(([k,l,d])=>`<button class="opt" data-k="${k}">${mini(k)}<b>${l}</b><small>Tónica: ${d}</small></button>`).join("")}</div>
+    ${TILDE?`<div class="options two-opt tn-tilde" data-tl hidden><button class="opt" data-v="1"><span class="tn-acc" style="font-family:${fcss}">${txt(st,TONICA.withAcc(w.s[w.t]))}</span><b>Lleva tilde</b></button><button class="opt" data-v="0"><span class="tn-acc" style="font-family:${fcss}">${txt(st,TONICA.plain(w.s[w.t]))}</span><b>No lleva tilde</b></button></div>
+    <div class="tn-expl" data-expl hidden></div>`:""}
     ${okBar()}
   </div>`);
   bindBack(backToArea);
@@ -1190,10 +1195,11 @@ function actTonic(it,ctx){
   app.querySelector("[data-say]").onclick=()=>say(w.w,"palabra:"+w.w);
   setTimeout(()=>announce(title),350);
   let phase=0, errors=0, failsHere=0, locked=false, cuts=new Set(), hintCuts=new Set(), selSyl=-1, selKind=null, offSyl=new Set(); const t0=performance.now();
-  const ASK=["Toca entre las letras para separar las sílabas","Toca la sílaba que suena más fuerte (la tónica)","¿Es aguda, llana o esdrújula?"];
+  const ASK=["Toca entre las letras para separar las sílabas","Toca la sílaba que suena más fuerte (la tónica)","¿Es aguda, llana o esdrújula?","¿Lleva tilde?"];
+  const tlEl=app.querySelector("[data-tl]"), explEl=app.querySelector("[data-expl]"); let selTl=null, showAcc=false;
   function setPhase(n){ phase=n; failsHere=0; ask.textContent=ASK[n]; if(n===2) offSyl.clear();
     app.querySelectorAll("[data-st]").forEach(li=>{ const i=+li.dataset.st; li.classList.toggle("on",i===n); li.classList.toggle("done",i<n); });
-    kindsEl.hidden=n<2; paint(); }
+    kindsEl.hidden=!(n===2||(n>2&&!TILDE)); if(tlEl) tlEl.hidden=n!==3; paint(); }
   function paint(bad){
     if(phase===0){
       el.classList.remove("syl");
@@ -1202,12 +1208,16 @@ function actTonic(it,ctx){
       return;
     }
     el.classList.add("syl"); let p=0;
-    el.innerHTML=lens.map((n,i)=>{ const part=chars.slice(p,p+n); p+=n;
+    const real=[...show(st,w.w)];           // con la tilde puesta (se enseña al final si la lleva)
+    el.innerHTML=lens.map((n,i)=>{ const part=(showAcc?real:chars).slice(p,p+n); p+=n;
       const cls=[phase>=2&&i===w.t?"tonic":"", phase===1&&i===selSyl?"on":"", offSyl.has(i)?"off":"", bad===i?"bad":""].join(" ");
-      return `<button class="tn-syl ${cls}" data-y="${i}" ${phase>=2||offSyl.has(i)?"disabled":""}>${part.map(glyph).join("")}</button>`; }).join(`<span class="tn-dash">-</span>`);
+      return `<button class="tn-syl ${cls}" data-y="${i}" ${phase>=2||offSyl.has(i)?"disabled":""}>${part.map(glyph).join("")}</button>`; }).join(`<span class="tn-dash">-</span>`)+(phase>=3?`<span class="tn-kind-tag">${w.k}</span>`:"");
     el.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>{ if(locked||phase!==1) return; selSyl=+b.dataset.y; paint(); });
   }
   kindsEl.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ if(locked) return; selKind=b.dataset.k; kindsEl.querySelectorAll("[data-k]").forEach(x=>x.classList.toggle("picked",x===b)); });
+  if(tlEl) tlEl.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ if(locked||b.disabled) return; selTl=b.dataset.v==="1"; tlEl.querySelectorAll("[data-v]").forEach(x=>x.classList.toggle("picked",x===b)); });
+  const finish=()=>{ locked=true; app.querySelectorAll("[data-st]").forEach(li=>li.classList.add("done"));
+    record(ctx.area,ctx.lvl,it.key,errors+1,errors?Math.max(0,100-25*errors):100,performance.now()-t0,it.act); celebrate(); praise(); };
   const fail=()=>{ errors++; failsHere++; if(S.pending) S.pending.tries=errors+1; tryAgain(); };
   const help=()=>{ const s2=student(); return !(s2&&s2.helps&&s2.helps.pista===false); };
   app.querySelector("[data-ok]").onclick=()=>{
@@ -1226,12 +1236,27 @@ function actTonic(it,ctx){
       if(failsHere===2&&help()&&lens.length>2){ const others=shuffle(lens.map((_,i)=>i).filter(i=>i!==w.t)); others.slice(1).forEach(i=>offSyl.add(i)); errors++; setTimeout(()=>{ paint(); speak([I("ayuda")]); },900); }
       return;
     }
+    if(phase===3){        // ¿lleva tilde? Al acertar se explica por qué y, si la lleva, aparece en la palabra
+      if(selTl===null){ speak([I("toca")]); return; }
+      const b=tlEl.querySelector(`[data-v="${selTl?1:0}"]`);
+      if(selTl===w.tilde){
+        b.classList.add("ok"); tlEl.querySelectorAll("[data-v]").forEach(x=>{ if(x!==b) x.classList.add("off"); x.disabled=true; });
+        showAcc=w.tilde; paint(); if(w.tilde) el.classList.add("acc-on");
+        const txt=TONICA.why(w); explEl.innerHTML=`<b>✔</b> ${esc(txt)}${w.tilde?` <span class="tn-where">La tilde va en la sílaba tónica: «${esc(show(st,w.s[w.t]))}».</span>`:""}`;
+        tlEl.hidden=true; explEl.hidden=false; finish(); speak([{t:txt}]);   // la explicación ocupa el sitio de los botones
+        const ok=app.querySelector("[data-ok]"); ok.innerHTML=`${ICON.next} Siguiente`; ok.classList.add("ready");
+        ok.onclick=()=>{ try{ speechSynthesis.cancel(); }catch(e){} ctx.done(errors===0); };
+        return;
+      }
+      b.classList.remove("bad","picked"); void b.offsetWidth; b.classList.add("bad"); b.disabled=true; selTl=null; fail();
+      return;
+    }
     if(!selKind){ speak([I("toca")]); return; }
     const btn=kindsEl.querySelector(`[data-k="${selKind}"]`);
     if(selKind===w.k){
-      locked=true; btn.classList.add("ok"); app.querySelectorAll("[data-st]").forEach(li=>li.classList.add("done"));
-      record(ctx.area,ctx.lvl,it.key,errors+1,errors?Math.max(0,100-25*errors):100,performance.now()-t0,it.act);
-      celebrate(); praise(); setTimeout(()=>ctx.done(errors===0),1600); return;
+      btn.classList.add("ok");
+      if(TILDE){ setTimeout(()=>{ setPhase(3); speak([I("tonica-tilde")]); },700); return; }
+      finish(); setTimeout(()=>ctx.done(errors===0),1600); return;
     }
     btn.classList.remove("bad","picked"); void btn.offsetWidth; btn.classList.add("bad"); selKind=null; fail();
     if(failsHere===2&&help()){ const live=[...kindsEl.querySelectorAll("[data-k]")].filter(b=>!b.disabled&&b.dataset.k!==w.k); if(live.length>1){ live[0].disabled=true; live[0].classList.add("off"); errors++; setTimeout(()=>speak([I("ayuda")]),900); } }

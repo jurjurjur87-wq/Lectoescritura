@@ -57,7 +57,7 @@ const ROUND = 6;
 const ACTIVITIES = {
   lectura:  {1:["toca-letra"], 2:["toca-silaba","falta-silaba"], 3:["elige-palabra","forma-palabra","falta-letra","une-dibujo","intrusa-lee"], 4:["elige-dibujo","ordena-frase","tijeras","verdad-mentira"]},
   escritura:{1:["preescritura","copia","dictado-mano","empieza-letra"], 2:["trazo","dictado","copia","dictado-mano","completa"], 3:["trazo","dictado","copia","completa","dictado-mano","escribe-dibujo","ordena-letras"], 4:["trazo","copia","dictado","completa-frase"]},
-  escucha:  {1:["contar-silabas","mas-larga","une-silabas","cuenta-palabras","mas-corta"], 2:["sonido-en","empieza-por","termina-en","intrusa","suena-igual"], 3:["elige-escena","escucha-ordena"], 4:["monta-escena"], 5:["rima","quita-silaba","da-la-vuelta","encadenadas","anade-silaba"], 6:["silaba-tonica"]}
+  escucha:  {1:["contar-silabas","mas-larga","une-silabas","cuenta-palabras","mas-corta"], 2:["sonido-en","empieza-por","termina-en","intrusa","suena-igual"], 3:["elige-escena","escucha-ordena"], 4:["monta-escena"], 5:["rima","quita-silaba","da-la-vuelta","encadenadas","anade-silaba"], 6:["silaba-tonica","silaba-tonica-tilde"]}
 };
 const ACT_NAMES = {"toca-letra":"Escucha y toca la letra","toca-silaba":"Escucha y toca la sílaba","falta-silaba":"¿Qué sílaba falta?",
   "elige-palabra":"¿Qué palabra es?","forma-palabra":"Forma la palabra","falta-letra":"¿Qué letra falta?","elige-dibujo":"Lee y toca el dibujo",
@@ -112,7 +112,8 @@ const CATALOG = {
     {lvl:5,act:"da-la-vuelta",name:"Da la vuelta",icon:"🔄"},
     {lvl:5,act:"encadenadas",name:"Encadenadas",icon:"🔗"},
     {lvl:5,act:"anade-silaba",name:"Añade una sílaba",icon:"➕"},
-    {lvl:6,act:"silaba-tonica",name:"La sílaba tónica",icon:"🎯"}
+    {lvl:6,act:"silaba-tonica",name:"La sílaba tónica",icon:"🎯"},
+    {lvl:6,act:"silaba-tonica-tilde",name:"¿Lleva tilde?",icon:"✍️"}
   ],
   lectura:[
     {lvl:1,act:"toca-letra",name:"Busca la letra",icon:"🔍"},

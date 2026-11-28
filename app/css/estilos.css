@@ -1113,3 +1113,13 @@ body.sensible .xp-dg .a-grow,body.sensible .xp-dg .a-slide,body.sensible .xp-dg 
 .lo-tiles .piece{font-size:1em;min-width:0;min-height:0;margin:0}
 .lo-tiles .piece:not(.lo-pp){font-size:1.4em;padding:.1em .55em;height:auto}
 @media (min-width:1400px) and (min-height:900px){ .lorder:not(.p2) .lo-slots,.lorder:not(.p2) .lo-tiles{font-size:1.4em} .lorder.p2 .lo-slots,.lorder.p2 .lo-tiles{font-size:1.05em} .lorder.p2 .tn-steps{margin-bottom:.3em} }
+/* ¿Lleva tilde? */
+.tn-tilde[hidden],.tn-expl[hidden]{display:none!important}
+.tn-tilde{margin-top:.7em}
+.tn-tilde .opt{display:flex;flex-direction:column;align-items:center;gap:.1em;font-size:1.2em}
+.tn-acc{font-size:2em;line-height:1.1;color:var(--ink);padding:.05em .4em;border-radius:12px;background:#F5F3FA;border:3px solid #DDD6EA}
+.tn-kind-tag{align-self:center;margin-left:.4em;font-size:.38em;font-weight:800;padding:.15em .6em;border-radius:999px;background:#EDE7FA;color:var(--primary);font-family:'Andika',sans-serif}
+.tn-expl{max-width:46em;margin:.8em auto 0;padding:.7em 1em;border-radius:16px;background:#E1F3E8;border:2px solid var(--ok);font-size:1.2em;line-height:1.45;text-align:center}
+.tn-expl b{color:var(--ok);margin-right:.3em}
+.tn-where{display:block;margin-top:.3em;color:var(--ink);font-weight:700}
+.tn-word.acc-on .tn-syl.tonic{animation:popin .6s}

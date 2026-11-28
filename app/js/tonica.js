@@ -70,5 +70,34 @@ const TONICA = (() => {
     (typeof WORDS !== "undefined" ? WORDS : []).forEach(x => add(x.w, x.e));
     return (cache = out);
   }
-  return { syllables, stressIndex, kind, words, KINDS };
+  // ---- Variante «¿Lleva tilde?» ----
+  const plain = w => w.replace(/[áéíóú]/g, c => ({ á: "a", é: "e", í: "i", ó: "o", ú: "u" })[c]);
+  const endsVNS = w => /[aeiouns]$/.test(plain(w));
+  // Lo que dicen las normas generales de acentuación según el tipo de palabra y la última letra
+  const ruleTilde = x => x.k === "esdrújula" ? true : x.k === "aguda" ? endsVNS(x.w) : !endsVNS(x.w);
+  // Tilde por hiato (sandía, río, maíz, búho…): no sigue las normas generales y, sin tilde, ni siquiera se separaría igual
+  const hiatusAcc = w => /[íú]h?[aeiouáéó]|[aeiouáéó]h?[íú]/.test(w.replace(/([qg])u(?=[eéií])/g, "$1"));   // «qu», «gu» no cuentan (química, esquí)
+  let tcache = null;
+  function tildeWords() {
+    if (tcache) return tcache;
+    return (tcache = words().filter(x => !hiatusAcc(x.w) && ruleTilde(x) === /[áéíóú]/.test(x.w)).map(x => ({ ...x, tilde: /[áéíóú]/.test(x.w) })));
+  }
+  // Explicación de por qué lleva o no lleva tilde
+  function why(x) {
+    const last = plain(x.w).slice(-1), endTxt = `acaba en «${last}»`;
+    if (x.k === "esdrújula") return "Lleva tilde porque es esdrújula, y las esdrújulas llevan tilde siempre.";
+    if (x.k === "aguda") return x.tilde ? `Lleva tilde porque es aguda y ${endTxt}: las agudas llevan tilde cuando acaban en vocal, n o s.`
+      : `No lleva tilde porque es aguda y ${endTxt}: las agudas solo llevan tilde cuando acaban en vocal, n o s.`;
+    return x.tilde ? `Lleva tilde porque es llana y ${endTxt}: las llanas llevan tilde cuando no acaban en vocal, n ni s.`
+      : `No lleva tilde porque es llana y ${endTxt}: las llanas no llevan tilde cuando acaban en vocal, n o s.`;
+  }
+  // La sílaba tónica con tilde (la lleve o no la palabra): en la vocal fuerte; si no hay, en la última débil
+  function withAcc(syl) {
+    const ch = [...plain(syl)]; let i = -1;
+    for (let j = ch.length - 1; j >= 0; j--) if ("aeo".includes(ch[j])) { i = j; break; }
+    if (i < 0) for (let j = ch.length - 1; j >= 0; j--) if ("iu".includes(ch[j])) { i = j; break; }
+    if (i >= 0) ch[i] = { a: "á", e: "é", i: "í", o: "ó", u: "ú" }[ch[i]];
+    return ch.join("");
+  }
+  return { syllables, stressIndex, kind, words, KINDS, plain, tildeWords, why, withAcc };
 })();
