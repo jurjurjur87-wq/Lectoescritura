@@ -477,13 +477,13 @@ xilófono 🎶|pirámide 🔺
 cojín 🛋️|botón 🔘|canción 🎵|acordeón 🪗|sillón 🛋️|colchón 🛏️|buzón 📮|café ☕|puré 🥣|menú 📋
 champú 🧴|bambú 🎋|colibrí 🐦|esquí 🎿|rubí 💎|mamut 🦣|lombriz 🪱|feliz 😊|disfraz 🎭|antifaz 🎭
 pared 🧱|farol 🏮|ascensor 🛗|doctor 🧑‍⚕️|profesor 🧑‍🏫|nadador 🏊|calor 🥵|color 🎨|cascabel 🔔|hotel 🏨
-barril 🛢️|animal 🐾|caimán 🐊|huracán 🌀|jardín 🌷|calabacín 🥒|puercoespín 🦔|salmón 🐟|camarón 🦐|botiquín 🩹
-maletín 💼|bombón 🍫|cajón 🗄️|ciprés 🌲|tobogán 🛝|edredón 🛏️|tazón 🥣|andén 🚉|ciempiés 🐛|fresón 🍓
-champiñón 🍄|yogur 🥛|cartón 📦|telón 🎭|carrusel 🎠|futbolín ⚽|jaguar 🐆|camaleón 🦎|gorrión 🐦|halcón 🦅
+barril 🛢️|animal 🐾|caimán 🐊|huracán 🌀|jardín 🌷|calabacín 🥒|salmón 🐟|camarón 🦐|botiquín 🩹
+maletín 💼|bombón 🍫|cajón 🗄️|ciprés 🌲|tobogán 🛝|edredón 🛏️|tazón 🥣|andén 🚉|ciempiés 🐛
+champiñón 🍄|yogur 🥛|cartón 📦|telón 🎭|carrusel 🎠|futbolín ⚽|camaleón 🦎|gorrión 🐦|halcón 🦅
 rotulador 🖍️|despertador ⏰|señal 🚸|pescador 🎣|bañador 🩱|pulmón 🫁|estación 🚉
-fútbol ⚽|béisbol ⚾|bádminton 🏸|básquet 🏀|tenis 🎾|atleta 🏃|gimnasia 🤸|cómic 💬|móvil 📱|azúcar 🍬
+fútbol ⚽|béisbol ⚾|bádminton 🏸|baloncesto 🏀|tenis 🎾|atleta 🏃|gimnasia 🤸|cómic 💬|móvil 📱|azúcar 🍬
 césped 🌱|cráter 🌑|dólar 💵|fósil 🦴|túnel 🚇|cóndor 🦅|álbum 📒|póster 🖼️|hámster 🐹|chándal 🧥
-récord 🏆|tótem 🗿|mástil ⛵|sándwich 🥪|mandarina 🍊|regadera 🚿|columpio 🛝|mando 🎮|lapicero ✏️|sacapuntas ✏️
+tótem 🗿|mástil ⛵|sándwich 🥪|mandarina 🍊|regadera 🚿|columpio 🛝|mando 🎮|lapicero ✏️|sacapuntas ✏️
 goma 🧽|canario 🐤|pantera 🐆|gacela 🦌|medusa 🪼|morsa 🦭|avispa 🐝|saltamontes 🦗|escarabajo 🪲|cucaracha 🪳
 salamandra 🦎|iguana 🦎|dromedario 🐪|alpaca 🦙|golondrina 🐦|lechuza 🦉|espinaca 🥬|albaricoque 🍑|pimiento 🫑|judía 🫘
 lenteja 🫘|tortilla 🫓|empanada 🥟|bizcocho 🍰|fideos 🍜|mesa 🪑|almohada 🛏️|toalla 🧺|peine 🪮|estuche 👝
