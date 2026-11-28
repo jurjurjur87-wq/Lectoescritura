@@ -523,7 +523,7 @@ button.pg{background:#fff;cursor:pointer;font:inherit} button.pg:hover{border-co
 .act-rec{position:absolute;top:.35em;right:.45em;color:#f5b301}
 .act-rec .ico{width:1.2em;height:1.2em}
 .act-tile.rec{box-shadow:0 0 0 3px #f5b30155,0 4px 14px #0001}
-.act-tile.lvl1{--lvc:#4f8ef7}.act-tile.lvl2{--lvc:#2bb673}.act-tile.lvl3{--lvc:#f28c28}.act-tile.lvl4{--lvc:#9b59d0}.act-tile.lvl5{--lvc:#e2557a}
+.act-tile.lvl1{--lvc:#4f8ef7}.act-tile.lvl2{--lvc:#2bb673}.act-tile.lvl3{--lvc:#f28c28}.act-tile.lvl4{--lvc:#9b59d0}.act-tile.lvl5{--lvc:#e2557a}.act-tile.lvl6{--lvc:#16a3a3}
 body.sensible .act-tile{--lvc:#8a94a6;box-shadow:none}
 body.sensible .act-tile.rec{outline:2px solid #8a94a6}
 @media (max-width:600px){.acts{grid-template-columns:1fr 1fr;gap:.5em}.act-tile{min-height:8em;font-size:.95em}}
