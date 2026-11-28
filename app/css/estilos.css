@@ -888,3 +888,35 @@ body.sensible .xp-dg .a-grow,body.sensible .xp-dg .a-slide,body.sensible .xp-dg 
 .xsteps{align-items:stretch;font-size:1em}
 .xp-dg .xb + .xbr{margin-top:1.4em}
 .xo{font-size:2.4em}
+
+/* Matemáticas en vertical (tablet en vertical y móvil): la ficha ocupa lo que necesite y se desplaza; nada se aplasta */
+@media (max-width:820px), (orientation:portrait){
+  .math .mcard{flex:none}
+  .math .m-left, .math .m-right{min-height:auto}
+  .math .m-left > *, .math .m-right > *{flex-shrink:0}
+  .math .m-count{min-height:12em}
+}
+@media (max-width:600px){
+  .math .m-prob{padding:.6em .7em;gap:.6em}
+  .math .m-prob .speak{width:2.6em;height:2.6em;font-size:1em}
+  .math .m-pic{font-size:2em}
+  .math .m-keys{grid-template-columns:repeat(6,minmax(0,1fr));gap:.3em;padding:0 .4em .5em}
+  .math .m-key{height:2.1em;font-size:1.3em}
+  .math .m-field{font-size:1.25em;min-width:5em}
+  .math .m-l1 .m-field, .m-l1 .m-field{font-size:1.5em}
+  .math .m-obj{font-size:2em}
+  .math .m-grp{max-width:100%}
+  .math .m-groups{gap:.4em}
+  .math .m-plus{font-size:1.8em}
+  .math .m-opb{width:2.1em;height:2.1em;font-size:1.4em}
+  .math .m-grid{min-height:16em}
+}
+
+/* Comprobar junto a la solución: la ficha cabe entera en la pizarra también con dos operaciones */
+.m-left > *{flex-shrink:0}
+.m-sol .m-fields{align-items:center}
+.m-sol .okbar{margin:0}
+.m-sol .okbar .btn{font-size:1.05em}
+.m-opslot{padding:.35em .5em 0}
+.m-opb{width:2.1em;height:2.1em}
+.m-chips{min-height:2.6em}

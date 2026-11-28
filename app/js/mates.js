@@ -247,8 +247,7 @@ function actMath(it, ctx) {
         ${L1 ? "" : `<div class="m-row2">
           <section class="m-box m-datos"><h4>Datos <span>🔍</span></h4><div class="m-chips" data-datos><span class="m-ph">Toca los números del problema</span></div></section>
           <section class="m-box m-op"><h4>Operación <span class="m-opico">+ − × :</span></h4>${opSlots}<div class="m-expr" data-expr></div></section></div>`}
-        <section class="m-box m-sol"><h4>Solución <span>✅</span></h4><div class="m-fields">${fields}</div><div class="m-keys ${L1 ? "m-tiles" : ""}">${keys}</div></section>
-        ${okBar()}
+        <section class="m-box m-sol"><h4>Solución <span>✅</span></h4><div class="m-fields">${fields}${okBar()}</div><div class="m-keys ${L1 ? "m-tiles" : ""}">${keys}</div></section>
       </div>
       <div class="m-right">
         <section class="m-box m-res"><h4>${L1 ? "Cuenta con el dedo" : "Resuelvo"} <span>✏️</span><button class="btn small m-clear" data-mclear>${ICON.eraser} Borrar</button></h4>
