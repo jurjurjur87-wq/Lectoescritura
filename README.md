@@ -25,6 +25,7 @@ En todos los juegos, tocar una opción solo la marca (si es un dibujo, además l
 3. **Comprensión**: escucha una frase y elige la escena.
 4. **Escenas**: escucha y monta la escena con dibujos.
 5. **Juegos de sonidos**: rimas, quita una sílaba, añade una sílaba, da la vuelta, encadenadas.
+6. **Sílaba tónica**: con el dibujo y la palabra, el alumno separa las sílabas tocando entre las letras, toca la sílaba tónica y dice si la palabra es aguda, llana o esdrújula (cada paso se comprueba; tras dos fallos en un paso hay ayuda). Más de 600 palabras con dibujo, con muchas agudas y esdrújulas; la separación en sílabas (diptongos, hiatos, grupos como pl, br, tr…) y la sílaba tónica se calculan con las normas ortográficas.
 
 **Leer**
 1. **Letras**: escucha y toca la letra.

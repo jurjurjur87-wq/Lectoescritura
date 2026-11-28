@@ -38,7 +38,7 @@ const GROUP_COLORS = ["#6C4AB6","#E0618A","#2E9E8F","#E8873D","#3C7DD9","#8BB43A
 const LEVELS = {
   lectura:[null,"Letras","Sílabas","Palabras","Frases"],
   escritura:[null,"Letras","Sílabas","Palabras","Frases"],
-  escucha:[null,"Sílabas","Sonidos","Comprensión","Escenas","Juegos de sonidos"],
+  escucha:[null,"Sílabas","Sonidos","Comprensión","Escenas","Juegos de sonidos","Sílaba tónica"],
   mates:[null,"Infantil","1.º y 2.º","3.º y 4.º","5.º y 6.º"]
 };
 const FONTS = {
@@ -57,7 +57,7 @@ const ROUND = 6;
 const ACTIVITIES = {
   lectura:  {1:["toca-letra"], 2:["toca-silaba","falta-silaba"], 3:["elige-palabra","forma-palabra","falta-letra","une-dibujo","intrusa-lee"], 4:["elige-dibujo","ordena-frase","tijeras","verdad-mentira"]},
   escritura:{1:["preescritura","copia","dictado-mano","empieza-letra"], 2:["trazo","dictado","copia","dictado-mano","completa"], 3:["trazo","dictado","copia","completa","dictado-mano","escribe-dibujo","ordena-letras"], 4:["trazo","copia","dictado","completa-frase"]},
-  escucha:  {1:["contar-silabas","mas-larga","une-silabas","cuenta-palabras","mas-corta"], 2:["sonido-en","empieza-por","termina-en","intrusa","suena-igual"], 3:["elige-escena"], 4:["monta-escena"], 5:["rima","quita-silaba","da-la-vuelta","encadenadas","anade-silaba"]}
+  escucha:  {1:["contar-silabas","mas-larga","une-silabas","cuenta-palabras","mas-corta"], 2:["sonido-en","empieza-por","termina-en","intrusa","suena-igual"], 3:["elige-escena"], 4:["monta-escena"], 5:["rima","quita-silaba","da-la-vuelta","encadenadas","anade-silaba"], 6:["silaba-tonica"]}
 };
 const ACT_NAMES = {"toca-letra":"Escucha y toca la letra","toca-silaba":"Escucha y toca la sílaba","falta-silaba":"¿Qué sílaba falta?",
   "elige-palabra":"¿Qué palabra es?","forma-palabra":"Forma la palabra","falta-letra":"¿Qué letra falta?","elige-dibujo":"Lee y toca el dibujo",
@@ -110,7 +110,8 @@ const CATALOG = {
     {lvl:5,act:"quita-silaba",name:"Quita una sílaba",icon:"🧽"},
     {lvl:5,act:"da-la-vuelta",name:"Da la vuelta",icon:"🔄"},
     {lvl:5,act:"encadenadas",name:"Encadenadas",icon:"🔗"},
-    {lvl:5,act:"anade-silaba",name:"Añade una sílaba",icon:"➕"}
+    {lvl:5,act:"anade-silaba",name:"Añade una sílaba",icon:"➕"},
+    {lvl:6,act:"silaba-tonica",name:"La sílaba tónica",icon:"🎯"}
   ],
   lectura:[
     {lvl:1,act:"toca-letra",name:"Busca la letra",icon:"🔍"},
@@ -193,7 +194,7 @@ function rimaKey(word){
 const SCENE_SUBJ = BANCO_SUJETOS;
 const SCENE_ACT = BANCO_ACCIONES;
 // Palabras que se descargan como pictogramas (además de las de WORDS)
-const PICTO_EXTRA = [...new Set([...SCENE_SUBJ.map(x=>x.k),...SCENE_ACT.map(x=>x.k),...SCENE_ACT.flatMap(a=>a.objs.map(o=>o.k))])];
+const PICTO_EXTRA = [...new Set([...(typeof BANCO_TONICA==="string"?BANCO_TONICA.split(/[|\n]/).map(x=>x.trim().split(" ")[0]).filter(Boolean):[]),...SCENE_SUBJ.map(x=>x.k),...SCENE_ACT.map(x=>x.k),...SCENE_ACT.flatMap(a=>a.objs.map(o=>o.k))])];
 
 // Separación en sílabas (aproximada; el docente puede corregirla)
 function silabear(word){

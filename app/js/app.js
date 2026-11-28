@@ -166,6 +166,7 @@ const INSTR={
   "escribe-ves":"¿Qué es? Escribe su nombre","ordena":"Ordena las letras","escribe-oyes":"Escribe lo que oyes",
   "empieza-letra":"¿Con qué letra empieza? Escríbela","pre":"Repasa el camino sin salirte","completa-frase":"¿Qué palabra falta? Escríbela",
   "dictado-frase":"Escucha y forma la frase",
+  "tonica-separa":"Separa la palabra en sílabas","tonica-marca":"Toca la sílaba que suena más fuerte","tonica-tipo":"¿Es aguda, llana o esdrújula?",
   "toca":"Toca una de las respuestas","huecos":"Primero completa todos los huecos","ayuda":"Te ayudo: he quitado una"
 };
 const I=id=>({k:"ins:"+id,t:INSTR[id].replace(/…/g,"").trim()});
@@ -544,6 +545,7 @@ function buildItems(area,lvl,st,n=ROUND,only){
     else if(act==="elige-palabra"||act==="falta-letra"){ it={act,word:pickN(P.words,1)[0]}; it.key=it.word.w; }
     else if(act==="elige-dibujo"||act==="ordena-frase"||act==="tijeras"){ it={act,phrase:pickN(P.phr,1)[0]}; it.key=it.phrase.t; }
     else if(act==="contar-silabas"||act==="une-silabas"){ it={act,word:pickN(WORDS.filter(w=>w.s.length<=4&&(act==="contar-silabas"||w.s.length>=2)),1)[0]}; it.key=it.word.w; }
+    else if(act==="silaba-tonica"){ const T=TONICA.words(); const k=pick(["aguda","llana","esdrújula"]); it={act,word:pickN(T.filter(w=>w.k===k),1)[0]||pickN(T,1)[0]}; it.key=it.word.w; }
     else if(act==="cuenta-palabras"){ it={act,phrase:pickN(PHRASES.filter(p=>p.t.split(" ").length<=6),1)[0]}; it.key=it.phrase.t; }
     else if(act==="quita-silaba"){ it={act,word:pickN(WORDS.filter(w=>w.s.length>=3&&new Set(w.s).size===w.s.length),1)[0]}; it.key=it.word.w; }
     else if(act==="da-la-vuelta"){ it={act,word:pickN(WORDS.filter(w=>w.s.length===2&&w.s[0]!==w.s[1]),1)[0]}; it.key=it.word.w; }
@@ -593,7 +595,7 @@ function runRound(area,lvl,items,again,title){
       "contar-silabas":actCountSyl,"mas-larga":actLonger,"une-silabas":actBlend,"cuenta-palabras":actCountWords,"termina-en":actEnds,
       "intrusa":actOddOne,"rima":actRhyme,"quita-silaba":actDelete,"da-la-vuelta":actReverse,"sonido-en":actSound,"empieza-por":actSound,"elige-escena":actChooseScene,"monta-escena":actBuildScene,
       "mas-corta":actLonger,"suena-igual":actSameStart,"encadenadas":actChain,"anade-silaba":actAdd,
-      "une-dibujo":actMatch,"intrusa-lee":actWrongCard,"verdad-mentira":actTrueFalse,"copia":actCopy,"completa":actComplete,
+      "une-dibujo":actMatch,"silaba-tonica":actTonic,"intrusa-lee":actWrongCard,"verdad-mentira":actTrueFalse,"copia":actCopy,"completa":actComplete,
       "preescritura":actPre,"dictado-mano":actDictHand,"empieza-letra":actFirstLetter,"escribe-dibujo":actBuild,"ordena-letras":actBuild,"completa-frase":actBuild
     }[it.act]||(it.act.startsWith("m-")?actMath:null);
     if(!TRACE_ACTS.includes(it.act)) startPending({area,lvl,act:it.act,ref:it});
@@ -1151,6 +1153,78 @@ function actScissors(it,ctx){
     }
   };
   paint();
+}
+
+/* Sílaba tónica: 1) separar en sílabas, 2) tocar la sílaba tónica, 3) decir si es aguda, llana o esdrújula.
+   Cada paso se confirma con «Comprobar»; cada fallo cuenta como intento y tras dos fallos en un paso hay ayuda. */
+function actTonic(it,ctx){
+  const st=student(); applyLook(); const fcss=fontOf(st).css, w=it.word, title=actName(ctx.area,ctx.lvl,it.act);
+  const chars=[...show(st,w.w)], lens=w.s.map(x=>[...x].length); const bounds=new Set(); let acc=0; lens.slice(0,-1).forEach(n=>{ acc+=n; bounds.add(acc); });
+  const curs=cfgFor(st,S.groupId).font==="cursiva";
+  const glyph=c=>curs&&/[a-zñáéíóúü]/.test(c)?ESCOLAR.svgWord(c):esc(c);
+  const KINDS=[["aguda","Aguda","la última"],["llana","Llana","la penúltima"],["esdrújula","Esdrújula","la antepenúltima"]];
+  const mini=k=>{ const pos={aguda:2,llana:1,"esdrújula":0}[k]; return `<span class="tn-mini">${[0,1,2].map(i=>`<i class="${i===pos?"on":""}"></i>`).join("")}</span>`; };
+  h(`${actHeader(ctx,title)}
+  <div class="main act-main tonic">
+    ${dots(ctx.idx,ctx.n)}
+    <div class="prompt">${pic(w.w,w.e)}<button class="speak" data-say aria-label="Escuchar">${ICON.speaker}</button><span class="ask" data-ask></span></div>
+    <ol class="tn-steps">${["Sílabas","Sílaba tónica","¿Qué palabra es?"].map((t,i)=>`<li data-st="${i}"><b>${i+1}</b>${t}</li>`).join("")}</ol>
+    <div class="scissors tn-word" style="font-family:${fcss}" data-sc></div>
+    <div class="options tn-kinds" data-kinds hidden>${KINDS.map(([k,l,d])=>`<button class="opt" data-k="${k}">${mini(k)}<b>${l}</b><small>Tónica: ${d}</small></button>`).join("")}</div>
+    ${okBar()}
+  </div>`);
+  bindBack(backToArea);
+  const el=app.querySelector("[data-sc]"), ask=app.querySelector("[data-ask]"), kindsEl=app.querySelector("[data-kinds]");
+  app.querySelector("[data-say]").onclick=()=>say(w.w,"palabra:"+w.w);
+  setTimeout(()=>announce(title),350);
+  let phase=0, errors=0, failsHere=0, locked=false, cuts=new Set(), hintCuts=new Set(), selSyl=-1, selKind=null, offSyl=new Set(); const t0=performance.now();
+  const ASK=["Toca entre las letras para separar las sílabas","Toca la sílaba que suena más fuerte (la tónica)","¿Es aguda, llana o esdrújula?"];
+  function setPhase(n){ phase=n; failsHere=0; ask.textContent=ASK[n]; if(n===2) offSyl.clear();
+    app.querySelectorAll("[data-st]").forEach(li=>{ const i=+li.dataset.st; li.classList.toggle("on",i===n); li.classList.toggle("done",i<n); });
+    kindsEl.hidden=n<2; paint(); }
+  function paint(bad){
+    if(phase===0){
+      el.classList.remove("syl");
+      el.innerHTML=chars.map((c,i)=>`${i>0?`<button class="cut ${cuts.has(i)?"on":""} ${hintCuts.has(i)?"hint":""} ${bad&&bad.has(i)?"bad":""}" data-c="${i}" aria-label="Separar aquí"><i></i></button>`:""}<span class="lt">${glyph(c)}</span>`).join("");
+      el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ if(locked) return; const i=+b.dataset.c; cuts.has(i)?cuts.delete(i):cuts.add(i); paint(); });
+      return;
+    }
+    el.classList.add("syl"); let p=0;
+    el.innerHTML=lens.map((n,i)=>{ const part=chars.slice(p,p+n); p+=n;
+      const cls=[phase>=2&&i===w.t?"tonic":"", phase===1&&i===selSyl?"on":"", offSyl.has(i)?"off":"", bad===i?"bad":""].join(" ");
+      return `<button class="tn-syl ${cls}" data-y="${i}" ${phase>=2||offSyl.has(i)?"disabled":""}>${part.map(glyph).join("")}</button>`; }).join(`<span class="tn-dash">-</span>`);
+    el.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>{ if(locked||phase!==1) return; selSyl=+b.dataset.y; paint(); });
+  }
+  kindsEl.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ if(locked) return; selKind=b.dataset.k; kindsEl.querySelectorAll("[data-k]").forEach(x=>x.classList.toggle("picked",x===b)); });
+  const fail=()=>{ errors++; failsHere++; if(S.pending) S.pending.tries=errors+1; tryAgain(); };
+  const help=()=>{ const s2=student(); return !(s2&&s2.helps&&s2.helps.pista===false); };
+  app.querySelector("[data-ok]").onclick=()=>{
+    if(locked) return;
+    if(phase===0){
+      const wrong=new Set([...cuts].filter(i=>!bounds.has(i))), missing=[...bounds].filter(i=>!cuts.has(i));
+      if(!wrong.size&&!missing.length){ el.classList.add("ok"); say(w.s.join(" "),"silabas:"+w.w); setTimeout(()=>{ el.classList.remove("ok"); setPhase(1); speak([I("tonica-marca")]); },900); return; }
+      fail(); paint(wrong); setTimeout(()=>{ wrong.forEach(i=>cuts.delete(i)); paint(); },1200);
+      if(failsHere===2&&help()){ missing.forEach(i=>hintCuts.add(i)); errors++; setTimeout(()=>{ paint(); speak([I("ayuda")]); },1300); }
+      return;
+    }
+    if(phase===1){
+      if(selSyl<0){ speak([I("toca")]); return; }
+      if(selSyl===w.t){ setPhase(2); speak([I("tonica-tipo")]); return; }
+      const b=selSyl; selSyl=-1; fail(); paint(b); setTimeout(()=>paint(),700);
+      if(failsHere===2&&help()&&lens.length>2){ const others=shuffle(lens.map((_,i)=>i).filter(i=>i!==w.t)); others.slice(1).forEach(i=>offSyl.add(i)); errors++; setTimeout(()=>{ paint(); speak([I("ayuda")]); },900); }
+      return;
+    }
+    if(!selKind){ speak([I("toca")]); return; }
+    const btn=kindsEl.querySelector(`[data-k="${selKind}"]`);
+    if(selKind===w.k){
+      locked=true; btn.classList.add("ok"); app.querySelectorAll("[data-st]").forEach(li=>li.classList.add("done"));
+      record(ctx.area,ctx.lvl,it.key,errors+1,errors?Math.max(0,100-25*errors):100,performance.now()-t0,it.act);
+      celebrate(); praise(); setTimeout(()=>ctx.done(errors===0),1600); return;
+    }
+    btn.classList.remove("bad","picked"); void btn.offsetWidth; btn.classList.add("bad"); selKind=null; fail();
+    if(failsHere===2&&help()){ const live=[...kindsEl.querySelectorAll("[data-k]")].filter(b=>!b.disabled&&b.dataset.k!==w.k); if(live.length>1){ live[0].disabled=true; live[0].classList.add("off"); errors++; setTimeout(()=>speak([I("ayuda")]),900); } }
+  };
+  setPhase(0);
 }
 
 /* ---------- ESCRIBIR ---------- */

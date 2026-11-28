@@ -465,3 +465,34 @@ Mi bebé.|bebé
 La playa.|playa
 Un cubo.|cubo
 `;
+
+/* Palabras para la sílaba tónica (se suman a las de BANCO_PALABRAS de dos o más sílabas).
+   Formato: "palabra emoji". La separación en sílabas y la sílaba tónica se calculan (tonica.js). */
+const BANCO_TONICA = `
+lágrima 😢|relámpago ⚡|ángulo 📐|triángulo 🔺|círculo ⭕|número 🔢|cápsula 💊|película 🎬|océano 🌊|cántaro 🏺
+vehículo 🚙|búfalo 🦬|tarántula 🕷️|víbora 🐍|cerámica 🏺|química 🧪|científico 🧑‍🔬|mecánico 🧑‍🔧|fotógrafo 📷|músico 🧑‍🎤
+pétalo 🌸|cómoda 🗄️|página 📄|capítulo 📖|cráneo 💀|músculo 💪|índice ☝️|vídeo 📼|lámpara 💡|dálmata 🐕
+góndola 🛶|tórtola 🕊️|sábana 🛏️|tráfico 🚦|kilómetro 🛣️|luciérnaga 🪲|arándano 🫐|príncipe 🤴|superhéroe 🦸|zoológico 🦁
+xilófono 🎶|pirámide 🔺
+cojín 🛋️|botón 🔘|canción 🎵|acordeón 🪗|sillón 🛋️|colchón 🛏️|buzón 📮|café ☕|puré 🥣|menú 📋
+champú 🧴|bambú 🎋|colibrí 🐦|esquí 🎿|rubí 💎|mamut 🦣|lombriz 🪱|feliz 😊|disfraz 🎭|antifaz 🎭
+pared 🧱|farol 🏮|ascensor 🛗|doctor 🧑‍⚕️|profesor 🧑‍🏫|nadador 🏊|calor 🥵|color 🎨|cascabel 🔔|hotel 🏨
+barril 🛢️|animal 🐾|caimán 🐊|huracán 🌀|jardín 🌷|calabacín 🥒|puercoespín 🦔|salmón 🐟|camarón 🦐|botiquín 🩹
+maletín 💼|bombón 🍫|cajón 🗄️|ciprés 🌲|tobogán 🛝|edredón 🛏️|tazón 🥣|andén 🚉|ciempiés 🐛|fresón 🍓
+champiñón 🍄|yogur 🥛|cartón 📦|telón 🎭|carrusel 🎠|futbolín ⚽|jaguar 🐆|camaleón 🦎|gorrión 🐦|halcón 🦅
+rotulador 🖍️|despertador ⏰|señal 🚸|pescador 🎣|bañador 🩱|pulmón 🫁|estación 🚉
+fútbol ⚽|béisbol ⚾|bádminton 🏸|básquet 🏀|tenis 🎾|atleta 🏃|gimnasia 🤸|cómic 💬|móvil 📱|azúcar 🍬
+césped 🌱|cráter 🌑|dólar 💵|fósil 🦴|túnel 🚇|cóndor 🦅|álbum 📒|póster 🖼️|hámster 🐹|chándal 🧥
+récord 🏆|tótem 🗿|mástil ⛵|sándwich 🥪|mandarina 🍊|regadera 🚿|columpio 🛝|mando 🎮|lapicero ✏️|sacapuntas ✏️
+goma 🧽|canario 🐤|pantera 🐆|gacela 🦌|medusa 🪼|morsa 🦭|avispa 🐝|saltamontes 🦗|escarabajo 🪲|cucaracha 🪳
+salamandra 🦎|iguana 🦎|dromedario 🐪|alpaca 🦙|golondrina 🐦|lechuza 🦉|espinaca 🥬|albaricoque 🍑|pimiento 🫑|judía 🫘
+lenteja 🫘|tortilla 🫓|empanada 🥟|bizcocho 🍰|fideos 🍜|mesa 🪑|almohada 🛏️|toalla 🧺|peine 🪮|estuche 👝
+calculadora 🧮|teclado ⌨️|pantalla 🖥️|impresora 🖨️|auriculares 🎧|batería 🔋|telescopio 🔭|microscopio 🔬|agenda 📒|paquete 📦
+llavero 🔑|rueda 🛞|gasolina ⛽|trineo 🛷|velero ⛵|camioneta 🛻|astronauta 🧑‍🚀|tormenta ⛈️|invierno ❄️|verano ☀️
+otoño 🍂|primavera 🌸|hoguera 🔥|río 🏞️|bosque 🌲|margarita 🌼|castaña 🌰|avellana 🌰|enfermera 🧑‍⚕️|cocinero 🧑‍🍳
+carpintero 🪚|granjero 🧑‍🌾|cartero 📬|peluquera 💇|pirata 🏴‍☠️|princesa 👸|caballero 🛡️|detective 🕵️|zombi 🧟|duende 🧝
+abrigo 🧥|falda 👗|sandalia 👡|bikini 👙|pañuelo 🧣|rodilla 🦵|esqueleto 💀|farmacia 💊|museo 🏛️|biblioteca 📚
+cine 🎬|teatro 🎭|parque 🏞️|aeropuerto ✈️|granja 🐄|palacio 🏰|mercado 🛒|panadería 🥖|pastelería 🎂|frutería 🍎
+pescadería 🐟|carnicería 🥩|librería 📚|juguetería 🧸|osito 🧸|canica 🔮|patines 🛼|piscina 🏊|videojuego 🎮|consola 🎮
+flauta 🪈|maraca 🪇|castañuelas 💃|pandereta 🪘
+`;
