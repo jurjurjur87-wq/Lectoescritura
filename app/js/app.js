@@ -1676,7 +1676,7 @@ function tabProgress(body){
   if(S.tStudent) return studentProgress(body,byId(DB.students,S.tStudent));
   const g=byId(DB.groups,S.tGroup);
   const sts=DB.students.filter(s=>inGroup(s,g.id)).sort((a,b)=>a.name.localeCompare(b.name,"es"));
-  body.insertAdjacentHTML("beforeend",`<div class="panel"><h3>Resumen de la clase</h3>
+  body.insertAdjacentHTML("beforeend",`<div class="panel"><div class="row"><h3 style="margin:0">Resumen de la clase</h3><span style="flex:1"></span>${sts.length?`<button class="btn small" data-msheet>🧮 Ficha de problemas para la clase</button>`:""}</div>
   ${sts.length?`<div class="tw"><table><thead><tr><th></th><th>Nombre</th><th>Días de uso</th><th>Escuchar<br><small>aciertos a la primera</small></th><th>Lectura<br><small>aciertos a la primera</small></th><th>Escritura<br><small>precisión del trazo</small></th><th>Matemáticas<br><small>aciertos a la primera</small></th><th>Últimas 4 semanas</th><th>Último uso</th></tr></thead><tbody>
   ${sts.map(s=>{const recs=visibleRecs(s); const sm=summarize(recs);
     return `<tr class="click" data-s="${s.id}"><td style="font-size:1.6em">${s.avatar}</td><td><b>${esc(s.name)}</b></td><td>${sm.days}</td>
@@ -1687,6 +1687,7 @@ function tabProgress(body){
     <td>${spark(recs)}</td><td>${fmtDate(sm.last)}</td></tr>`;}).join("")}
   </tbody></table></div><p class="muted small-t">Toca un alumno para ver su evolución, el detalle por letras y el informe imprimible.</p>`:`<div class="empty">No hay alumnado en esta clase.</div>`}</div>`);
   body.querySelectorAll("[data-s]").forEach(r=>r.onclick=()=>{S.tStudent=r.dataset.s;teacherPanel();});
+  const ms=body.querySelector("[data-msheet]"); if(ms) ms.onclick=()=>mathSheetDialog(null);
 }
 function studentAnalysis(s){
   const recs=visibleRecs(s); const sm=summarize(recs); const wk=weekly(recs,8);
@@ -1732,7 +1733,7 @@ function studentProgress(body,s){
   body.insertAdjacentHTML("beforeend",`<div class="panel">
     <div class="row"><button class="btn small" data-backp>${ICON.back} Clase</button><span style="font-size:2em">${s.avatar}</span><h3 style="margin:0">${esc(s.name)}</h3>
     ${(c=>`<span class="chip">Escuchar: ${LEVELS.escucha[c.escucha||1]}</span><span class="chip">Lectura: ${LEVELS.lectura[c.lectura]}</span><span class="chip">Escritura: ${LEVELS.escritura[c.escritura]}</span><span class="chip">Matemáticas: ${LEVELS.mates[c.mates||1]}</span><span class="chip">${FONTS[c.font].label}</span>`)(cfgFor(s,S.tGroup))}
-    <span style="flex:1"></span><button class="btn small" data-sheet>${ICON.pencil} Ficha de repaso</button><button class="btn primary small" data-report>${ICON.print} Informe</button></div>
+    <span style="flex:1"></span><button class="btn small" data-sheet>${ICON.pencil} Ficha de repaso</button><button class="btn small" data-msheet>🧮 Ficha de problemas</button><button class="btn primary small" data-report>${ICON.print} Informe</button></div>
     ${DB.records.some(r=>r.st===s.id)&&recs.length<DB.records.filter(r=>r.st===s.id).length?`<p class="muted small-t" style="margin:.4em 0 0">🔒 Solo ves lo que ha hecho en tus clases. Lo que hace en otras clases lo ve quien da clase allí.</p>`:""}
     <div class="stats">
       <div><div class="muted">Días de uso</div><b>${sm.days}</b><small class="muted">${sm.fails} ejercicios sin terminar bien</small></div>
@@ -1753,6 +1754,7 @@ function studentProgress(body,s){
   body.querySelector("[data-backp]").onclick=()=>{S.tStudent=null;teacherPanel();};
   body.querySelector("[data-report]").onclick=()=>openReport(s);
   body.querySelector("[data-sheet]").onclick=()=>sheetDialog(s);
+  body.querySelector("[data-msheet]").onclick=()=>mathSheetDialog(s);
 }
 
 /* ---- Informe imprimible ---- */
@@ -1867,6 +1869,85 @@ function openSheet(s,o){
   const close=()=>{ el.remove(); document.body.classList.remove("reporting"); };
   el.querySelector("[data-close]").onclick=close;
   el.querySelector("[data-again]").onclick=()=>{ close(); openSheet(s,o); };
+  el.querySelector("[data-print]").onclick=()=>{ try{ window.print(); }catch(e){ toast("Este navegador no permite imprimir desde aquí"); } };
+}
+
+/* ---- Ficha de problemas para imprimir: la tarjeta de resolución en papel (Datos, Operación, Resuelvo, Solución) ---- */
+function mathSheetDialog(s){
+  const g=byId(DB.groups,S.tGroup); const lvl0=s?(cfgFor(s,S.tGroup).mates||1):((g&&g.defaults.mates)||1);
+  const sts=s?[s]:DB.students.filter(x=>inGroup(x,g.id)).sort((a,b)=>a.name.localeCompare(b.name,"es"));
+  const actOpts=l=>`<option value="">Variados (de todos los tipos)</option>`+CATALOG.mates.filter(e=>e.lvl===l).map(e=>`<option value="${e.act}">${esc(e.name)}</option>`).join("");
+  modal(`<h3>Ficha de problemas${s?" de "+esc(s.name):" · "+esc(g.name)}</h3><div class="form">
+    <label>Nivel<select data-ml>${LEVELS.mates.slice(1).map((n,i)=>`<option value="${i+1}" ${lvl0===i+1?"selected":""}>${n}</option>`).join("")}</select></label>
+    <label>Problemas<select data-ma>${actOpts(lvl0)}</select></label>
+    <label>Cuántos<select data-mn>${[3,6,9].map(n=>`<option ${n===3?"selected":""}>${n}</option>`).join("")}</select></label>
+    ${s?"":`<label>Para quién<select data-mw><option value="same">La misma ficha para todos (nombre en blanco)</option><option value="each">Una ficha distinta para cada alumno (${sts.length})</option></select></label>`}
+    <label class="check"><input type="checkbox" data-ms checked> Hoja de soluciones al final</label>
+    <p class="muted small-t" style="margin:0">Tres problemas por página (dos si son de dos pasos). Cada uno con su tarjeta: Datos, Operación, Resuelvo (cuadrícula) y Solución. Puedes generarla otra vez para que salga distinta.</p>
+  </div><div class="row end"><button class="btn" data-x>Cancelar</button><button class="btn primary" data-ok>${ICON.print} Crear ficha</button></div>`,(m,close)=>{
+    const L=m.querySelector("[data-ml]"), A=m.querySelector("[data-ma]");
+    L.onchange=()=>{ A.innerHTML=actOpts(+L.value); };
+    m.querySelector("[data-x]").onclick=close;
+    m.querySelector("[data-ok]").onclick=()=>{ const w=m.querySelector("[data-mw]");
+      const o={lvl:+L.value,act:A.value,n:+m.querySelector("[data-mn]").value,sol:m.querySelector("[data-ms]").checked,who:s?[s]:(w&&w.value==="each"?sts:[null])};
+      close(); openMathSheet(o); };
+  });
+}
+function mathSheetProblems(o){
+  const acts=o.act?[o.act]:CATALOG.mates.filter(e=>e.lvl===o.lvl).map(e=>e.act); const order=shuffle(acts.slice()); const out=[], seen=new Set();
+  for(let i=0,tries=0;out.length<o.n&&tries<300;tries++){ const a=order[i%order.length]; const p=MATES.make(a.replace(/^m-/,""),o.lvl); p.act=a;
+    if(seen.has(p.key)) continue; seen.add(p.key); out.push(p); i++; }
+  return out;
+}
+// Lo que se dibuja en «Resuelvo» en infantil: objetos para contar, tachar o repartir en platos
+function mathSheetCount(p){
+  const d=p.dg, many=n=>Array.from({length:n},()=>`<span>${p.e}</span>`).join("");
+  if(d.k==="groups") return `<div class="mp-objs">${many(d.n)}</div><div class="mp-plates">${Array.from({length:d.g},()=>`<i></i>`).join("")}</div>`;
+  if(d.k==="change"&&d.sign<0) return `<div class="mp-objs">${many(d.start)}</div>`;
+  const parts=d.k==="join"?d.parts:[d.start,d.delta];
+  return `<div class="mp-objs">${parts.map(n=>`<span class="mp-grp">${many(n)}</span>`).join(`<b class="mp-plus">+</b>`)}</div>`;
+}
+function mathSheetCard(p,i){
+  const L1=p.lvl===1, two=p.ops.length>1, ans=[].concat(p.ans), act=CATALOG.mates.find(e=>e.lvl===p.lvl&&e.act===p.act);
+  const text=MATES.render(p,(k,v)=>`<b>${MATES.fmt(v)}</b>`);
+  const sol=p.al?p.al.map((l,j)=>`<span class="mp-fill"><small>${esc(l)}</small><i></i>${j===0?`<small>${esc(p.au)}</small>`:""}</span>`).join("")
+    :`<span class="mp-fill"><i></i><small>${esc(p.au)}</small></span>`;
+  return `<section class="mp${two||p.al?" tall":""}">
+    <div class="mp-h"><span class="mp-n">${i+1}</span><span class="mp-ic">${act?act.icon:""}</span><p>${text} <b>${esc(p.q)}</b></p></div>
+    <div class="mp-g${L1?" l1":""}">
+      ${L1?"":`<div class="mp-b mp-d"><h4>Datos 🔍</h4><div class="mp-rule"></div>${two?`<div class="mp-rule"></div>`:""}</div>
+      <div class="mp-b mp-o"><h4>Operación <small>rodea</small></h4>${(two?["1.ª","2.ª"]:[""]).map(t=>`<div class="mp-ops">${t?`<small>${t}</small>`:""}${["+","−","×",":"].map(x=>`<span>${x}</span>`).join("")}</div>`).join("")}</div>`}
+      <div class="mp-b mp-r"><h4>${L1?"Cuenta, tacha o reparte ✏️":"Resuelvo ✏️"}</h4>${L1?mathSheetCount(p):`<div class="mp-grid"></div>`}</div>
+      <div class="mp-b mp-s"><h4>Solución ✅</h4>${sol}</div>
+    </div></section>`;
+}
+function mathSheetSolution(p,i){
+  const d=p.dg, ans=[].concat(p.ans), f=MATES.fmt;
+  const ex=d.k==="steps"?d.steps:[[...opNums(p),ans[0]]];
+  const sol=p.al?`${p.al[0]}: ${f(ans[0])} ${MATES.unitFor(p,ans[0])} · ${p.al[1]}: ${f(ans[1])}`:`${f(ans[0])} ${MATES.unitFor(p,ans[0])}`;
+  return `<tr><td>${i+1}</td><td>${p.lvl===1?"—":ex.map(e=>`${f(e[0])} ${e[1]} ${f(e[2])} = ${f(e[3])}${e[1]===":"&&d.r&&!d.round?` (resto ${f(d.r)})`:""}`).join("<br>")}</td><td><b>${esc(sol)}</b></td></tr>`;
+}
+function openMathSheet(o){
+  const t=me(), date=new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
+  const sets=o.who.map(st=>({st,ps:mathSheetProblems(o)}));
+  const typeName=o.act?(CATALOG.mates.find(e=>e.lvl===o.lvl&&e.act===o.act)||{}).name:"Problemas variados";
+  // Se llenan las páginas: un problema normal ocupa 1 hueco y uno de dos pasos (o con resto) 1,5; caben 3 huecos por página
+  const page=(st,ps)=>{ const pages=[]; let cur=[], used=0;
+    ps.forEach((p,i)=>{ const h=p.ops.length>1||p.al?1.5:1; if(used+h>3){ pages.push(cur.join("")); cur=[]; used=0; } cur.push(mathSheetCard(p,i)); used+=h; });
+    if(cur.length) pages.push(cur.join(""));
+    return pages.map(pg=>`<article class="report msheet">
+      <header><div><h1>${esc(typeName)}</h1><div class="muted">Matemáticas · ${esc(LEVELS.mates[o.lvl])} · ${date}</div></div><div class="r-name">Nombre: ${st?esc(st.name):`<span class="mp-blank"></span>`}</div></header>
+      ${pg}</article>`).join(""); };
+  const sols=o.sol?`<article class="report msheet msol"><header><div><h1>Soluciones</h1><div class="muted">${esc(typeName)} · ${esc(LEVELS.mates[o.lvl])}</div></div></header>
+      ${sets.map(({st,ps})=>`${st&&sets.length>1?`<h3>${esc(st.name)}</h3>`:""}<table class="mp-st"><thead><tr><th>Nº</th><th>Operación</th><th>Solución</th></tr></thead><tbody>${ps.map(mathSheetSolution).join("")}</tbody></table>`).join("")}
+      <footer><span>Docente: ${esc(t?t.name:"")}</span><span>Lectoescritura</span></footer></article>`:"";
+  const el=document.createElement("div"); el.id="report";
+  el.innerHTML=`<div class="report-bar no-print"><button class="btn" data-close>${ICON.back} Volver</button><button class="btn" data-again>${ICON.again} Otra ficha</button><span style="flex:1"></span><button class="btn primary" data-print>${ICON.print} Imprimir o guardar PDF</button></div>
+    ${sets.map(({st,ps})=>page(st,ps)).join("")}${sols}`;
+  document.body.appendChild(el); document.body.classList.add("reporting");
+  const close=()=>{ el.remove(); document.body.classList.remove("reporting"); };
+  el.querySelector("[data-close]").onclick=close;
+  el.querySelector("[data-again]").onclick=()=>{ close(); openMathSheet(o); };
   el.querySelector("[data-print]").onclick=()=>{ try{ window.print(); }catch(e){ toast("Este navegador no permite imprimir desde aquí"); } };
 }
 
