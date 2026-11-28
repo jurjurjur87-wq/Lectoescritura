@@ -1,5 +1,5 @@
 // Permite usar la app sin conexión una vez abierta (tablet / PC con la versión web)
-const CACHE = "lectoescritura-v64";
+const CACHE = "lectoescritura-v65";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./css/estilos.css",
   "./js/banco.js", "./js/contenidos.js", "./js/trazos.js", "./js/medios.js", "./js/tonica.js", "./js/mates.js", "./js/app.js",
   "./fonts/andika.woff2", "./fonts/andika-bold.woff2", "./fonts/playwrite-es.woff2",
@@ -14,8 +14,9 @@ self.addEventListener("fetch", e => {
     const fromCache = () => caches.match(e.request, { ignoreSearch: true });
     const timer = setTimeout(() => fromCache().then(c => { if (c && !done) { done = true; resolve(c); } }), 4000);
     fetch(e.request).then(r => {
-      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
-      if (!done) { done = true; clearTimeout(timer); resolve(r); }
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); if (!done) { done = true; clearTimeout(timer); resolve(r); } return; }
+      // Si el servidor responde con error (p. ej. la web ya no existe: 404), se sigue usando la copia guardada
+      fromCache().then(c => { if (!done) { done = true; clearTimeout(timer); resolve(c || r); } });
     }).catch(() => fromCache().then(c => { if (!done) { done = true; clearTimeout(timer); resolve(c || Response.error()); } }));
   }));
 });
