@@ -2311,6 +2311,8 @@ function chooseArasaac(word,done){
 function pictoItems(){
   const m=new Map(); WORDS.forEach(w=>m.set(w.w,w.e));
   SCENE_SUBJ.forEach(x=>m.set(x.k,x.e)); SCENE_ACT.forEach(a=>{ m.set(a.k,a.e); a.objs.forEach(o=>m.set(o.k,o.e)); });
+  TONICA.words().forEach(w=>{ if(!m.has(w.w)) m.set(w.w,w.e); });                       // palabras de «La sílaba tónica»
+  Object.entries(BANCO_COMPLEMENTOS).forEach(([k,c])=>{ if(!m.has(k)) m.set(k,c.e); });  // lugares y momentos de «Escucha y ordena»
   return [...m].map(([k,e])=>({k,e}));
 }
 function pictoList(){ return pictoItems().map(x=>x.k); }
