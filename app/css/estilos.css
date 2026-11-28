@@ -845,7 +845,7 @@ body.sensible .menu-tile.maths{background:var(--card);color:var(--ink)}
 .cr.res{color:var(--ok)}
 .colop .xr{opacity:0;transition:opacity .3s}
 .colop .xr.on{opacity:1}
-.gal{display:grid;grid-template-columns:auto auto;font-size:2em;font-weight:800;column-gap:.3em}
+.gal{display:grid;grid-template-columns:auto auto;font-size:1.8em;font-weight:800;column-gap:.3em}
 .gal-d{padding:0 .2em}
 .gal-s{display:flex;flex-direction:column;border-left:4px solid #2E2A3B}
 .gal-s span:first-child{border-bottom:4px solid #2E2A3B;padding:0 .3em}
@@ -954,3 +954,48 @@ body.sensible .xp-dg .a-grow,body.sensible .xp-dg .a-slide,body.sensible .xp-dg 
 .xp-dg .xo.dim.leave{transform:none!important;opacity:.3!important}
 .xp-dg .xpair .extra.leave{transform:translateY(-.6em)!important;opacity:1!important}
 .xp-dg .xpair .extra.leave span{opacity:.3;transition:opacity .8s}
+
+/* Explicación: leyenda de la unidad, «?» que late, dibujo de cada grupo en las barras */
+.xunit{display:inline-flex;align-items:center;gap:.3em;margin-left:.6em;padding:.05em .6em;border-radius:999px;background:#F1ECFB;color:var(--ink);font-weight:800;font-size:.95em}
+.unk:not(.solved){display:inline-block;animation:unkpulse 1.4s ease-in-out infinite}
+@keyframes unkpulse{50%{transform:scale(1.18);text-shadow:0 0 .35em rgba(224,97,138,.45)}}
+.xs .xse{font-style:normal;font-size:.85em;line-height:1;margin-bottom:.05em}
+.xb.split .xs{min-height:100%}
+.xp-dg .xgroups .xg{position:relative}
+/* Bloques de base 10 (1.º y 2.º) */
+.xp-col{display:flex;align-items:center;gap:1.8em;flex-wrap:wrap;justify-content:center}
+.xblk{display:grid;gap:.25em;position:relative}
+.xp-blk{font-size:.95em}
+.bk-h .bk-t,.bk-h .bk-u{background:none;min-height:0;padding:0;display:block;text-align:center}
+.bk-row{display:grid;grid-template-columns:3.4em 8.6em 4.4em;gap:.45em;align-items:stretch}
+.bk-h{font-weight:800;color:var(--muted);font-size:.8em;text-align:center;grid-template-columns:4.25em 10.75em 5.5em}
+.bk-l{font-size:1.35em;font-weight:800;text-align:right;align-self:center;white-space:nowrap}
+.bk-t,.bk-u{background:#F5F3FA;border-radius:10px;padding:.15em;min-height:2.2em}
+.bk-t{display:flex;gap:.16em;justify-content:center;align-items:flex-end}
+.bk-u{display:grid;grid-template-columns:repeat(5,.6em);grid-auto-rows:.6em;gap:.14em;align-content:end;justify-content:center}
+.bk-res .bk-t,.bk-res .bk-u{background:#E1F3E8}
+.bk-res .bk-l{color:var(--ok)}
+.xblk i.rod{display:inline-block;width:.6em;height:2em;border:2px solid #2E2A3B;border-radius:3px;box-sizing:border-box;background:repeating-linear-gradient(to bottom,var(--bc) 0 calc(10% - 1px),#2E2A3B calc(10% - 1px) 10%)}
+.xblk i.cube{display:inline-block;width:.6em;height:.6em;border:2px solid #2E2A3B;border-radius:2px;box-sizing:border-box;background:var(--bc)}
+.xblk .c1{--bc:#9CC3F5}.xblk .c2{--bc:#F7A1BC}.xblk .c3{--bc:#FFD34D}
+.xblk .gh{--bc:#fff;border-style:dashed!important;border-color:#9A93AE!important}
+.xblk i.carry.go{animation:popin .6s}
+.bk-note{position:absolute;top:-.2em;left:4.2em;right:0;text-align:center;background:#FFF3C4;border:2px solid #E0A400;color:#8A5A00;font-weight:800;font-size:.75em;padding:.05em .6em;border-radius:999px;white-space:nowrap}
+.xp-dg.xp-blk .leave{transform:translate(.4em,-.9em) rotate(14deg)!important;opacity:.12!important}
+/* Retos de dos pasos: el dibujo y las cuentas, uno al lado del otro (cabe sin desplazar en la pizarra) */
+.xp-steps.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"s1 s3" "s2 s4" "s5 s5"}
+.xp-steps.two .m-chip{font-size:.95em;padding:.1em .55em}
+.xp-steps.two .xb.split .xs{min-width:2.2em}
+.xp-steps.two .xb.split{gap:.25em}
+.xp-steps.two .xsteps{font-size:1.15em}
+.xp-steps.two .xsteps .xb{height:2.6em;margin:.25em 0}
+.xp-steps.two .xp-expr{font-size:1.55em}
+.xp-steps.two .xp-cols{gap:1.2em}
+.xp-steps.two .colop,.xp-steps.two .gal{font-size:1.5em}
+.xp-steps.two .xp-sol{padding:.15em}
+@media (max-width:820px), (orientation:portrait){ .xp-steps.two{grid-template-areas:"s1" "s2" "s3" "s4" "s5"} }
+.xp-steps.two .xstep-h{font-size:1.1em}
+.xp-steps.two .m-chips{padding:.3em;min-height:0}
+.xp h4{margin-bottom:.3em}
+.xp-steps.two .s5{display:flex;align-items:center;gap:1.2em}
+.xp-steps.two .s5 h4{margin:0}
