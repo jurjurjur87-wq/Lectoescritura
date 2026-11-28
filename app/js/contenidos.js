@@ -38,7 +38,8 @@ const GROUP_COLORS = ["#6C4AB6","#E0618A","#2E9E8F","#E8873D","#3C7DD9","#8BB43A
 const LEVELS = {
   lectura:[null,"Letras","Sílabas","Palabras","Frases"],
   escritura:[null,"Letras","Sílabas","Palabras","Frases"],
-  escucha:[null,"Sílabas","Sonidos","Comprensión","Escenas","Juegos de sonidos"]
+  escucha:[null,"Sílabas","Sonidos","Comprensión","Escenas","Juegos de sonidos"],
+  mates:[null,"Infantil","1.º y 2.º","3.º y 4.º","5.º y 6.º"]
 };
 const FONTS = {
   cursiva:{label:"Escolar (enlazada)",css:"'Playwrite ES'",transform:s=>s.toLocaleLowerCase("es")},
@@ -67,6 +68,31 @@ const ACT_NAMES = {"toca-letra":"Escucha y toca la letra","toca-silaba":"Escucha
 
 // Catálogo de actividades de cada área: nombre propio, icono y nivel
 const CATALOG = {
+  mates:[
+    {lvl:1,act:"m-juntar",name:"Juntamos",icon:"🧺"},
+    {lvl:1,act:"m-quitar",name:"Quitamos",icon:"🍎"},
+    {lvl:1,act:"m-reparto",name:"Repartimos",icon:"🍪"},
+    {lvl:2,act:"m-cambio",name:"Problemas de cambio",icon:"🔄"},
+    {lvl:2,act:"m-combinacion",name:"Problemas de combinación",icon:"🧩"},
+    {lvl:2,act:"m-comparacion",name:"Problemas de comparación",icon:"⚖️"},
+    {lvl:2,act:"m-igualacion",name:"Problemas de igualación",icon:"🟰"},
+    {lvl:2,act:"m-grupos",name:"Grupos iguales",icon:"🥚"},
+    {lvl:2,act:"m-reparto",name:"Reparto y agrupamiento",icon:"🍪"},
+    {lvl:3,act:"m-cambio",name:"Problemas de cambio",icon:"🔄"},
+    {lvl:3,act:"m-combinacion",name:"Problemas de combinación",icon:"🧩"},
+    {lvl:3,act:"m-comparacion",name:"Problemas de comparación",icon:"⚖️"},
+    {lvl:3,act:"m-igualacion",name:"Problemas de igualación",icon:"🟰"},
+    {lvl:3,act:"m-grupos",name:"Grupos iguales",icon:"🥚"},
+    {lvl:3,act:"m-reparto",name:"Reparto y agrupamiento",icon:"🍪"},
+    {lvl:3,act:"m-reto",name:"Retos de dos pasos",icon:"🏆"},
+    {lvl:4,act:"m-cambio",name:"Problemas de cambio",icon:"🔄"},
+    {lvl:4,act:"m-combinacion",name:"Problemas de combinación",icon:"🧩"},
+    {lvl:4,act:"m-comparacion",name:"Problemas de comparación",icon:"⚖️"},
+    {lvl:4,act:"m-igualacion",name:"Problemas de igualación",icon:"🟰"},
+    {lvl:4,act:"m-grupos",name:"Grupos iguales",icon:"🥚"},
+    {lvl:4,act:"m-reparto",name:"Reparto y agrupamiento",icon:"🍪"},
+    {lvl:4,act:"m-reto",name:"Retos de dos pasos",icon:"🏆"}
+  ],
   escucha:[
     {lvl:1,act:"contar-silabas",name:"¿Cuántas palmadas?",icon:"👏"},
     {lvl:1,act:"mas-larga",name:"La palabra más larga",icon:"📏"},
