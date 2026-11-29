@@ -1226,7 +1226,7 @@ function actTonic(it,ctx){
     if(locked) return;
     if(phase===0){
       const wrong=new Set([...cuts].filter(i=>!bounds.has(i))), missing=[...bounds].filter(i=>!cuts.has(i));
-      if(!wrong.size&&!missing.length){ el.classList.add("ok"); say(w.s.join(" "),"silabas:"+w.w); setTimeout(()=>{ el.classList.remove("ok"); setPhase(1); speak([I("tonica-marca")]); },900); return; }
+      if(!wrong.size&&!missing.length){ el.classList.add("ok"); setTimeout(()=>{ el.classList.remove("ok"); setPhase(1); speak([I("tonica-marca")]); },900); return; }
       fail(); paint(wrong); setTimeout(()=>{ wrong.forEach(i=>cuts.delete(i)); paint(); },1200);
       if(failsHere===2&&help()){ missing.forEach(i=>hintCuts.add(i)); errors++; setTimeout(()=>{ paint(); speak([I("ayuda")]); },1300); }
       return;
