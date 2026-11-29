@@ -478,7 +478,7 @@ cojín 🛋️|botón 🔘|canción 🎵|acordeón 🪗|sillón 🛋️|colchón
 champú 🧴|bambú 🎋|colibrí 🐦|esquí 🎿|rubí 💎|mamut 🦣|lombriz 🪱|feliz 😊|disfraz 🎭|antifaz 🎭
 pared 🧱|farol 🏮|ascensor 🛗|doctor 🧑‍⚕️|profesor 🧑‍🏫|nadador 🏊|calor 🥵|color 🎨|cascabel 🔔|hotel 🏨
 barril 🛢️|animal 🐾|caimán 🐊|huracán 🌀|jardín 🌷|calabacín 🥒|salmón 🐟|camarón 🦐|botiquín 🩹
-maletín 💼|bombón 🍫|cajón 🗄️|ciprés 🌲|tobogán 🛝|edredón 🛏️|tazón 🥣|andén 🚉|ciempiés 🐛
+maletín 💼|bombón 🍫|cajón 🗄️|ciprés 🌲|tobogán 🛝|edredón 🛏️|tazón 🥣|ciempiés 🐛
 champiñón 🍄|yogur 🥛|cartón 📦|telón 🎭|carrusel 🎠|futbolín ⚽|camaleón 🦎|gorrión 🐦|halcón 🦅
 rotulador 🖍️|despertador ⏰|señal 🚸|pescador 🎣|bañador 🩱|pulmón 🫁|estación 🚉
 fútbol ⚽|béisbol ⚾|bádminton 🏸|baloncesto 🏀|tenis 🎾|atleta 🏃|gimnasia 🤸|cómic 💬|móvil 📱|azúcar 🍬

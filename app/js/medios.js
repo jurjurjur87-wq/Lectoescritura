@@ -86,7 +86,7 @@ const PICTO = {
   urls: {},
   // Pictogramas de ARASAAC incluidos en la app (los que la búsqueda automática no encuentra bien)
   BUILTIN: { "barra": "pictos/barra.png", "arcoíris": "pictos/arcoiris.png", "tacón": "pictos/tacon.png", "satélite": "pictos/satelite.png", "ponerse": "pictos/ponerse.png",
-    "ángulo": "pictos/angulo.png", "andén": "pictos/anden.png", "dálmata": "pictos/dalmata.png", "telón": "pictos/telon.png", "mástil": "pictos/mastil.png", "tótem": "pictos/totem.png", "cráter": "pictos/crater.png",
+    "ángulo": "pictos/angulo.png", "dálmata": "pictos/dalmata.png", "telón": "pictos/telon.png", "mástil": "pictos/mastil.png", "tótem": "pictos/totem.png", "cráter": "pictos/crater.png",
     // palabras pequeñas de «Escucha y ordena» (dibujos propios: flecha = «este»; cuadrado azul = masculino, círculo rosa = femenino; discontinuo = «uno cualquiera»)
     ...Object.fromEntries(["el", "la", "los", "las", "un", "una", "en", "por", "con", "al", "se"].map(k => [k, `pictos/fn-${k}.svg`])) },
   async init() {
