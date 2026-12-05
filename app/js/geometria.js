@@ -184,7 +184,10 @@ const GEO = (() => {
   function items(lvl, n, act) {
     const a = act.slice(2), out = [];
     const R = typeof recentList === "function" ? recentList() : [];
-    const fresh = (gen, tries = 8) => { let it; for (let t = 0; t < tries; t++) { it = gen(); if (!R.includes(it.key) && !out.some(x => x.key === it.key)) break; } if (typeof remember === "function") remember(it.key); return it; };
+    const fresh = (gen, tries = 8) => { let it; for (let t = 0; t < tries; t++) { it = gen(); if (!R.includes(it.key) && !out.some(x => x.key === it.key)) break; }
+      // si todo ha salido hace poco, al menos que no se repita dentro de la misma ronda
+      for (let t = 0; t < 12 && out.some(x => x.key === it.key); t++) it = gen();
+      if (typeof remember === "function") remember(it.key); return it; };
     if (a === "formas") cycle(BASIC, n).forEach(k => out.push({ act, kind: k, key: "forma:" + k }));
     else if (a === "objetos") { const objs = cycle(BASIC, n).map(f => rpick(OBJ.filter(o => o.f === f))); objs.forEach(o => out.push({ act, obj: o, key: "objeto:" + o.k })); }
     else if (a === "posicion") for (let i = 0; i < n; i++) out.push(fresh(() => { const ref = rpick(Object.keys(REFS)), rel = rpick(REFS[ref].rel), who = rpick(WHO); return { act, ref, rel, who, key: `posicion:${rel} ${REFS[ref].de}` }; }));
@@ -195,7 +198,7 @@ const GEO = (() => {
     else if (a === "cuerpos") { const bs = cycle(["cubo", "esfera", "cilindro", "cono", "prisma"], n); bs.forEach(b => { const o = rpick(BODY_OBJ.filter(x => x.b === b)); out.push({ act, obj: o, key: "cuerpo:" + o.k }); }); }
     else if (a === "simetria") for (let i = 0; i < n; i++) out.push(fresh(() => { const g = makeSym(i < n / 2 ? 5 : 8); return { act, g, key: "simetria:" + g.cells.join(".") }; }, 4));
     else if (a === "robot") for (let i = 0; i < n; i++) out.push(fresh(() => { const m = makeMaze(i < n / 2 ? [2, 4] : [4, 7]); return { act, m, key: "robot:" + m.start + ">" + m.goal + "/" + m.rocks.join(".") }; }, 4));
-    else if (EXT[a]) for (let i = 0; i < n; i++) out.push(fresh(() => Object.assign({ act }, EXT[a].make(i, n))));
+    else if (EXT[a]) { const N = EXT[a].len ? Math.min(n, EXT[a].len) : n; for (let i = 0; i < N; i++) out.push(fresh(() => Object.assign({ act }, EXT[a].make(i, N, lvl)))); }
     return out;
   }
 

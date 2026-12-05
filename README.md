@@ -73,6 +73,7 @@ En todos los juegos, tocar una opción solo la marca (si es un dibujo, además l
 - **1.º y 2.º**: lados y vértices (se puede tocar cada lado o esquina para ir contando); los polígonos (del dibujo al nombre y del nombre al dibujo); líneas rectas y curvas, abiertas y cerradas; cuerpos geométricos (dado → cubo, lata → cilindro, cucurucho → cono…); simetría (se pinta la otra mitad en una cuadrícula; tras dos fallos se marca lo que sobra y lo que falta); el robot (se programa el camino con flechas hasta la estrella, esquivando piedras; tras dos fallos se marca el primer paso).
 - **3.º y 4.º**: clases de triángulos (según sus lados, con rayitas que marcan los lados iguales, y según sus ángulos); cuadriláteros (cuadrado, rectángulo, rombo, romboide y trapecio); ángulos (agudo, recto, obtuso y llano); rectas paralelas, perpendiculares y secantes oblicuas; perímetro y área contando cuadraditos (figuras sin huecos); coordenadas en cuadrícula, como en «hundir la flota».
 - **5.º y 6.º**: mide el ángulo con el transportador; áreas de rectángulo, cuadrado, triángulo, romboide, rombo y trapecio con sus medidas; circunferencia y círculo (partes, radio y diámetro, y longitud con π = 3,14); caras, vértices y aristas de prismas y pirámides (con las aristas ocultas en punteado); desarrollos del cubo (la app comprueba plegándolos de verdad cuáles forman un cubo); escala en mapas (gráfica y numérica, como 1 : 50 000); coordenadas en ejes cartesianos.
+- **Tangram** (en los cuatro niveles): se arrastran las piezas hasta la figura y encajan solas cuando están en su sitio y bien giradas; tocar una pieza la gira. Infantil: figuras de 2 a 4 piezas con el hueco de cada pieza marcado en su color y las piezas ya giradas. 1.º y 2.º: casa, barco, cohete, tortuga, pez y cuadrado con las 7 piezas y las líneas de dentro. 3.º y 4.º: solo la silueta. 5.º y 6.º: solo la silueta, piezas giradas de 45 en 45 grados y el romboide quizá del revés (botón «Voltear»). «Pista» coloca una pieza (cuenta como un intento). Las figuras están comprobadas: cada una usa justo sus piezas, sin solapes.
 
 **Escritura libre** (Copia, Escribe lo que oyes, ¿Con qué letra empieza?, Completa): no hay camino que seguir. El niño escribe a su manera sobre la pauta, con los trazos y en el orden que quiera, y pulsa «He terminado». Se compara la forma con el modelo: se perdona escribir más grande, más pequeño o desplazado, y cada letra se ajusta por separado. «Pista» muestra el modelo clarito unos segundos (cuenta como un intento).
 
@@ -129,6 +130,7 @@ app/                La aplicación web
   js/medios.js      Audios, pictogramas e iconos
   js/geometria.js   Geometría: Infantil y 1.º y 2.º
   js/geometria2.js  Geometría: de 3.º a 6.º
+  js/geometria3.js  Tangram
   js/app.js         Pantallas y lógica
   fonts/            Fuentes (licencia SIL OFL)
   sw.js             Uso sin conexión

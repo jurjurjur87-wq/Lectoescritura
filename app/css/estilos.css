@@ -1191,3 +1191,13 @@ body.sensible .g-tap .g-side.on,body.sensible .g-tap .g-vert.on{stroke:#7A8592;f
 .opt .g-net{max-width:8.5em;max-height:7em}
 @media (max-width:700px){ .g-wide{width:100%} .opt .g-num{font-size:.6em} }
 .g-big,.g-wide,.g-svg{overflow:hidden}
+/* tangram */
+.tg-prompt{min-height:0;padding:.7em 1em;margin-bottom:.8em}
+.tg-wrap{display:flex;justify-content:center;width:100%}
+.tg{width:100%;max-width:62em;max-height:calc(100vh - 19.5em);min-height:16em;touch-action:none;user-select:none;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow)}
+.tg-piece{stroke:#2E2A3B;stroke-width:1;stroke-linejoin:round;cursor:grab;transition:filter .15s}
+.tg-piece.sel{stroke-width:2;filter:drop-shadow(0 3px 4px #0004)}
+.tg-piece.placed{cursor:default;stroke:#fff;stroke-width:.8}
+.tg-piece.hinted{stroke:#F2B705;stroke-width:1.6}
+.tg.done{box-shadow:0 0 0 4px var(--ok),var(--shadow)}
+body.sensible .tg-piece.sel{filter:none}
