@@ -78,7 +78,7 @@ const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
 const stripAcc = s=>s.toLowerCase().replace(/[áàä]/g,"a").replace(/[éèë]/g,"e").replace(/[íìï]/g,"i").replace(/[óòö]/g,"o").replace(/[úùü]/g,"u");
 const wordOf = w=>WORDS.find(x=>x.w===w);
 
-function defaultCfg(){ return {lectura:1,escritura:1,escucha:1,mates:1,font:(DB&&DB.settings&&DB.settings.font)||"cursiva"}; }   // letra general: escolar por defecto
+function defaultCfg(){ return {lectura:1,escritura:1,escucha:1,mates:1,geo:1,font:(DB&&DB.settings&&DB.settings.font)||"cursiva"}; }   // letra general: escolar por defecto
 function defaultHelps(){ return {grande:false,tol:"media",lenta:false,calma:false,picto:true,pista:true,ronda:6}; }
 
 /* Estado de la sesión */
@@ -168,6 +168,7 @@ const INSTR={
   "dictado-frase":"Escucha y forma la frase",
   "ordena-pictos":"Escucha y ordena los pictogramas","ordena-palabras":"Ahora pon cada palabra debajo de su pictograma",
   "tonica-separa":"Separa la palabra en sílabas","tonica-marca":"Toca la sílaba que suena más fuerte","tonica-tipo":"¿Es aguda, llana o esdrújula?","tonica-tilde":"¿Lleva tilde?",
+  "ayuda-geo":"Te ayudo: en rojo lo que sobra y con puntos lo que falta","ayuda-robot":"Te ayudo: el primer paso va a la casilla marcada",
   "toca":"Toca una de las respuestas","huecos":"Primero completa todos los huecos","ayuda":"Te ayudo: he quitado una"
 };
 const I=id=>({k:"ins:"+id,t:INSTR[id].replace(/…/g,"").trim()});
@@ -321,7 +322,7 @@ let touchesDown=0, ignoreUntil=0, lastClick={t:0,x:-99,y:-99};
 document.addEventListener("pointerdown",e=>{ if(e.pointerType==="touch"){ touchesDown++; if(!e.isPrimary||touchesDown>1) ignoreUntil=Date.now()+500; } },true);
 ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,e=>{ if(e.pointerType==="touch") touchesDown=Math.max(0,touchesDown-1); },true));
 document.addEventListener("click",e=>{ const now=Date.now();
-  const dbl=now-lastClick.t<350&&Math.abs(e.clientX-lastClick.x)<30&&Math.abs(e.clientY-lastClick.y)<30&&e.target.closest(".opt,.btn,.tile,.piece,.slot,.turn");
+  const dbl=now-lastClick.t<350&&Math.abs(e.clientX-lastClick.x)<30&&Math.abs(e.clientY-lastClick.y)<30&&e.target.closest(".opt,.btn,.tile,.piece,.slot,.turn")&&!e.target.closest(".g-arr");   // las flechas del robot sí se pulsan seguidas
   if(now<ignoreUntil||dbl){ e.stopImmediatePropagation(); e.preventDefault(); return; }
   lastClick={t:now,x:e.clientX,y:e.clientY}; },true);
 // Pizarra: una pulsación larga equivale al botón derecho; no abrir menús ni arrastrar imágenes (salvo en campos de texto)
@@ -450,11 +451,12 @@ function screenStudentHome(){
   const cnt=a=>`${CATALOG[a].length} actividades`;
   h(`${topBar("¡Hola!",true)}
   <div class="main center">
-    <div class="menu four">
+    <div class="menu four five">
       <button class="tile menu-tile listen" data-listen><span class="badge">${cnt("escucha")}</span><span class="ico-circle">${ICON.ear}</span>Escuchar</button>
       <button class="tile menu-tile read" data-read><span class="badge">${cnt("lectura")}</span><span class="ico-circle">${ICON.book}</span>Leer</button>
       <button class="tile menu-tile write" data-write><span class="badge">${cnt("escritura")}</span><span class="ico-circle">${ICON.pencil}</span>Escribir</button>
       <button class="tile menu-tile maths" data-maths><span class="badge">${cnt("mates")}</span><span class="ico-circle"><span class="ico-math">+ −<br>× :</span></span>Matemáticas</button>
+      <button class="tile menu-tile geo" data-geo><span class="badge">${cnt("geo")}</span><span class="ico-circle">${GEO.icon}</span>Geometría</button>
     </div>
     ${S.demo?`<div class="panel demo-bar">
       <b>Toda la clase</b>
@@ -462,6 +464,7 @@ function screenStudentHome(){
       <label>Escuchar <select data-du>${LEVELS.escucha.slice(1).map((n,i)=>`<option value="${i+1}" ${lvlOf(st,"escucha")==i+1?"selected":""}>${n}</option>`).join("")}</select></label>
       <label>Escribir <select data-de>${LEVELS.escritura.slice(1).map((n,i)=>`<option value="${i+1}" ${st.cfg.escritura==i+1?"selected":""}>${n}</option>`).join("")}</select></label>
       <label>Matemáticas <select data-dm>${LEVELS.mates.slice(1).map((n,i)=>`<option value="${i+1}" ${lvlOf(st,"mates")==i+1?"selected":""}>${n}</option>`).join("")}</select></label>
+      <label>Geometría <select data-dg>${LEVELS.geo.slice(1).map((n,i)=>`<option value="${i+1}" ${lvlOf(st,"geo")==i+1?"selected":""}>${n}</option>`).join("")}</select></label>
       <label>Letra <select data-df>${Object.entries(FONTS).map(([k,f])=>`<option value="${k}" ${st.cfg.font==k?"selected":""}>${f.label}</option>`).join("")}</select></label>
     </div>`:""}
   </div>`);
@@ -470,14 +473,15 @@ function screenStudentHome(){
   app.querySelector("[data-listen]").onclick=()=>screenArea("escucha");
   app.querySelector("[data-write]").onclick=()=>screenArea("escritura");
   app.querySelector("[data-maths]").onclick=()=>screenArea("mates");
+  app.querySelector("[data-geo]").onclick=()=>screenArea("geo");
   if(S.demo){
-    const upd=()=>{ S.demoLevels={lectura:+app.querySelector("[data-dl]").value,escritura:+app.querySelector("[data-de]").value,escucha:+app.querySelector("[data-du]").value,mates:+app.querySelector("[data-dm]").value,font:app.querySelector("[data-df]").value}; screenStudentHome(); };
-    ["[data-dl]","[data-de]","[data-du]","[data-dm]","[data-df]"].forEach(q=>app.querySelector(q).onchange=upd);
+    const upd=()=>{ S.demoLevels={lectura:+app.querySelector("[data-dl]").value,escritura:+app.querySelector("[data-de]").value,escucha:+app.querySelector("[data-du]").value,mates:+app.querySelector("[data-dm]").value,geo:+app.querySelector("[data-dg]").value,font:app.querySelector("[data-df]").value}; screenStudentHome(); };
+    ["[data-dl]","[data-de]","[data-du]","[data-dm]","[data-dg]","[data-df]"].forEach(q=>app.querySelector(q).onchange=upd);
   }
 }
 
 /* ---------- Catálogo de actividades de un área ---------- */
-const AREA_TITLE={escucha:"Escuchar",lectura:"Leer",escritura:"Escribir",mates:"Matemáticas"};
+const AREA_TITLE={escucha:"Escuchar",lectura:"Leer",escritura:"Escribir",mates:"Matemáticas",geo:"Geometría"};
 function screenArea(area){
   S.curAct=null; S.lowOv=null;
   flushPending(); S.screenSeq=(S.screenSeq||0)+1; S.area=area;
@@ -533,6 +537,7 @@ function pickFresh(arr,m=1,kf=keyOf){
 }
 const roundLen=st=>+((st&&st.helps&&st.helps.ronda)||ROUND);
 function buildItems(area,lvl,st,n=ROUND,only){
+  if(area==="geo") return GEO.items(lvl,n,only);
   if(area==="mates"){ const out=[]; const R=recentList();
     for(let i=0;i<n;i++){ let p; for(let t=0;t<8;t++){ p=MATES.make(only.slice(2),lvl); if(!R.includes(p.key)&&!out.some(x=>x.key===p.key)) break; }
       remember(p.key); p.act=only; out.push({act:only,p,key:p.key}); }
@@ -603,7 +608,7 @@ function runRound(area,lvl,items,again,title){
       "mas-corta":actLonger,"suena-igual":actSameStart,"encadenadas":actChain,"anade-silaba":actAdd,
       "une-dibujo":actMatch,"escucha-ordena":actListenOrder,"silaba-tonica-tilde":actTonic,"silaba-tonica":actTonic,"intrusa-lee":actWrongCard,"verdad-mentira":actTrueFalse,"copia":actCopy,"completa":actComplete,
       "preescritura":actPre,"dictado-mano":actDictHand,"empieza-letra":actFirstLetter,"escribe-dibujo":actBuild,"ordena-letras":actBuild,"completa-frase":actBuild
-    }[it.act]||(it.act.startsWith("m-")?actMath:null);
+    }[it.act]||(it.act.startsWith("m-")?actMath:it.act.startsWith("g-")?actGeo:null);
     if(!TRACE_ACTS.includes(it.act)) startPending({area,lvl,act:it.act,ref:it});
     A(it,ctx);
   };
@@ -1607,11 +1612,12 @@ function cfgFields(cfg){
     <label>Leer<select data-cl>${LEVELS.lectura.slice(1).map((n,i)=>`<option value="${i+1}" ${cfg.lectura==i+1?"selected":""}>${i+1}. ${n}</option>`).join("")}</select></label>
     <label>Escribir<select data-ce>${LEVELS.escritura.slice(1).map((n,i)=>`<option value="${i+1}" ${cfg.escritura==i+1?"selected":""}>${i+1}. ${n}</option>`).join("")}</select></label>
     <label>Matemáticas<select data-cm>${LEVELS.mates.slice(1).map((n,i)=>`<option value="${i+1}" ${(cfg.mates||1)==i+1?"selected":""}>${i+1}. ${n}</option>`).join("")}</select></label>
+    <label>Geometría<select data-cg>${LEVELS.geo.slice(1).map((n,i)=>`<option value="${i+1}" ${(cfg.geo||1)==i+1?"selected":""}>${i+1}. ${n}</option>`).join("")}</select></label>
     <label>Tipo de letra<select data-cf>${Object.entries(FONTS).map(([k,f])=>`<option value="${k}" ${cfg.font==k?"selected":""}>${f.label}</option>`).join("")}</select></label>
   </div>
   <p class="muted small-t" style="margin:.6em 0 0">El nivel indica por dónde empezar: el alumno puede abrir todas las actividades, pero las de su nivel aparecen marcadas con una estrella ⭐.</p>`;
 }
-const readCfg=m=>({lectura:+m.querySelector("[data-cl]").value,escritura:+m.querySelector("[data-ce]").value,escucha:+m.querySelector("[data-cu]").value,mates:+((m.querySelector("[data-cm]")||{}).value||1),font:m.querySelector("[data-cf]").value});
+const readCfg=m=>({lectura:+m.querySelector("[data-cl]").value,escritura:+m.querySelector("[data-ce]").value,escucha:+m.querySelector("[data-cu]").value,mates:+((m.querySelector("[data-cm]")||{}).value||1),geo:+((m.querySelector("[data-cg]")||{}).value||1),font:m.querySelector("[data-cf]").value});
 function tabGroups(body){
   const gs=myGroups();
   body.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mis clases</h3><button class="btn primary" data-new>Nueva clase</button></div></div>
@@ -1686,9 +1692,9 @@ function tabStudents(body){
   bindGroupSelect(body); if(!myGroups().length) return;
   const g=byId(DB.groups,S.tGroup);
   const sts=DB.students.filter(s=>inGroup(s,g.id)).sort((a,b)=>a.name.localeCompare(b.name,"es"));
-  body.insertAdjacentHTML("beforeend",`<div class="panel">${sts.length?`<div class="tw"><table class="st-table"><thead><tr><th></th><th>Nombre</th><th>Escuchar</th><th>Leer</th><th>Escribir</th><th>Mates</th><th>Letra</th><th>Ayudas</th><th>Letras trabajadas</th><th></th></tr></thead><tbody>
+  body.insertAdjacentHTML("beforeend",`<div class="panel">${sts.length?`<div class="tw"><table class="st-table"><thead><tr><th></th><th>Nombre</th><th>Escuchar</th><th>Leer</th><th>Escribir</th><th>Mates</th><th>Geometría</th><th>Letra</th><th>Ayudas</th><th>Letras trabajadas</th><th></th></tr></thead><tbody>
     ${sts.map(s=>{ const others=classesOf(s).filter(x=>x.id!==g.id); return `<tr class="click" data-s="${s.id}"><td style="font-size:1.6em">${s.avatar}</td><td><b>${esc(s.name)}</b>${others.length?`<div class="small-t muted">También en: ${others.map(x=>esc(x.name)).join(", ")}</div>`:""}</td>
-    ${(c=>`<td data-lab="Escuchar">${LEVELS.escucha[c.escucha||1]}</td><td data-lab="Leer">${LEVELS.lectura[c.lectura]}</td><td data-lab="Escribir">${LEVELS.escritura[c.escritura]}</td><td data-lab="Mates">${LEVELS.mates[c.mates||1]}</td><td data-lab="Letra">${FONTS[c.font].label}</td>`)(cfgFor(s,g.id))}
+    ${(c=>`<td data-lab="Escuchar">${LEVELS.escucha[c.escucha||1]}</td><td data-lab="Leer">${LEVELS.lectura[c.lectura]}</td><td data-lab="Escribir">${LEVELS.escritura[c.escritura]}</td><td data-lab="Mates">${LEVELS.mates[c.mates||1]}</td><td data-lab="Geometría">${LEVELS.geo[c.geo||1]}</td><td data-lab="Letra">${FONTS[c.font].label}</td>`)(cfgFor(s,g.id))}
     <td data-lab="Ayudas">${helpChips(s.helps)}</td><td data-lab="Letras">${s.letters&&s.letters.length<27?`<span class="chip">${s.letters.length} de 27</span>`:"Todo el abecedario"}</td><td class="row-acts"><button class="btn small">${ICON.pencil} Editar</button><button class="btn small" data-move="${s.id}">⇄ Clases</button></td></tr>`; }).join("")}
   </tbody></table></div>`:`<div class="empty">No hay alumnado en esta clase.</div>`}</div>`);
   body.querySelector("[data-add]").onclick=()=>bulkAdd(g);
@@ -1748,7 +1754,7 @@ function classChange(g,sts){
   const lv=(a,k)=>`<label>${a}<select data-k="${k}">${keep}${LEVELS[k].slice(1).map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join("")}</select></label>`;
   const yn=(a,k)=>`<label>${a}<select data-k="${k}">${keep}<option value="1">Sí</option><option value="0">No</option></select></label>`;
   modal(`<h3>Cambiar a toda la clase «${esc(g.name)}»</h3><p class="muted" style="margin-top:0">Se aplica a los ${sts.length} alumnos. Lo que dejes en «Sin cambiar» se queda como está en cada uno.</p><div class="form"><div class="two">
-    ${lv("Escuchar","escucha")}${lv("Leer","lectura")}${lv("Escribir","escritura")}${lv("Matemáticas","mates")}
+    ${lv("Escuchar","escucha")}${lv("Leer","lectura")}${lv("Escribir","escritura")}${lv("Matemáticas","mates")}${lv("Geometría","geo")}
     <label>Tipo de letra<select data-k="font">${keep}${Object.entries(FONTS).map(([k,f])=>`<option value="${k}">${f.label}</option>`).join("")}</select></label>
     <label>Ejercicios por ronda<select data-k="ronda">${keep}${[4,6,8].map(n=>`<option value="${n}">${n}</option>`).join("")}</select></label>
     ${yn("Modo sensible","calma")}${yn("Botones grandes","grande")}${yn("Voz más lenta","lenta")}${yn("Apoyo con dibujos","picto")}${yn("Ayuda tras dos fallos","pista")}
@@ -1758,7 +1764,7 @@ function classChange(g,sts){
       const v={}; m.querySelectorAll("[data-k]").forEach(x=>{ if(x.value!=="") v[x.dataset.k]=x.value; });
       if(!Object.keys(v).length) return toast("No has cambiado nada");
       sts.forEach(s=>{ s.helps=Object.assign(defaultHelps(),s.helps);
-        const c=Object.assign({},cfgFor(s,g.id)); ["escucha","lectura","escritura","mates"].forEach(k=>{ if(v[k]) c[k]=+v[k]; }); if(v.font) c.font=v.font; setCfg(s,g.id,c);
+        const c=Object.assign({},cfgFor(s,g.id)); ["escucha","lectura","escritura","mates","geo"].forEach(k=>{ if(v[k]) c[k]=+v[k]; }); if(v.font) c.font=v.font; setCfg(s,g.id,c);
         if(v.ronda) s.helps.ronda=+v.ronda; ["calma","grande","lenta","picto","pista"].forEach(k=>{ if(v[k]!=null) s.helps[k]=v[k]==="1"; }); });
       save(); close(); toast(`Cambiado en ${sts.length} ${sts.length===1?"alumno":"alumnos"}`); teacherPanel();
     };
@@ -1767,7 +1773,7 @@ function classChange(g,sts){
 function bulkAdd(g){
   modal(`<h3>Añadir alumnado a «${esc(g.name)}»</h3><div class="form">
     <label>Escribe o pega los nombres, uno por línea<textarea data-names placeholder="Lucía&#10;Mateo&#10;Aitana"></textarea></label>
-    <p class="muted" style="margin:0">Empezarán con los niveles de la clase (Escuchar: ${LEVELS.escucha[g.defaults.escucha||1]} · Leer: ${LEVELS.lectura[g.defaults.lectura]} · Escribir: ${LEVELS.escritura[g.defaults.escritura]} · Matemáticas: ${LEVELS.mates[g.defaults.mates||1]} · ${FONTS[g.defaults.font].label}) y un animal distinto para cada uno. Después puedes ajustar a cada alumno por separado.</p>
+    <p class="muted" style="margin:0">Empezarán con los niveles de la clase (Escuchar: ${LEVELS.escucha[g.defaults.escucha||1]} · Leer: ${LEVELS.lectura[g.defaults.lectura]} · Escribir: ${LEVELS.escritura[g.defaults.escritura]} · Matemáticas: ${LEVELS.mates[g.defaults.mates||1]} · Geometría: ${LEVELS.geo[g.defaults.geo||1]} · ${FONTS[g.defaults.font].label}) y un animal distinto para cada uno. Después puedes ajustar a cada alumno por separado.</p>
   </div><div class="row end"><button class="btn" data-x>Cancelar</button><button class="btn primary" data-ok>Añadir</button></div>`,(m,close)=>{
     m.querySelector("[data-x]").onclick=close;
     m.querySelector("[data-ok]").onclick=()=>{
@@ -1830,8 +1836,9 @@ function studentForm(s,g){
 /* ---- Progreso ---- */
 function weekStart(t){ const d=new Date(t); d.setHours(0,0,0,0); const wd=(d.getDay()+6)%7; return d.getTime()-wd*DAY; }
 function summarize(recs){
-  const Lr=recs.filter(r=>r.area==="lectura"), E=recs.filter(r=>r.area==="escritura"), U=recs.filter(r=>r.area==="escucha"), M=recs.filter(r=>r.area==="mates");
+  const Lr=recs.filter(r=>r.area==="lectura"), E=recs.filter(r=>r.area==="escritura"), U=recs.filter(r=>r.area==="escucha"), M=recs.filter(r=>r.area==="mates"), G=recs.filter(r=>r.area==="geo");
   return {
+    geo:G.length?Math.round(G.filter(r=>r.tries===1&&!r.fail).length/G.length*100):null, nG:G.length,
     mate:M.length?Math.round(M.filter(r=>r.tries===1&&!r.fail).length/M.length*100):null, nM:M.length,
     escu:U.length?Math.round(U.filter(r=>r.tries===1&&!r.fail).length/U.length*100):null, nU:U.length,
     days:new Set(recs.map(r=>new Date(r.t).toDateString())).size,
@@ -1845,7 +1852,7 @@ const pctColor=v=>v==null?"#EEEAF4":v>=80?"#CDEFD9":v>=50?"#FBE7C2":"#F8D3D1";
 const fmtDate=t=>t?new Date(t).toLocaleDateString("es-ES",{day:"numeric",month:"short"}):"—";
 function weekly(recs,n){
   const now=weekStart(Date.now()); const out=[];
-  for(let i=n-1;i>=0;i--){ const ws=now-i*7*DAY; const rs=recs.filter(r=>r.t>=ws&&r.t<ws+7*DAY); const sm=summarize(rs); out.push({ws,lect:sm.lect,escr:sm.escr,escu:sm.escu,mate:sm.mate,n:rs.length}); }
+  for(let i=n-1;i>=0;i--){ const ws=now-i*7*DAY; const rs=recs.filter(r=>r.t>=ws&&r.t<ws+7*DAY); const sm=summarize(rs); out.push({ws,lect:sm.lect,escr:sm.escr,escu:sm.escu,mate:sm.mate,geo:sm.geo,n:rs.length}); }
   return out;
 }
 function spark(recs){
@@ -1860,13 +1867,14 @@ function tabProgress(body){
   const g=byId(DB.groups,S.tGroup);
   const sts=DB.students.filter(s=>inGroup(s,g.id)).sort((a,b)=>a.name.localeCompare(b.name,"es"));
   body.insertAdjacentHTML("beforeend",`<div class="panel"><div class="row"><h3 style="margin:0">Resumen de la clase</h3><span style="flex:1"></span>${sts.length?`<button class="btn small" data-msheet>🧮 Ficha de problemas para la clase</button>`:""}</div>
-  ${sts.length?`<div class="tw"><table><thead><tr><th></th><th>Nombre</th><th>Días de uso</th><th>Escuchar<br><small>aciertos a la primera</small></th><th>Lectura<br><small>aciertos a la primera</small></th><th>Escritura<br><small>precisión del trazo</small></th><th>Matemáticas<br><small>aciertos a la primera</small></th><th>Últimas 4 semanas</th><th>Último uso</th></tr></thead><tbody>
+  ${sts.length?`<div class="tw"><table><thead><tr><th></th><th>Nombre</th><th>Días de uso</th><th>Escuchar<br><small>aciertos a la primera</small></th><th>Lectura<br><small>aciertos a la primera</small></th><th>Escritura<br><small>precisión del trazo</small></th><th>Matemáticas<br><small>aciertos a la primera</small></th><th>Geometría<br><small>aciertos a la primera</small></th><th>Últimas 4 semanas</th><th>Último uso</th></tr></thead><tbody>
   ${sts.map(s=>{const recs=visibleRecs(s); const sm=summarize(recs);
     return `<tr class="click" data-s="${s.id}"><td style="font-size:1.6em">${s.avatar}</td><td><b>${esc(s.name)}</b></td><td>${sm.days}</td>
     <td><span class="chip pct" style="background:${pctColor(sm.escu)}">${sm.escu==null?"—":sm.escu+" %"}</span> <small class="muted">${sm.nU} ej.</small></td>
     <td><span class="chip pct" style="background:${pctColor(sm.lect)}">${sm.lect==null?"—":sm.lect+" %"}</span> <small class="muted">${sm.nL} ej.</small></td>
     <td><span class="chip pct" style="background:${pctColor(sm.escr)}">${sm.escr==null?"—":sm.escr+" %"}</span> <small class="muted">${sm.nE} ej.</small></td>
     <td><span class="chip pct" style="background:${pctColor(sm.mate)}">${sm.mate==null?"—":sm.mate+" %"}</span> <small class="muted">${sm.nM} ej.</small></td>
+    <td><span class="chip pct" style="background:${pctColor(sm.geo)}">${sm.geo==null?"—":sm.geo+" %"}</span> <small class="muted">${sm.nG} ej.</small></td>
     <td>${spark(recs)}</td><td>${fmtDate(sm.last)}</td></tr>`;}).join("")}
   </tbody></table></div><p class="muted small-t">Toca un alumno para ver su evolución, el detalle por letras y el informe imprimible.</p>`:`<div class="empty">No hay alumnado en esta clase.</div>`}</div>`);
   body.querySelectorAll("[data-s]").forEach(r=>r.onclick=()=>{S.tStudent=r.dataset.s;teacherPanel();});
@@ -1884,7 +1892,7 @@ function studentAnalysis(s){
   const mastered=LETTERS.filter(l=>(cellL(l)??-1)>=80&&(cellE(l)??-1)>=80);
   const pending=LETTERS.filter(l=>{const a=cellL(l),b=cellE(l); return (a!=null&&a<50)||(b!=null&&b<50);});
   // resumen por actividad: veces, resultado y última vez
-  const AREAS=["escucha","lectura","escritura","mates"]; const byAct={};
+  const AREAS=["escucha","lectura","escritura","mates","geo"]; const byAct={};
   recs.forEach(r=>{ if(!r.act) return; const k=r.area+"|"+r.lvl+"|"+r.act; (byAct[k]=byAct[k]||[]).push(r); });
   const acts=Object.entries(byAct).map(([k,rs])=>{ const [area,lvl,act]=k.split("|");
     const v=area==="escritura"?rs.reduce((a,r)=>a+r.acc,0)/rs.length:rs.filter(r=>r.tries===1&&!r.fail).length/rs.length*100;
@@ -1898,15 +1906,16 @@ function weeklyChart(wk){
   const y=v=>Hd-pb-(v/100)*(Hd-pb-12);
   const bars=wk.map((x,i)=>{
     const X=pl+i*bw; let r="";
-    const bw3=bw*.18;
-    if(x.escu!=null) r+=`<rect x="${X+bw*.1}" y="${y(x.escu)}" width="${bw3}" height="${Hd-pb-y(x.escu)}" rx="4" fill="#E8873D"><title>Escuchar ${x.escu} %</title></rect>`;
-    if(x.lect!=null) r+=`<rect x="${X+bw*.3}" y="${y(x.lect)}" width="${bw3}" height="${Hd-pb-y(x.lect)}" rx="4" fill="#6C4AB6"><title>Lectura ${x.lect} %</title></rect>`;
-    if(x.escr!=null) r+=`<rect x="${X+bw*.5}" y="${y(x.escr)}" width="${bw3}" height="${Hd-pb-y(x.escr)}" rx="4" fill="#2E9E8F"><title>Escritura ${x.escr} %</title></rect>`;
-    if(x.mate!=null) r+=`<rect x="${X+bw*.7}" y="${y(x.mate)}" width="${bw3}" height="${Hd-pb-y(x.mate)}" rx="4" fill="#D99A1E"><title>Matemáticas ${x.mate} %</title></rect>`;
+    const bw3=bw*.15;
+    if(x.escu!=null) r+=`<rect x="${X+bw*.08}" y="${y(x.escu)}" width="${bw3}" height="${Hd-pb-y(x.escu)}" rx="4" fill="#E8873D"><title>Escuchar ${x.escu} %</title></rect>`;
+    if(x.lect!=null) r+=`<rect x="${X+bw*.25}" y="${y(x.lect)}" width="${bw3}" height="${Hd-pb-y(x.lect)}" rx="4" fill="#6C4AB6"><title>Lectura ${x.lect} %</title></rect>`;
+    if(x.escr!=null) r+=`<rect x="${X+bw*.42}" y="${y(x.escr)}" width="${bw3}" height="${Hd-pb-y(x.escr)}" rx="4" fill="#2E9E8F"><title>Escritura ${x.escr} %</title></rect>`;
+    if(x.mate!=null) r+=`<rect x="${X+bw*.59}" y="${y(x.mate)}" width="${bw3}" height="${Hd-pb-y(x.mate)}" rx="4" fill="#D99A1E"><title>Matemáticas ${x.mate} %</title></rect>`;
+    if(x.geo!=null) r+=`<rect x="${X+bw*.76}" y="${y(x.geo)}" width="${bw3}" height="${Hd-pb-y(x.geo)}" rx="4" fill="#2F80C8"><title>Geometría ${x.geo} %</title></rect>`;
     r+=`<text x="${X+bw/2}" y="${Hd-8}" text-anchor="middle" font-size="12" fill="#6B6380">${new Date(x.ws).toLocaleDateString("es-ES",{day:"numeric",month:"numeric"})}</text>`;
     return r;}).join("");
   const grid=[0,50,100].map(v=>`<line x1="${pl}" x2="${Wd-6}" y1="${y(v)}" y2="${y(v)}" stroke="#ECE7F4"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#6B6380">${v}%</text>`).join("");
-  return `<div class="legend"><span><i style="background:#E8873D"></i>Escuchar (aciertos a la primera)</span><span><i style="background:#6C4AB6"></i>Lectura (aciertos a la primera)</span><span><i style="background:#2E9E8F"></i>Escritura (precisión)</span><span><i style="background:#D99A1E"></i>Matemáticas (aciertos a la primera)</span></div>
+  return `<div class="legend"><span><i style="background:#E8873D"></i>Escuchar (aciertos a la primera)</span><span><i style="background:#6C4AB6"></i>Lectura (aciertos a la primera)</span><span><i style="background:#2E9E8F"></i>Escritura (precisión)</span><span><i style="background:#D99A1E"></i>Matemáticas (aciertos a la primera)</span><span><i style="background:#2F80C8"></i>Geometría (aciertos a la primera)</span></div>
     <svg viewBox="0 0 ${Wd} ${Hd}" class="wchart">${grid}${bars}</svg>`;
 }
 function heat(fn,lab){ return `<h3 style="margin-top:1em">${lab}</h3><div class="heat">${LETTERS.map(l=>{const v=fn(l);return `<div style="background:${pctColor(v)}">${l}<small>${v==null?"—":v+"%"}</small></div>`;}).join("")}</div>`; }
@@ -1915,7 +1924,7 @@ function studentProgress(body,s){
   const A=studentAnalysis(s); const {recs,sm}=A;
   body.insertAdjacentHTML("beforeend",`<div class="panel">
     <div class="row"><button class="btn small" data-backp>${ICON.back} Clase</button><span style="font-size:2em">${s.avatar}</span><h3 style="margin:0">${esc(s.name)}</h3>
-    ${(c=>`<span class="chip">Escuchar: ${LEVELS.escucha[c.escucha||1]}</span><span class="chip">Lectura: ${LEVELS.lectura[c.lectura]}</span><span class="chip">Escritura: ${LEVELS.escritura[c.escritura]}</span><span class="chip">Matemáticas: ${LEVELS.mates[c.mates||1]}</span><span class="chip">${FONTS[c.font].label}</span>`)(cfgFor(s,S.tGroup))}
+    ${(c=>`<span class="chip">Escuchar: ${LEVELS.escucha[c.escucha||1]}</span><span class="chip">Lectura: ${LEVELS.lectura[c.lectura]}</span><span class="chip">Escritura: ${LEVELS.escritura[c.escritura]}</span><span class="chip">Matemáticas: ${LEVELS.mates[c.mates||1]}</span><span class="chip">Geometría: ${LEVELS.geo[c.geo||1]}</span><span class="chip">${FONTS[c.font].label}</span>`)(cfgFor(s,S.tGroup))}
     <span style="flex:1"></span><button class="btn small" data-sheet>${ICON.pencil} Ficha de repaso</button><button class="btn small" data-msheet>🧮 Ficha de problemas</button><button class="btn primary small" data-report>${ICON.print} Informe</button></div>
     ${DB.records.some(r=>r.st===s.id)&&recs.length<DB.records.filter(r=>r.st===s.id).length?`<p class="muted small-t" style="margin:.4em 0 0">🔒 Solo ves lo que ha hecho en tus clases. Lo que hace en otras clases lo ve quien da clase allí.</p>`:""}
     <div class="stats">
@@ -1924,15 +1933,16 @@ function studentProgress(body,s){
       <div><div class="muted">Lectura · aciertos a la primera</div><b>${sm.lect==null?"—":sm.lect+" %"}</b><small class="muted">${sm.nL} ejercicios</small></div>
       <div><div class="muted">Escritura · precisión media</div><b>${sm.escr==null?"—":sm.escr+" %"}</b><small class="muted">${sm.nE} ejercicios</small></div>
       <div><div class="muted">Matemáticas · aciertos a la primera</div><b>${sm.mate==null?"—":sm.mate+" %"}</b><small class="muted">${sm.nM} problemas</small></div>
+      <div><div class="muted">Geometría · aciertos a la primera</div><b>${sm.geo==null?"—":sm.geo+" %"}</b><small class="muted">${sm.nG} ejercicios</small></div>
     </div></div>
   <div class="panel"><h3>Evolución semanal</h3>${weeklyChart(A.wk)}${recs.length?"":`<p class="empty">Todavía no hay actividad registrada.</p>`}</div>
   <div class="panel">${heat(A.cellL,"Reconocimiento de letras (lectura)")}${heat(A.cellE,"Trazado de letras (escritura)")}${heatLegend}</div>
-  ${A.hardest.length?`<div class="panel"><h3>Lo que más le cuesta (sílabas, palabras y frases)</h3>${A.hardest.map(x=>`<span class="chip pct" style="background:${pctColor(x.v)}">${{lectura:"Lectura",escritura:"Escritura",escucha:"Escuchar",mates:"Matemáticas"}[x.area]} · ${esc(x.item)} · ${x.v} %</span>`).join(" ")}</div>`:""}
+  ${A.hardest.length?`<div class="panel"><h3>Lo que más le cuesta (sílabas, palabras y frases)</h3>${A.hardest.map(x=>`<span class="chip pct" style="background:${pctColor(x.v)}">${{lectura:"Lectura",escritura:"Escritura",escucha:"Escuchar",mates:"Matemáticas",geo:"Geometría"}[x.area]} · ${esc(x.item)} · ${x.v} %</span>`).join(" ")}</div>`:""}
   ${A.acts.length?`<div class="panel"><h3>Por actividad</h3><p class="muted small-t" style="margin-top:0">Escuchar y Leer: aciertos a la primera. Escribir: precisión del trazado.</p><div class="tw"><table><thead><tr><th>Área</th><th>Nivel</th><th>Actividad</th><th>Veces</th><th>Resultado</th><th>Sin terminar</th><th>Última vez</th></tr></thead><tbody>
     ${A.acts.map(x=>`<tr><td>${AREA_TITLE[x.area]}</td><td>${esc(LEVELS[x.area][x.lvl]||"")}</td><td><b>${esc(x.name)}</b></td><td>${x.n}</td><td><span class="chip pct" style="background:${pctColor(x.v)}">${x.v} %</span></td><td>${x.fails||"—"}</td><td>${fmtDate(x.last)}</td></tr>`).join("")}
   </tbody></table></div></div>`:""}
   <div class="panel"><h3>Actividad reciente</h3>${recs.length?`<div class="tw"><table><thead><tr><th>Fecha</th><th>Área</th><th>Actividad</th><th>Ejercicio</th><th>Intentos</th><th>Resultado</th></tr></thead><tbody>
-    ${recs.slice(-15).reverse().map(r=>`<tr><td>${new Date(r.t).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td>${{lectura:"Lectura",escritura:"Escritura",escucha:"Escuchar",mates:"Matemáticas"}[r.area]}</td><td>${actName(r.area,r.lvl,r.act)}</td><td><b>${esc(r.item)}</b></td><td>${r.tries}</td><td>${r.fail?`<span class="chip pct" style="background:#F8D3D1">Sin terminar</span>`:r.acc+" %"}</td></tr>`).join("")}
+    ${recs.slice(-15).reverse().map(r=>`<tr><td>${new Date(r.t).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td>${{lectura:"Lectura",escritura:"Escritura",escucha:"Escuchar",mates:"Matemáticas",geo:"Geometría"}[r.area]}</td><td>${actName(r.area,r.lvl,r.act)}</td><td><b>${esc(r.item)}</b></td><td>${r.tries}</td><td>${r.fail?`<span class="chip pct" style="background:#F8D3D1">Sin terminar</span>`:r.acc+" %"}</td></tr>`).join("")}
   </tbody></table></div>`:`<div class="empty">Sin actividad.</div>`}</div>`);
   body.querySelector("[data-backp]").onclick=()=>{S.tStudent=null;teacherPanel();};
   body.querySelector("[data-report]").onclick=()=>openReport(s);
@@ -1955,6 +1965,7 @@ function openReport(s){
         <tr><td>Nivel de lectura</td><td>${c.lectura}. ${LEVELS.lectura[c.lectura]}</td></tr>
         <tr><td>Nivel de escritura</td><td>${c.escritura}. ${LEVELS.escritura[c.escritura]}</td></tr>
         <tr><td>Nivel de matemáticas</td><td>${c.mates||1}. ${LEVELS.mates[c.mates||1]}</td></tr>
+        <tr><td>Nivel de geometría</td><td>${c.geo||1}. ${LEVELS.geo[c.geo||1]}</td></tr>
         <tr><td>Tipo de letra</td><td>${FONTS[c.font].label}</td></tr>`)(cfgFor(s,S.tGroup))}
         <tr><td>Ayudas</td><td>${[hp.calma&&"Modo sensible",hp.grande&&"Botones grandes",hp.lenta&&"Voz lenta",!hp.picto&&"Sin dibujos","Trazado: "+TOLERANCE[hp.tol].label].filter(Boolean).join(", ")}</td></tr>
         <tr><td>Letras trabajadas</td><td>${s.letters&&s.letters.length<27?s.letters.join(" "):"Todas"}</td></tr>
@@ -1967,6 +1978,7 @@ function openReport(s){
         <tr><td>Lectura: aciertos a la primera</td><td>${A.sm.lect==null?"—":A.sm.lect+" %"} (${A.sm.nL} ejercicios)</td></tr>
         <tr><td>Escritura: precisión media</td><td>${A.sm.escr==null?"—":A.sm.escr+" %"} (${A.sm.nE} ejercicios)</td></tr>
         <tr><td>Matemáticas: aciertos a la primera</td><td>${A.sm.mate==null?"—":A.sm.mate+" %"} (${A.sm.nM} problemas)</td></tr>
+        <tr><td>Geometría: aciertos a la primera</td><td>${A.sm.geo==null?"—":A.sm.geo+" %"} (${A.sm.nG} ejercicios)</td></tr>
       </table></div>
     </section>
     <section><h2>Evolución de las últimas 8 semanas</h2>${weeklyChart(A.wk)}</section>
@@ -1975,7 +1987,7 @@ function openReport(s){
       <div><h2>Letras consolidadas</h2><p>${A.mastered.length?A.mastered.join(" "):"Ninguna todavía (80 % o más en lectura y escritura)."}</p></div>
       <div><h2>Letras a reforzar</h2><p>${A.pending.length?A.pending.join(" "):"Ninguna por debajo del 50 %."}</p></div>
     </section>
-    ${A.hardest.length?`<section><h2>Sílabas, palabras y frases que más le cuestan</h2><p>${A.hardest.map(x=>`${esc(x.item)} (${{lectura:"lectura",escritura:"escritura",escucha:"escuchar",mates:"matemáticas"}[x.area]}, ${x.v} %)`).join(" · ")}</p></section>`:""}
+    ${A.hardest.length?`<section><h2>Sílabas, palabras y frases que más le cuestan</h2><p>${A.hardest.map(x=>`${esc(x.item)} (${{lectura:"lectura",escritura:"escritura",escucha:"escuchar",mates:"matemáticas",geo:"geometría"}[x.area]}, ${x.v} %)`).join(" · ")}</p></section>`:""}
     ${A.acts.length?`<section><h2>Resultados por actividad</h2><table class="r-t r-acts"><tr><td><b>Actividad</b></td><td><b>Veces</b></td><td><b>Resultado</b></td></tr>${A.acts.map(x=>`<tr><td>${AREA_TITLE[x.area]} · ${esc(x.name)}</td><td>${x.n}</td><td>${x.v} %</td></tr>`).join("")}</table><p class="muted small-t">Escuchar y Leer: aciertos a la primera. Escribir: precisión del trazado.</p></section>`:""}
     <section><h2>Observaciones</h2><textarea data-notes class="r-notes" placeholder="Escribe aquí tus observaciones. Se guardan en la ficha del alumno.">${esc(s.notes||"")}</textarea><div class="r-notes-print">${esc(s.notes||"")}</div></section>
     <footer><span>Docente: ${esc(t?t.name:"")}</span><span>Lectoescritura</span></footer>
@@ -2208,7 +2220,7 @@ function phraseForm(f){
 /* ---- Audios ---- */
 function tabAudios(body){
   const cats={
-    enunciados:{label:"Enunciados",items:[...[...new Set([...CATALOG.escucha,...CATALOG.lectura,...CATALOG.mates].map(e=>e.name))].map(n=>({k:"act:"+n,txt:n,tts:n,hint:"Nombre de la actividad: se dice al empezar cada ejercicio"})),
+    enunciados:{label:"Enunciados",items:[...[...new Set([...CATALOG.escucha,...CATALOG.lectura,...CATALOG.mates,...CATALOG.geo].map(e=>e.name))].map(n=>({k:"act:"+n,txt:n,tts:n,hint:"Nombre de la actividad: se dice al empezar cada ejercicio"})),
       ...Object.entries(INSTR).map(([k,v])=>({k:"ins:"+k,txt:v,tts:v.replace(/…/g,"").trim(),hint:v.includes("…")?"Graba solo este trozo: la palabra o sílaba la pone la app":""}))]},
     letras:{label:"Letras",items:LETTERS.map(l=>({k:"letra:"+l,txt:l,tts:LV(l),hint:`Di solo el nombre, sin «la»: «${LETTER_NAMES[l]}»`}))},
     silabas:{label:"Sílabas",items:SYLLABLES.map(x=>({k:"silaba:"+x,txt:x,tts:sylVoice(x)}))},

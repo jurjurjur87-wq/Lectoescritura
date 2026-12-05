@@ -39,7 +39,8 @@ const LEVELS = {
   lectura:[null,"Letras","Sílabas","Palabras","Frases"],
   escritura:[null,"Letras","Sílabas","Palabras","Frases"],
   escucha:[null,"Sílabas","Sonidos","Comprensión","Escenas","Juegos de sonidos","Sílaba tónica"],
-  mates:[null,"Infantil","1.º y 2.º","3.º y 4.º","5.º y 6.º"]
+  mates:[null,"Infantil","1.º y 2.º","3.º y 4.º","5.º y 6.º"],
+  geo:[null,"Infantil","1.º y 2.º","3.º y 4.º","5.º y 6.º"]
 };
 const FONTS = {
   cursiva:{label:"Escolar (enlazada)",css:"'Playwrite ES'",transform:s=>s.toLocaleLowerCase("es")},
@@ -68,6 +69,18 @@ const ACT_NAMES = {"toca-letra":"Escucha y toca la letra","toca-silaba":"Escucha
 
 // Catálogo de actividades de cada área: nombre propio, icono y nivel
 const CATALOG = {
+  geo:[
+    {lvl:1,act:"g-formas",name:"Busca la forma",icon:"🔺"},
+    {lvl:1,act:"g-objetos",name:"¿Qué forma tiene?",icon:"🕐"},
+    {lvl:1,act:"g-posicion",name:"¿Dónde está?",icon:"📦"},
+    {lvl:1,act:"g-serie",name:"Sigue la serie",icon:"🔁"},
+    {lvl:2,act:"g-lados",name:"Lados y vértices",icon:"📐"},
+    {lvl:2,act:"g-poligonos",name:"Los polígonos",icon:"🔷"},
+    {lvl:2,act:"g-lineas",name:"Líneas rectas y curvas",icon:"〰️"},
+    {lvl:2,act:"g-cuerpos",name:"Cuerpos geométricos",icon:"🧊"},
+    {lvl:2,act:"g-simetria",name:"Simetría",icon:"🦋"},
+    {lvl:2,act:"g-robot",name:"El robot",icon:"🤖"}
+  ],
   mates:[
     {lvl:1,act:"m-juntar",name:"Juntamos",icon:"🧺"},
     {lvl:1,act:"m-quitar",name:"Quitamos",icon:"🍎"},
