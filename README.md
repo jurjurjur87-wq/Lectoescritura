@@ -12,7 +12,7 @@ Pensada para Infantil, Primaria y alumnado con necesidades específicas: cada al
 |---|---|---|
 | ![](docs/capturas/03_escolar_modelo.jpg) | ![](docs/capturas/06_escuchar_rima.jpg) | ![](docs/capturas/11_progreso.jpg) |
 
-## Qué incluye (versión 0.3)
+## Qué incluye (versión 0.4)
 
 ### Para el alumnado
 El alumno entra sin saber leer: toca su clase y después su animal. Tiene tres áreas. Al entrar en cada una aparece **todo el catálogo de actividades**, cada una con su nombre y una pestaña con su nivel (sílabas, sonidos, palabras…). Las del nivel del alumno salen marcadas con una estrella, pero puede abrir cualquiera.
