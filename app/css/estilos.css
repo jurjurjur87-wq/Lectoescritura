@@ -1201,3 +1201,7 @@ body.sensible .g-tap .g-side.on,body.sensible .g-tap .g-vert.on{stroke:#7A8592;f
 .tg-piece.hinted{stroke:#F2B705;stroke-width:1.6}
 .tg.done{box-shadow:0 0 0 4px var(--ok),var(--shadow)}
 body.sensible .tg-piece.sel{filter:none}
+.tg-handle line{stroke:#2E2A3B;stroke-width:1.6;stroke-linecap:round}
+.tg-handle .tg-knob{fill:#2E2A3B;stroke:#fff;stroke-width:.8}
+.tg-handle.on .tg-knob{fill:var(--primary)}
+.tg-handle .tg-hit{fill:transparent;cursor:grab}
