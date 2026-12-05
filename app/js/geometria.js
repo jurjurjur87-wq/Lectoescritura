@@ -4,6 +4,7 @@
    cuerpos, simetría y el robot (recorridos en cuadrícula)
    ========================================================= */
 const GEO = (() => {
+  const EXT = {};   // actividades de 3.º a 6.º (geometria2.js): { make(i,n) → ejercicio con key, show(it,ctx,title) }
   const rnd = (a, b) => a + Math.random() * (b - a);
   const rint = (a, b) => Math.floor(rnd(a, b + 1));
   const rpick = a => a[Math.floor(Math.random() * a.length)];
@@ -194,6 +195,7 @@ const GEO = (() => {
     else if (a === "cuerpos") { const bs = cycle(["cubo", "esfera", "cilindro", "cono", "prisma"], n); bs.forEach(b => { const o = rpick(BODY_OBJ.filter(x => x.b === b)); out.push({ act, obj: o, key: "cuerpo:" + o.k }); }); }
     else if (a === "simetria") for (let i = 0; i < n; i++) out.push(fresh(() => { const g = makeSym(i < n / 2 ? 5 : 8); return { act, g, key: "simetria:" + g.cells.join(".") }; }, 4));
     else if (a === "robot") for (let i = 0; i < n; i++) out.push(fresh(() => { const m = makeMaze(i < n / 2 ? [2, 4] : [4, 7]); return { act, m, key: "robot:" + m.start + ">" + m.goal + "/" + m.rocks.join(".") }; }, 4));
+    else if (EXT[a]) for (let i = 0; i < n; i++) out.push(fresh(() => Object.assign({ act }, EXT[a].make(i, n))));
     return out;
   }
 
@@ -237,7 +239,7 @@ const GEO = (() => {
 
   const icon = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="7,3 12.5,12 1.5,12" fill="#2F80C8"/><circle cx="17" cy="7.5" r="4.5" fill="#E8873D"/><rect x="7" y="14" width="9" height="8" rx="1" fill="#2E9E8F"/></svg>`;
   return { NAMES, SIDES, COL, shapeSVG, shapePts, ptsStr, regular, fit, rot, OBJ, objSVG, WHO, REFS, sceneSVG, fixedShape, LTYPES, LQ, lineSVG, makeLines,
-    BODY_NAMES, bodySVG, BODY_OBJ, items, SYM, mirror, MZ, DIRS, ARROW, bfs, icon, art, rshuf, rpick, rnd, rint };
+    BODY_NAMES, bodySVG, BODY_OBJ, items, SYM, mirror, MZ, DIRS, ARROW, bfs, icon, art, rshuf, rpick, rnd, rint, EXT };
 })();
 
 /* =========================================================
@@ -249,6 +251,7 @@ const geoSpeak = (t) => `<button class="speak" data-say aria-label="Escuchar">${
 function actGeo(it, ctx) {
   const st = student(); const title = actName("geo", ctx.lvl, it.act); const G = GEO;
   const a = it.act.slice(2);
+  if (G.EXT[a]) return G.EXT[a].show(it, ctx, title, st);
   if (a === "formas") {
     const others = G.rshuf(["circulo", "cuadrado", "triangulo", "rectangulo"].filter(k => k !== it.kind)).slice(0, 2);
     const cols = G.rshuf(G.COL);
@@ -313,7 +316,7 @@ function geoSides(it, ctx, title) {
   const q = `¿Cuántos ${it.what} tiene?`;
   const cand = [...new Set([n - 1, n + 1, n + 2, n - 2].filter(x => x >= 3 && x !== n))];
   const opts = G.rshuf([n, ...G.rshuf(cand).slice(0, 2)]).map(x => ({ html: String(x), ok: x === n }));
-  choiceScreen(ctx, { title, prompt: fig + geoSpeak(q + (isV ? " Los vértices son las esquinas." : "")), options: opts, wide: true, onSay: () => say(q + " Toca cada " + (isV ? "esquina" : "lado") + " para contar."), record: geoRec(ctx, it) });
+  choiceScreen(ctx, { title, prompt: fig + geoSpeak(q + (isV ? " Los vértices son las esquinas." : "")), options: opts, onSay: () => say(q + " Toca cada " + (isV ? "esquina" : "lado") + " para contar."), record: geoRec(ctx, it) });
   const tally = app.querySelector("[data-tally]"); const on = new Set();
   app.querySelectorAll(".g-tap [data-c]").forEach(el => el.addEventListener("click", () => {
     const c = el.dataset.c; if (on.has(c)) { on.delete(c); el.classList.remove("on"); } else { on.add(c); el.classList.add("on"); say(String(on.size)); }

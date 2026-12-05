@@ -79,7 +79,21 @@ const CATALOG = {
     {lvl:2,act:"g-lineas",name:"Líneas rectas y curvas",icon:"〰️"},
     {lvl:2,act:"g-cuerpos",name:"Cuerpos geométricos",icon:"🧊"},
     {lvl:2,act:"g-simetria",name:"Simetría",icon:"🦋"},
-    {lvl:2,act:"g-robot",name:"El robot",icon:"🤖"}
+    {lvl:2,act:"g-robot",name:"El robot",icon:"🤖"},
+    {lvl:3,act:"g-triangulos",name:"Clases de triángulos",icon:"🔻"},
+    {lvl:3,act:"g-cuadrilateros",name:"Cuadriláteros",icon:"🟩"},
+    {lvl:3,act:"g-angulos",name:"Ángulos",icon:"🕘"},
+    {lvl:3,act:"g-rectas",name:"Rectas",icon:"🛤️"},
+    {lvl:3,act:"g-perimetro",name:"Perímetro",icon:"🧵"},
+    {lvl:3,act:"g-area",name:"Área con cuadraditos",icon:"🟦"},
+    {lvl:3,act:"g-coordenadas",name:"Coordenadas",icon:"⚓"},
+    {lvl:4,act:"g-transportador",name:"Mide el ángulo",icon:"🧭"},
+    {lvl:4,act:"g-areas",name:"Áreas de figuras",icon:"📏"},
+    {lvl:4,act:"g-circulo",name:"Circunferencia y círculo",icon:"⭕"},
+    {lvl:4,act:"g-poliedros",name:"Poliedros",icon:"💎"},
+    {lvl:4,act:"g-desarrollos",name:"Desarrollos del cubo",icon:"✂️"},
+    {lvl:4,act:"g-escala",name:"Escala en mapas",icon:"🗺️"},
+    {lvl:4,act:"g-cartesianas",name:"Ejes de coordenadas",icon:"📈"}
   ],
   mates:[
     {lvl:1,act:"m-juntar",name:"Juntamos",icon:"🧺"},

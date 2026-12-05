@@ -71,6 +71,8 @@ En todos los juegos, tocar una opción solo la marca (si es un dibujo, además l
 **Geometría** (quinta área, con nivel propio por clase y alumno: Infantil · 1.º y 2.º · 3.º y 4.º · 5.º y 6.º):
 - **Infantil**: busca la forma (círculo, cuadrado, triángulo y rectángulo, de distintos tamaños, colores y giros); ¿qué forma tiene? (reloj, ventana, señal, puerta…); ¿dónde está? (encima, debajo y al lado de la mesa; dentro y fuera de la caja; delante, detrás y al lado del árbol); sigue la serie (por forma, por color o por las dos).
 - **1.º y 2.º**: lados y vértices (se puede tocar cada lado o esquina para ir contando); los polígonos (del dibujo al nombre y del nombre al dibujo); líneas rectas y curvas, abiertas y cerradas; cuerpos geométricos (dado → cubo, lata → cilindro, cucurucho → cono…); simetría (se pinta la otra mitad en una cuadrícula; tras dos fallos se marca lo que sobra y lo que falta); el robot (se programa el camino con flechas hasta la estrella, esquivando piedras; tras dos fallos se marca el primer paso).
+- **3.º y 4.º**: clases de triángulos (según sus lados, con rayitas que marcan los lados iguales, y según sus ángulos); cuadriláteros (cuadrado, rectángulo, rombo, romboide y trapecio); ángulos (agudo, recto, obtuso y llano); rectas paralelas, perpendiculares y secantes oblicuas; perímetro y área contando cuadraditos (figuras sin huecos); coordenadas en cuadrícula, como en «hundir la flota».
+- **5.º y 6.º**: mide el ángulo con el transportador; áreas de rectángulo, cuadrado, triángulo, romboide, rombo y trapecio con sus medidas; circunferencia y círculo (partes, radio y diámetro, y longitud con π = 3,14); caras, vértices y aristas de prismas y pirámides (con las aristas ocultas en punteado); desarrollos del cubo (la app comprueba plegándolos de verdad cuáles forman un cubo); escala en mapas (gráfica y numérica, como 1 : 50 000); coordenadas en ejes cartesianos.
 
 **Escritura libre** (Copia, Escribe lo que oyes, ¿Con qué letra empieza?, Completa): no hay camino que seguir. El niño escribe a su manera sobre la pauta, con los trazos y en el orden que quiera, y pulsa «He terminado». Se compara la forma con el modelo: se perdona escribir más grande, más pequeño o desplazado, y cada letra se ajusta por separado. «Pista» muestra el modelo clarito unos segundos (cuenta como un intento).
 
@@ -125,7 +127,8 @@ app/                La aplicación web
   js/contenidos.js  Letras, niveles y actividades
   js/trazos.js      Forma y orden de cada letra (imprenta, mayúsculas y escolar)
   js/medios.js      Audios, pictogramas e iconos
-  js/geometria.js   Actividades de geometría
+  js/geometria.js   Geometría: Infantil y 1.º y 2.º
+  js/geometria2.js  Geometría: de 3.º a 6.º
   js/app.js         Pantallas y lógica
   fonts/            Fuentes (licencia SIL OFL)
   sw.js             Uso sin conexión
