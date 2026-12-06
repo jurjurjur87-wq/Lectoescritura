@@ -15,18 +15,21 @@ const NUEVAS = {};
   function choose(it, ctx, title, { fig = "", q, sayQ, opts, ok, label, emo = false, wide = false, two = false }) {
     choiceScreen(ctx, { title, prompt: fig + ask(q), options: opts.map(o => ({ html: label ? label(o) : `<span class="n-num">${esc(String(o))}</span>`, ok: o === ok })), emo, wide, two, four: opts.length === 4,
       onSay: () => say(sayQ || q), record: (t, ms) => record(ctx.area, ctx.lvl, it.key, t, acc(t), ms, it.act) });
+    layout(!!fig);
   }
+  // En horizontal, si hay dibujo: dibujo y pregunta a la izquierda, respuestas y Comprobar a la derecha (CSS .n-split)
+  function layout(split) { const m = app.querySelector(".act-main"); if (!m) return; m.classList.add("n-act"); if (split) m.classList.add("n-split"); }
   // Pantalla propia con botón Comprobar: check() → true (bien) / string (pista) ; devuelve el elemento principal
-  function ownScreen(it, ctx, title, { q, sayQ, body, check, onReady }) {
+  function ownScreen(it, ctx, title, { q, sayQ, body, check, onReady, fig = "", split = true }) {
     applyLook();
     h(`${actHeader(ctx, title)}
     <div class="main act-main">
       ${dots(ctx.idx, ctx.n)}
-      <div class="prompt n-prompt">${ask(q)}</div>
+      <div class="prompt n-prompt">${fig}${ask(q)}</div>
       <div class="n-body">${body}</div>
       ${okBar()}
     </div>`);
-    bindBack(backToArea);
+    bindBack(backToArea); layout(split);
     let tries = 0, locked = false; const t0 = performance.now();
     app.querySelector("[data-say]").onclick = () => say(sayQ || q);
     setTimeout(() => announce(title), 350);
@@ -114,11 +117,12 @@ const NUEVAS = {};
       const q = give ? `Eres el tendero. Te compran ${it.p.n} (${price(it.p.c)}) y te pagan con ${eur(it.pay)}. Da la vuelta con las monedas.` : `Paga ${it.p.n}: cuesta ${price(it.p.c)}. Toca las monedas y billetes.`;
       const sayQ = give ? `Eres el tendero. Te compran ${it.p.n}, que cuesta ${eurSay(it.p.c)}, y te pagan con ${eurSay(it.pay)}. Da la vuelta con las monedas.` : `Paga ${it.p.n}. Cuesta ${eurSay(it.p.c)}. Toca las monedas y los billetes para ponerlos en el mostrador.`;
       let given = [], hinted = false;
-      const body = `<div class="n-store">${give ? `<div class="n-shop">${tag(it.p)}<span class="n-arrow">←</span><span class="n-money">${moneySVG(it.pay)}</span></div>` : `<div class="n-shop">${tag(it.p)}</div>`}
+      const fig = give ? `<div class="n-shop">${tag(it.p)}<span class="n-arrow">←</span><span class="n-money">${moneySVG(it.pay)}</span></div>` : `<div class="n-shop">${tag(it.p)}</div>`;
+      const body = `<div class="n-store">
         <div class="n-counter" data-counter><span class="n-ph">${give ? "Pon aquí la vuelta" : "Pon aquí el dinero"}</span></div>
         <div class="n-sum" data-sum ${showSum ? "" : "hidden"}></div>
         <div class="n-purse">${purse.map(v => `<button class="n-pb" data-v="${v}" aria-label="${eurSay(v)}">${moneySVG(v)}</button>`).join("")}</div></div>`;
-      ownScreen(it, ctx, title, { q, sayQ, body,
+      ownScreen(it, ctx, title, { q, sayQ, body, fig,
         check: tries => { const s = given.reduce((a, b) => a + b, 0);
           if (s === target) return true;
           if (tries >= 2 && !hinted) { hinted = true; const el = app.querySelector("[data-sum]"); el.hidden = false; }
@@ -298,9 +302,9 @@ const NUEVAS = {};
         const next = () => {
           if (k >= qs.length) { record(ctx.area, lvl, it.key, Math.max(1, tries - qs.length + 1), acc(Math.max(1, tries - qs.length + 1)), performance.now() - t0, it.act); celebrate(); praise(); setTimeout(() => ctx.done(tries === qs.length), 1500); return; }
           const q = qs[k], opts = q.num ? numOpts(q.ok) : rshuf(q.opts);
-          h(`${actHeader(ctx, title)}<div class="main act-main"><div class="n-chartwrap n-center"><div class="n-ctitle">${esc(th.q)}</div>${chart(data, "bars")}</div>
-            <div class="prompt n-prompt">${ask(`${k + 1}/${qs.length} · ${q.q}`)}</div>
-            <div class="options${opts.length === 4 ? " four" : ""}">${opts.map((o, i) => `<button class="opt${q.emo ? " emo" : ""}" data-op="${i}">${q.label ? q.label(o) : `<span class="n-num">${o}</span>`}</button>`).join("")}</div></div>`);
+          h(`${actHeader(ctx, title)}<div class="main act-main n-act n-split n-survey"><div class="prompt n-prompt"><div class="n-chartwrap"><div class="n-ctitle">${esc(th.q)}</div>${chart(data, "bars")}</div></div>
+            <div class="n-qa"><div class="n-q">${ask(`${k + 1}/${qs.length} · ${q.q}`)}</div>
+            <div class="options${opts.length === 4 ? " four" : ""}">${opts.map((o, i) => `<button class="opt${q.emo ? " emo" : ""}" data-op="${i}">${q.label ? q.label(o) : `<span class="n-num">${o}</span>`}</button>`).join("")}</div></div></div>`);
           bindBack(backToArea); app.querySelector("[data-say]").onclick = () => say(q.sayQ || q.q); setTimeout(() => say(q.sayQ || q.q), 300);
           app.querySelectorAll("[data-op]").forEach(b => b.onclick = () => { tries++; const o = opts[+b.dataset.op];
             if (o === q.ok) { b.classList.add("ok"); praise(); k++; setTimeout(next, 900); } else { b.classList.add("bad"); tryAgain(); setTimeout(() => b.classList.remove("bad"), 700); } });

@@ -1295,3 +1295,39 @@ body.sensible .tg-piece.sel{filter:none}
 .n-plab{margin-top:.2em}
 .n-plab .emoji{font-size:1.2em;opacity:1;background:#EEEAF6;border-radius:999px;padding:.05em .3em}
 .n-pb .n-coin{font-size:.85em}
+/* Actividades nuevas: tamaños según la altura de la pantalla, Comprobar siempre a la vista
+   y, en horizontal, a dos columnas (dibujo y pregunta a la izquierda; respuestas y Comprobar a la derecha) */
+.n-act .okbar{position:sticky;bottom:.5em;z-index:5}
+.prompt .n-chart,.n-chart{grid-template-rows:clamp(7em,26vh,13em) auto}
+.n-clock{width:clamp(8em,28vh,13em);height:auto;aspect-ratio:1}
+.n-clock-big{width:min(19em,80vw,50vh)}
+.n-store,.n-shop{font-size:clamp(11px,2.1vh,17px)}
+.n-qa{display:flex;flex-direction:column;gap:.8em;width:100%}
+.n-q{display:flex;align-items:center;justify-content:center;gap:.6em;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:.6em 1em}
+@media (orientation:landscape) and (min-width:900px){
+  .act-main.n-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"dots dots" "left right" "left ok";column-gap:1.6em;row-gap:.7em;align-content:center;align-items:center}
+  .n-split > .progress-dots{grid-area:dots;margin:0 auto}
+  .n-split > .prompt{grid-area:left;flex-direction:column;justify-content:center;margin:0;align-self:stretch}
+  .n-split > .options,.n-split > .n-body,.n-split > .n-qa{grid-area:right;align-self:end;margin:0}
+  .n-split > .okbar{grid-area:ok;align-self:start;margin-top:.2em}
+  .n-split .options{grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em}
+  .n-split .options.four,.n-split .options.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .n-split .opt,.n-split .opt.emo,.n-split .options.wide .opt{min-height:0;height:clamp(80px,19vh,160px)}
+  .n-split .prompt .n-chartwrap{max-width:none;width:100%}
+  .n-split .n-counter{width:100%}
+  .n-split .n-purse{width:100%}
+  .n-survey > .prompt{background:none;box-shadow:none;padding:0}
+}
+@media (max-width:700px){
+  .n-act .opt,.n-act .opt.emo,.n-act .options.wide .opt{min-height:0;height:clamp(64px,11vh,110px)}
+  .n-act .options{gap:.5em}
+  .n-act .options.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .n-act .prompt .n-chart,.n-act .n-chart{grid-template-rows:clamp(6em,20vh,9em) auto}
+  .n-act .n-clock{width:clamp(7em,22vh,10em)}
+  .n-act .options.wide .opt .n-txt{font-size:.42em}
+}
+@media (orientation:landscape) and (min-width:900px){
+  .n-split > .prompt{flex-wrap:wrap;gap:.6em}
+  .n-split .prompt .n-chartwrap{flex:none}
+}
+.n-store,.n-shop{font-size:clamp(12px,2.4vh,24px)}
