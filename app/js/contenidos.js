@@ -84,6 +84,7 @@ const CATALOG = {
     {lvl:2,act:"g-tangram",name:"Tangram con líneas",icon:"🧩"},
     {lvl:2,act:"g-mosaico",name:"Mosaicos",icon:"🕌"},
     {lvl:2,act:"g-geoplano",name:"El geoplano",icon:"📍"},
+    {lvl:2,act:"g-vistas",name:"¿Cuántos cubos hay?",icon:"🧊"},
     {lvl:3,act:"g-triangulos",name:"Clases de triángulos",icon:"🔻"},
     {lvl:3,act:"g-cuadrilateros",name:"Cuadriláteros",icon:"🟩"},
     {lvl:3,act:"g-angulos",name:"Ángulos",icon:"🕘"},
@@ -94,6 +95,8 @@ const CATALOG = {
     {lvl:3,act:"g-tangram",name:"Tangram: siluetas",icon:"🧩"},
     {lvl:3,act:"g-mosaico",name:"Mosaicos de la Alhambra",icon:"🕌"},
     {lvl:3,act:"g-geoplano",name:"El geoplano",icon:"📍"},
+    {lvl:3,act:"g-vistas",name:"¿Qué ves desde arriba?",icon:"🧊"},
+    {lvl:3,act:"g-bucles",name:"El robot con repeticiones",icon:"🔁"},
     {lvl:4,act:"g-transportador",name:"Mide el ángulo",icon:"🧭"},
     {lvl:4,act:"g-areas",name:"Áreas de figuras",icon:"📏"},
     {lvl:4,act:"g-circulo",name:"Circunferencia y círculo",icon:"⭕"},
@@ -103,7 +106,9 @@ const CATALOG = {
     {lvl:4,act:"g-cartesianas",name:"Ejes de coordenadas",icon:"📈"},
     {lvl:4,act:"g-tangram",name:"Tangram: siluetas difíciles",icon:"🧩"},
     {lvl:4,act:"g-mosaico",name:"Mosaicos en espejo",icon:"🕌"},
-    {lvl:4,act:"g-geoplano",name:"El geoplano",icon:"📍"}
+    {lvl:4,act:"g-geoplano",name:"El geoplano",icon:"📍"},
+    {lvl:4,act:"g-vistas",name:"Vistas de una construcción",icon:"🧊"},
+    {lvl:4,act:"g-bucles",name:"El robot con bucles",icon:"🔁"}
   ],
   mates:[
     {lvl:1,act:"m-juntar",name:"Juntamos",icon:"🧺"},
@@ -184,10 +189,14 @@ const CATALOG = {
     {lvl:3,act:"falta-letra",name:"¿Qué letra falta?",icon:"🔡"},
     {lvl:3,act:"une-dibujo",name:"Une palabra y dibujo",icon:"🖇️"},
     {lvl:3,act:"intrusa-lee",name:"La tarjeta equivocada",icon:"🃏"},
+    {lvl:3,act:"x-detective",name:"El detective de palabras",icon:"🕵️"},
+    {lvl:3,act:"x-cuento",name:"El cuento de elegir",icon:"📕"},
     {lvl:4,act:"elige-dibujo",name:"Lee y toca el dibujo",icon:"📖"},
     {lvl:4,act:"ordena-frase",name:"Ordena la frase",icon:"🔀"},
     {lvl:4,act:"tijeras",name:"Las tijeras",icon:"✂️"},
-    {lvl:4,act:"verdad-mentira",name:"¿Verdad o mentira?",icon:"🤔"}
+    {lvl:4,act:"verdad-mentira",name:"¿Verdad o mentira?",icon:"🤔"},
+    {lvl:4,act:"x-detective",name:"El detective de palabras",icon:"🕵️"},
+    {lvl:4,act:"x-cuento",name:"El cuento de elegir",icon:"📕"}
   ],
   escritura:[
     {lvl:1,act:"trazo",name:"Repasa las letras",icon:"✏️"},

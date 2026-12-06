@@ -1364,3 +1364,43 @@ body.sensible .tg-piece.sel{filter:none}
 .n-split .n-scale{width:100%;max-height:40vh}
 .n-act .n-body{padding-bottom:.4em}
 .n-mosaic{max-height:44vh}
+/* 3.ª tanda: vistas, robot con bucles, cuento, detective */
+.n-iso{width:min(20em,100%);height:auto;max-height:44vh;display:block;margin:0 auto}
+.n-view{width:100%;max-width:6.5em;height:auto;max-height:7em;display:block}
+.n-prog{max-width:20em}
+.n-prog .g-step b{font-size:.55em;margin-left:.1em;color:var(--primary)}
+.n-loop{display:inline-flex;align-items:center;gap:.2em;background:#EDE7FB;border:2px solid #6A55B5;border-radius:.5em;padding:.1em .35em;font-size:1.1em}
+.n-loop b{color:var(--primary)}
+.n-loop.open{border-style:dashed}
+.n-reps{display:flex;gap:.35em;align-items:center;flex-wrap:wrap;justify-content:center}
+.n-reps>span{color:var(--muted);font-size:.9em}
+.n-rep,.n-loopb{font-size:1.1em;width:auto;padding:0 .6em;height:2.6em}
+.n-rep:disabled{opacity:.4}
+.n-story{position:relative;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:1em 1.4em 1.2em;max-width:46em;margin:0 auto 1em;text-align:center}
+.n-stitle{color:var(--muted);font-weight:800;margin-bottom:.4em}
+.n-stext{font-size:1.8em;line-height:1.5}
+.n-story .speak{position:absolute;top:.6em;right:.6em}
+.n-choices{display:grid;grid-template-columns:1fr 1fr;gap:1em;max-width:46em;margin:0 auto;width:100%}
+.n-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;font-size:1em;min-height:8em;padding:.6em}
+.n-choice .emoji{font-size:3.2em;line-height:1.15}
+.n-choice > span:last-child{font-size:1.5em}
+.n-detective{display:flex;align-items:center;gap:1em;justify-content:center;flex-wrap:wrap;max-width:56em;margin:0 auto}
+.n-lupa{font-size:3em;line-height:1}
+.n-words{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center}
+.n-word{font-size:1.9em;padding:.2em .6em;height:auto;min-height:2.2em}
+.n-word.bad{background:var(--bad-soft);border-color:var(--bad);animation:shake .4s}
+@media (max-width:700px){ .n-stext{font-size:1.35em} .n-word{font-size:1.4em} .n-choice > span:last-child{font-size:1.1em} }
+.n-flow{display:inline-flex;flex-wrap:wrap;justify-content:center;column-gap:.35em;row-gap:.1em;max-width:100%}
+.n-wd{display:inline-flex}
+.n-choice .n-flow{font-size:1em}
+/* robot con bucles: que quepa todo encima del botón Comprobar */
+.n-bucles .g-board{--sq:min(3.6em,calc((100vw - 3em)/var(--n)),calc((100vh - 19em)/var(--n)))}
+.n-bucles .g-arrows{grid-template-columns:repeat(3,3.2em);grid-auto-rows:3.2em;gap:.25em}
+.n-bucles .g-arr{font-size:1.5em}
+.n-bucles .n-rep,.n-bucles .n-loopb{font-size:1em;height:2.3em}
+.n-bucles .g-panel{gap:.5em}
+@media (orientation:landscape){ .n-bucles{flex-wrap:nowrap} }
+.n-story{padding-right:4.2em;padding-left:4.2em}
+.n-choice .esc-t,.n-stext .esc-t{font-size:1em!important}
+.n-choice .n-flow{font-size:1.45em}
+.n-story .n-stext{padding-right:1.2em}
