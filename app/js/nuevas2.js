@@ -214,23 +214,49 @@
   const rightAngles = V => V.filter((v, i) => dot(v, V[(i + 1) % V.length]) === 0).length;
   const parallelPairs = V => (crs(V[0], V[2]) === 0) + (crs(V[1], V[3]) === 0);
   const perim = V => V.reduce((a, v) => a + Math.sqrt(len2(v)), 0);
+  const sq = V => V.length === 4 && rightAngles(V) === 4 && new Set(V.map(len2)).size === 1;
+  const rc = V => V.length === 4 && rightAngles(V) === 4;
+  const obtuse = V => V.filter((v, i) => dot(v, V[(i + 1) % V.length]) > 0).length;      // ángulos mayores que el recto
+  const nf2 = a => String(a).replace(".", ",");
   const TASKS = {
     2: [{ id: "tri", t: "un triángulo", ok: P => P.length === 3 },
-        { id: "cuad", t: "un cuadrado", ok: P => { const V = sides(P); return P.length === 4 && rightAngles(V) === 4 && new Set(V.map(len2)).size === 1; } },
-        { id: "rect", t: "un rectángulo más largo que ancho", ok: P => { const V = sides(P); return P.length === 4 && rightAngles(V) === 4 && new Set(V.map(len2)).size === 2; } },
-        { id: "cuatro", t: "una figura de 4 lados que no sea un cuadrado ni un rectángulo", ok: P => P.length === 4 && rightAngles(sides(P)) < 4 }],
-    3: [{ id: "per", gen: () => { const p = rpick([6, 8, 10, 12, 14]); return { t: `un rectángulo de perímetro ${p}`, p }; }, ok: (P, x) => { const V = sides(P); return P.length === 4 && rightAngles(V) === 4 && Math.abs(perim(V) - x.p) < 1e-6; } },
-        { id: "area", gen: () => { const a = rint(2, 8); return { t: `una figura de área ${a} (${a} cuadraditos)`, a }; }, ok: (P, x) => area2(P) === 2 * x.a },
+        { id: "cuad", t: "un cuadrado", ok: P => sq(sides(P)) },
+        { id: "rect", t: "un rectángulo más largo que ancho", ok: P => { const V = sides(P); return rc(V) && new Set(V.map(len2)).size === 2; } },
+        { id: "cuatro", t: "una figura de 4 lados que no sea un cuadrado ni un rectángulo", ok: P => P.length === 4 && rightAngles(sides(P)) < 4 },
+        { id: "lado", gen: () => { const k = rint(1, 4); return { t: `un cuadrado de lado ${k}`, k }; }, ok: (P, x) => { const V = sides(P); return sq(V) && len2(V[0]) === x.k * x.k; } },
+        { id: "rxy", gen: () => { const [l, w] = rpick([[2, 1], [3, 1], [4, 1], [3, 2], [4, 2], [4, 3]]); return { t: `un rectángulo de ${l} de largo y ${w} de ancho`, l, w }; },
+          ok: (P, x) => { const V = sides(P); const L = V.map(len2).sort((a, b) => a - b); return rc(V) && L[0] === x.w * x.w && L[3] === x.l * x.l && V.every(v => v[0] === 0 || v[1] === 0); } },
+        { id: "penta", t: "una figura de 5 lados", ok: P => P.length === 5 },
+        { id: "hexa", t: "una figura de 6 lados", ok: P => P.length === 6 },
+        { id: "trigrande", t: "un triángulo grande, que vaya de un borde al otro del geoplano", ok: P => P.length === 3 && Math.max(...P.map(p => p[0])) - Math.min(...P.map(p => p[0])) === 4 }],
+    3: [{ id: "per", gen: () => { const p = rpick([6, 8, 10, 12, 14]); return { t: `un rectángulo de perímetro ${p}`, p }; }, ok: (P, x) => { const V = sides(P); return rc(V) && Math.abs(perim(V) - x.p) < 1e-6; } },
+        { id: "area", gen: () => { const a = rint(2, 9); return { t: `una figura de área ${a} (${a} cuadraditos)`, a }; }, ok: (P, x) => area2(P) === 2 * x.a },
         { id: "trirect", t: "un triángulo rectángulo", ok: P => P.length === 3 && rightAngles(sides(P)) === 1 },
-        { id: "cuad4", gen: () => { const a = rpick([4, 9]); return { t: `un cuadrado de área ${a}`, a }; }, ok: (P, x) => { const V = sides(P); return P.length === 4 && rightAngles(V) === 4 && new Set(V.map(len2)).size === 1 && area2(P) === 2 * x.a; } }],
-    4: [{ id: "triarea", gen: () => { const a = rpick([1.5, 2, 2.5, 3, 4, 4.5, 6]); return { t: `un triángulo de área ${String(a).replace(".", ",")}`, a }; }, ok: (P, x) => P.length === 3 && area2(P) === 2 * x.a },
+        { id: "cuad4", gen: () => { const a = rpick([1, 4, 9, 16]); return { t: `un cuadrado de área ${a}`, a }; }, ok: (P, x) => sq(sides(P)) && area2(P) === 2 * x.a },
+        { id: "rarea", gen: () => { const a = rpick([6, 8, 10, 12, 15]); return { t: `un rectángulo de área ${a} que no sea un cuadrado`, a }; }, ok: (P, x) => { const V = sides(P); return rc(V) && !sq(V) && area2(P) === 2 * x.a; } },
+        { id: "triA", gen: () => { const a = rpick([2, 3, 4, 6, 8]); return { t: `un triángulo de área ${a}`, a }; }, ok: (P, x) => P.length === 3 && area2(P) === 2 * x.a },
+        { id: "ele", t: "una figura en forma de L (6 lados, todos con ángulo recto)", ok: P => P.length === 6 && rightAngles(sides(P)) === 6 },
+        { id: "iso", t: "un triángulo isósceles (dos lados iguales)", ok: P => { const L = sides(P).map(len2); return P.length === 3 && new Set(L).size === 2; } },
+        { id: "penA", gen: () => { const a = rpick([4, 5, 6, 7]); return { t: `una figura de 5 lados de área ${a}`, a }; }, ok: (P, x) => P.length === 5 && area2(P) === 2 * x.a }],
+    4: [{ id: "triarea", gen: () => { const a = rpick([1.5, 2.5, 3.5, 4.5, 5, 6, 7.5]); return { t: `un triángulo de área ${nf2(a)}`, a }; }, ok: (P, x) => P.length === 3 && area2(P) === 2 * x.a },
         { id: "romboide", t: "un romboide (lados paralelos dos a dos, sin ángulos rectos)", ok: P => { const V = sides(P); return P.length === 4 && parallelPairs(V) === 2 && rightAngles(V) === 0 && len2(V[0]) !== len2(V[1]); } },
         { id: "trapecio", t: "un trapecio (solo dos lados paralelos)", ok: P => P.length === 4 && parallelPairs(sides(P)) === 1 },
-        { id: "inclinado", t: "un cuadrado inclinado (que no tenga lados horizontales)", ok: P => { const V = sides(P); return P.length === 4 && rightAngles(V) === 4 && new Set(V.map(len2)).size === 1 && V.every(v => v[0] !== 0 && v[1] !== 0); } },
-        { id: "rombo", t: "un rombo que no sea un cuadrado", ok: P => { const V = sides(P); return P.length === 4 && new Set(V.map(len2)).size === 1 && rightAngles(V) === 0; } }]
+        { id: "inclinado", t: "un cuadrado inclinado (que no tenga lados horizontales)", ok: P => { const V = sides(P); return sq(V) && V.every(v => v[0] !== 0 && v[1] !== 0); } },
+        { id: "rombo", t: "un rombo que no sea un cuadrado", ok: P => { const V = sides(P); return P.length === 4 && new Set(V.map(len2)).size === 1 && rightAngles(V) === 0; } },
+        { id: "traprect", t: "un trapecio rectángulo (dos lados paralelos y dos ángulos rectos)", ok: P => { const V = sides(P); return P.length === 4 && parallelPairs(V) === 1 && rightAngles(V) === 2; } },
+        { id: "obtus", t: "un triángulo obtusángulo (con un ángulo mayor que el recto)", ok: P => P.length === 3 && obtuse(sides(P)) === 1 },
+        { id: "acut", t: "un triángulo acutángulo (los tres ángulos menores que el recto)", ok: P => { const V = sides(P); return P.length === 3 && obtuse(V) === 0 && rightAngles(V) === 0; } },
+        { id: "ap", gen: () => { const [a, p] = rpick([[3, 8], [4, 10], [6, 10], [5, 12], [8, 12], [12, 14], [10, 14]]); return { t: `un rectángulo de área ${a} y perímetro ${p}`, a, p }; },
+          ok: (P, x) => { const V = sides(P); return rc(V) && area2(P) === 2 * x.a && Math.abs(perim(V) - x.p) < 1e-6; } },
+        { id: "paraA", gen: () => { const a = rpick([2, 3, 4, 6, 8]); return { t: `un romboide de área ${a}`, a }; }, ok: (P, x) => { const V = sides(P); return P.length === 4 && parallelPairs(V) === 2 && rightAngles(V) === 0 && area2(P) === 2 * x.a; } },
+        { id: "sqraro", gen: () => { const a = rpick([2, 5, 8, 10]); return { t: `un cuadrado de área ${a}`, a }; }, ok: (P, x) => sq(sides(P)) && area2(P) === 2 * x.a },
+        { id: "hexA", gen: () => { const a = rpick([5, 6, 7, 8, 10]); return { t: `una figura de 6 lados de área ${a}`, a }; }, ok: (P, x) => P.length === 6 && area2(P) === 2 * x.a }]
   };
+  // En cada ronda, cada tipo de tarea sale como mucho una vez (en orden aleatorio)
+  let ORDER = [];
+
   GEO.EXT.geoplano = {
-    make: (i, n, lvl) => { const L = Math.max(2, lvl), T = TASKS[L][(i + rint(0, 3)) % TASKS[L].length]; const x = T.gen ? T.gen() : { t: T.t }; return { tid: T.id, L, x, key: `geoplano ${T.id} ${x.t}` }; },
+    make: (i, n, lvl) => { const L = Math.max(2, lvl); if (i === 0 || ORDER.L !== L) { ORDER = rshuf(TASKS[L]); ORDER.L = L; } const T = ORDER[i % ORDER.length]; const x = T.gen ? T.gen() : { t: T.t }; return { tid: T.id, L, x, key: `geoplano ${T.id} ${x.t}` }; },
     show: (it, ctx, title) => {
       const T = TASKS[it.L].find(t => t.id === it.tid), N = it.L === 2 ? 5 : 6, S = 40, M = 24;
       let pts = [], closed = false;

@@ -315,7 +315,7 @@
     show: (it, ctx, title, st) => {
       const c = counts(it.b), ok = c[it.what];
       const other = Object.values(c).filter(v => v !== ok);
-      choose(it, ctx, title, { fig: polySVG(it.b) + `<span class="g-word" style="font-family:${fontOf(st).css}">${txt(st, it.b.n)}</span>`,
+      choose(it, ctx, title, { fig: polySVG(it.b) + `<span class="g-word g-wrap" style="font-family:${fontOf(st).css}">${it.b.n.split(" ").map(w => txt(st, w)).join(" ")}</span>`,
         q: `¿Cuántas ${it.what} tiene ${it.b.art} ${it.b.n}?`, sayQ: `¿Cuántas ${it.what} tiene ${it.b.art} ${it.b.n}? Las líneas de puntos son las que no se ven.`, opts: numOpts(ok, other), ok });
     }
   };

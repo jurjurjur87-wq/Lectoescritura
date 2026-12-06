@@ -687,6 +687,7 @@ function choiceScreen(ctx,{title,prompt,options,correct,fontCss,emo,onSay,sayKey
     <div class="options ${four?"four":""} ${wide?"wide":""} ${two?"two-opt":""}">${options.map((o,i)=>`<button class="opt ${emo?"emo":""}" data-i="${i}" style="${fontCss?`font-family:${fontCss}`:""}">${o.html}</button>`).join("")}</div>
     ${okBar()}
   </div>`);
+  if(ctx.area==="geo"){ const m=app.querySelector(".act-main"); m.classList.add("n-act"); if(/<svg|g-word|g-row/.test(prompt)) m.classList.add("n-split"); }
   bindBack(backToArea);
   let tries=0, locked=false, sel=-1, hinted=false; const t0=performance.now();
   const sb=app.querySelector("[data-say]"); if(sb) sb.onclick=onSay;

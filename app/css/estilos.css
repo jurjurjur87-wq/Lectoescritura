@@ -1304,7 +1304,7 @@ body.sensible .tg-piece.sel{filter:none}
 .n-store,.n-shop{font-size:clamp(11px,2.1vh,17px)}
 .n-qa{display:flex;flex-direction:column;gap:.8em;width:100%}
 .n-q{display:flex;align-items:center;justify-content:center;gap:.6em;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:.6em 1em}
-@media (orientation:landscape) and (min-width:900px){
+@media (orientation:landscape) and (min-width:640px){
   .act-main.n-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"dots dots" "left right" "left ok";column-gap:1.6em;row-gap:.7em;align-content:center;align-items:center}
   .n-split > .progress-dots{grid-area:dots;margin:0 auto}
   .n-split > .prompt{grid-area:left;flex-direction:column;justify-content:center;margin:0;align-self:stretch}
@@ -1326,7 +1326,7 @@ body.sensible .tg-piece.sel{filter:none}
   .n-act .n-clock{width:clamp(7em,22vh,10em)}
   .n-act .options.wide .opt .n-txt{font-size:.42em}
 }
-@media (orientation:landscape) and (min-width:900px){
+@media (orientation:landscape) and (min-width:640px){
   .n-split > .prompt{flex-wrap:wrap;gap:.6em}
   .n-split .prompt .n-chartwrap{flex:none}
 }
@@ -1404,3 +1404,53 @@ body.sensible .tg-piece.sel{filter:none}
 .n-choice .esc-t,.n-stext .esc-t{font-size:1em!important}
 .n-choice .n-flow{font-size:1.45em}
 .n-story .n-stext{padding-right:1.2em}
+/* ===== Acabado: que todo quepa en su tarjeta ===== */
+.g-word.g-wrap{white-space:normal;text-align:center;max-width:100%;line-height:1.15}
+.n-split .prompt .g-word{font-size:2.2em}
+.n-split .prompt .g-big{width:min(11em,32vh);height:min(11em,32vh)}
+.n-split .prompt .g-wide{max-height:46vh;width:auto;max-width:100%}
+@media (max-width:700px){
+  .g-word{font-size:1.9em}
+  .n-act .prompt .g-big{width:min(7em,20vh);height:min(7em,20vh)}
+  .n-act .prompt .g-wide{max-height:30vh;width:auto;max-width:100%}
+  /* cartas con dibujo: el dibujo se ajusta a la altura de la tarjeta */
+  .n-act .opt .n-money{height:100%;max-width:100%}
+  .n-act .opt .n-money svg{height:82%;width:auto;max-width:100%}
+  .n-act .opt.emo .emoji{font-size:min(3.4em,7.5vh)}
+  /* robot: tablero más bajo para que el panel quepa debajo */
+  .n-bucles .g-board{--sq:min(3.4em,calc((100vw - 2em)/var(--n)),calc((100vh - 31em)/var(--n)))}
+  .n-bucles{gap:.5em}
+  .n-bucles .g-arrows{grid-template-columns:repeat(3,2.7em);grid-auto-rows:2.7em}
+  .n-bucles .g-arr{font-size:1.25em}
+}
+/* cuento: las opciones crecen con el texto */
+.n-act .opt.n-choice,.n-choice{height:auto!important;min-height:6em}
+@media (max-width:700px){ .n-act .opt.n-choice,.n-choice{min-height:0;padding:.5em .4em} .n-choice .emoji{font-size:2.4em} .n-choice .n-flow{font-size:1.15em} }
+.n-geoplano{max-height:min(46vh,calc(100vh - 23em))}
+@media (orientation:landscape) and (min-width:640px){
+  .n-split .prompt > svg.g-big{width:min(15em,36vh);height:min(15em,36vh)}
+}
+.n-act .opt.emo > svg{height:min(100%,var(--osz,6em));width:auto;max-width:92%}
+@media (max-width:700px){
+  .n-act .opt.emo > svg{height:80%}
+  .n-act .opt .n-money svg{height:min(4.2em,8vh);width:auto}
+  .n-act .opt .n-money .n-note{height:min(3.4em,7vh)}
+  .n-bucles .g-arrows{display:flex;gap:.3em;justify-content:center;grid-template-columns:none}
+  .n-bucles .g-arrows > span{display:none}
+  .n-bucles .g-arr{width:2.7em;height:2.7em}
+  .n-bucles .g-board{--sq:min(3.4em,calc((100vw - 2em)/var(--n)),calc((100vh - 33em)/var(--n)))}
+  .n-act .n-purse{font-size:.8em;gap:.3em}
+}
+.act-ico .ico-svg{width:1em;height:1em;display:block}
+@media (max-width:700px){
+  .n-bucles .g-board{--sq:min(3.4em,calc((100vw - 2em)/var(--n)),calc((100vh - 570px)/var(--n)))}
+  .n-bucles .g-panel{gap:.3em}
+  .n-bucles .n-rep,.n-bucles .n-loopb{height:2em;font-size:.9em}
+}
+/* pantallas muy bajas (móvil en horizontal): sin barra fija, se desplaza y nada queda tapado */
+@media (max-height:500px){
+  .n-act .okbar{position:static}
+  .n-split .opt,.n-split .opt.emo,.n-split .options.wide .opt{height:clamp(64px,22vh,110px)}
+  .n-split .prompt .g-big{width:38vh;height:38vh}
+}
+@media (max-height:500px){ .n-story{margin-bottom:.5em;padding-top:.5em;padding-bottom:.5em} .n-stext{font-size:1.15em;line-height:1.35} .n-choice{min-height:0!important;padding:.3em} .n-choice .emoji{font-size:1.8em} }
