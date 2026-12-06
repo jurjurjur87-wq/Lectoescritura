@@ -1205,3 +1205,12 @@ body.sensible .tg-piece.sel{filter:none}
 .tg-handle .tg-knob{fill:#2E2A3B;stroke:#fff;stroke-width:.8}
 .tg-handle.on .tg-knob{fill:var(--primary)}
 .tg-handle .tg-hit{fill:transparent;cursor:grab}
+/* Reparto en recipientes: cada emoji con su hueco real (los emojis de color se salen de una línea de altura 1),
+   los objetos en filas ordenadas y el número de la cuenta sin pisar al vecino */
+.xg{position:relative;gap:.35em;padding:.45em .75em .55em}
+.xg .emoji{display:block;line-height:1.25}
+.xg-in{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.25em .3em;max-width:calc(var(--c,5) * 1.5em);min-height:1.6em;line-height:1.25}
+.xg-in i.emoji{display:inline-block;width:1.2em;text-align:center;line-height:1.25;padding:.06em 0}
+.xp-dg .xg-in i.a-count::before{top:-.45em;right:-.4em}
+.xg.a-count::before{top:-.55em;right:-.55em;font-size:.75em;z-index:1}
+.xgroups{row-gap:.9em}

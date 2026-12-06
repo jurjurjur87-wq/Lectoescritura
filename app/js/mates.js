@@ -756,6 +756,7 @@ function diagram(p, small) {
       return `<${tag} class="${c1}a-count${c2}"${rest}${dk} data-a="${step++}">`; });
     return { html: out, next: step }; };
   const seg = (v, l, c, total, a, anim = "a-grow", extra = "") => `<div class="xs ${c} ${anim}" data-a="${a}" ${extra} style="flex:${Math.max(v, total * .16)}"><span>${l}</span></div>`;
+  const xin = n => `<span class="xg-in" style="--c:${n <= 5 ? Math.max(n, 1) : Math.ceil(n / 2)}">`;   // objetos dentro del recipiente, en filas ordenadas
   const brace = (l, a) => `<div class="xbr a-pop" data-a="${a}"><span>${l}</span></div>`;
 
   if (d.k === "change") {
@@ -815,17 +816,17 @@ function diagram(p, small) {
       if (d.unk === "each") {      // repartir: de uno en uno y por turnos; luego se cuenta lo que hay en un plato
         const per = Array.from({ length: n }, (_, i) => Array.from({ length: d.q }, (_, j) => it(`a-drop${i === 0 ? " cnt0" : ""}`, "", `data-a="${2 + j * n + i}"`)));
         const after = 2 + d.q * n; let k = 0;
-        const boxes = per.map(items => `<div class="xg"><span class="emoji">${ce}</span><span class="xg-in">${items.join("").replace(/ cnt0"/g, () => ` a-count" data-k="${++k}" data-cnt="${after + k - 1}"`)}</span></div>`).join("");
-        const rem = d.r ? `<div class="xg left a-pop" data-a="${after}"><span>Sobran</span><span class="xg-in">${many(d.r, "")}</span></div>` : "";
+        const boxes = per.map(items => `<div class="xg"><span class="emoji">${ce}</span>${xin(d.q)}${items.join("").replace(/ cnt0"/g, () => ` a-count" data-k="${++k}" data-cnt="${after + k - 1}"`)}</span></div>`).join("");
+        const rem = d.r ? `<div class="xg left a-pop" data-a="${after}"><span>Sobran</span>${xin(d.r)}${many(d.r, "")}</span></div>` : "";
         return `<div class="xgroups a-pop" data-a="1">${boxes}${rem}</div><div class="xlab a-pop" data-a="${after + d.q}">${ql} en cada ${esc(cs)}${d.r ? ` · sobran ${f(d.r)}` : ""}</div>`;
       }
       if (d.unk === "total") {     // grupos iguales: aparecen, se juntan y se cuentan de tanto en tanto
-        const boxes = Array.from({ length: n }, (_, i) => `<div class="xg a-pop" data-a="${i + 1}"><span class="emoji">${ce}</span><span class="xg-in">${Array.from({ length: d.q }, (_, j) => it(j === d.q - 1 ? "cnt" : "", "", j === d.q - 1 ? `data-k="${d.q * (i + 1)}"` : "")).join("")}</span></div>`).join("");
+        const boxes = Array.from({ length: n }, (_, i) => `<div class="xg a-pop" data-a="${i + 1}"><span class="emoji">${ce}</span>${xin(d.q)}${Array.from({ length: d.q }, (_, j) => it(j === d.q - 1 ? "cnt" : "", "", j === d.q - 1 ? `data-k="${d.q * (i + 1)}"` : "")).join("")}</span></div>`).join("");
         const c = counted(`<div class="xgroups">${boxes}</div>`, n + 1);
         return `${c.html}<div class="xlab a-pop" data-a="${c.next}">${f(n)} ${esc(cont)} de ${f(d.q)} ${esc(p.au)} · Total: ${lab(d.n, true)}</div>`;
       }
       // ¿cuántos grupos?: se van llenando bolsas de q en q y se cuentan las bolsas
-      const boxes = Array.from({ length: n }, (_, i) => `<div class="xg a-pop cnt" data-k="${i + 1}" data-a="${i + 1}"><span class="emoji">${ce}</span><span class="xg-in">${many(d.q, "")}</span></div>`).join("");
+      const boxes = Array.from({ length: n }, (_, i) => `<div class="xg a-pop cnt" data-k="${i + 1}" data-a="${i + 1}"><span class="emoji">${ce}</span>${xin(d.q)}${many(d.q, "")}</span></div>`).join("");
       return `<div class="xgroups">${boxes.replace(/ cnt"/g, ' a-count"')}</div><div class="xlab a-pop" data-a="${n + 1}">${lab(n, true)} ${esc(cont)}</div>`;
     }
     // barras: el total se parte en trozos iguales (o los grupos se juntan si es multiplicar)
