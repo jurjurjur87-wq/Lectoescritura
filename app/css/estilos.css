@@ -1219,3 +1219,79 @@ body.sensible .tg-piece.sel{filter:none}
 .m-plate-in{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:.1em;font-size:1.6em;width:calc(4 * 1.2em + 3 * .1em);max-width:none;min-height:1.2em}
 .m-plate-in .emoji{font-size:1em;line-height:1.2;width:1.2em;text-align:center;display:inline-block}
 .m-plate-ico{line-height:1.2}
+/* =========================================================
+   ACTIVIDADES NUEVAS: tienda, reloj, gráficas y encuesta
+   ========================================================= */
+.n-prompt{margin-bottom:.8em}
+.n-body{display:flex;flex-direction:column;align-items:center;gap:.8em;width:100%}
+.n-num{font-size:.8em;font-weight:800;white-space:nowrap}
+.n-txt{font-size:.5em;font-weight:700;line-height:1.2;text-align:center}
+.n-money{display:inline-flex;align-items:center;justify-content:center}
+.n-coin{height:auto;display:block;filter:drop-shadow(0 2px 2px #0003)}
+.n-note{width:6.5em;height:auto;display:block;filter:drop-shadow(0 2px 2px #0003)}
+.opt .n-money .n-coin{font-size:1em}
+.n-shop{display:flex;align-items:center;justify-content:center;gap:.8em;flex-wrap:wrap}
+.n-prod{display:flex;flex-direction:column;align-items:center;gap:.2em;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:.4em .8em}
+.n-prod .emoji{font-size:3em;line-height:1.15}
+.n-tag{background:#FFF3C4;border:2px dashed #C9A64A;border-radius:.5em;padding:.05em .5em;font-weight:800;font-size:1.3em;white-space:nowrap}
+.n-arrow{font-size:2em;font-weight:800;color:var(--muted)}
+.n-store{display:flex;flex-direction:column;align-items:center;gap:.8em;width:100%}
+.n-counter{min-height:5.5em;width:min(40em,100%);display:flex;flex-wrap:wrap;gap:.4em;align-items:center;justify-content:center;padding:.6em;border:3px dashed #B9AFD3;border-radius:var(--radius);background:#FBFAFE}
+.n-ph{color:var(--muted)}
+.n-sum{font-weight:800;font-size:1.3em;color:var(--primary)}
+.n-purse{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;align-items:center;padding:.5em;background:#F3EFE6;border-radius:var(--radius);width:min(48em,100%)}
+.n-pb,.n-cb{background:none;border:none;padding:.15em;border-radius:12px;cursor:pointer;display:flex;align-items:center}
+.n-pb:active,.n-cb:active{transform:scale(.94)}
+.n-pb .n-note,.n-cb .n-note{width:5.6em}
+/* reloj */
+.n-clock{width:12em;height:12em;flex:none}
+.n-clock-big{width:min(19em,80vw);height:auto;aspect-ratio:1}
+.n-clock-sm{width:100%;max-width:7em;height:auto;aspect-ratio:1;display:block}
+.n-clockwrap{display:flex;flex-direction:column;align-items:center;gap:.5em}
+.n-clock-help{color:var(--muted);text-align:center}
+.n-dig{font-family:ui-monospace,Menlo,monospace;font-size:3em;font-weight:800;background:#2E2A3B;color:#7CFFB2;border-radius:.3em;padding:.05em .4em;letter-spacing:.05em}
+/* gráficas */
+.n-chartwrap{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:.6em .8em;width:min(34em,100%)}
+.n-ctitle{font-weight:800;text-align:center;margin-bottom:.4em}
+.n-chart{display:grid;grid-template-columns:2em 1fr;grid-template-rows:12em auto;gap:0 .3em}
+.n-chart.live{grid-template-rows:14em auto}
+.n-axis{position:relative}
+.n-axis span{position:absolute;right:.2em;transform:translateY(50%);font-size:.85em;color:var(--muted)}
+.n-plot{position:relative;display:flex;align-items:flex-end;justify-content:space-around;border-left:2px solid #3B3355;border-bottom:2px solid #3B3355}
+.n-gl{position:absolute;left:0;right:0;border-top:1px dashed #DDD6EC}
+.n-bar{position:relative;width:16%;min-height:2px;border-radius:.4em .4em 0 0;transition:height .35s cubic-bezier(.3,1.4,.5,1)}
+.n-bar b{position:absolute;top:-1.4em;left:0;right:0;text-align:center;font-weight:800}
+.n-bar.c0{background:#E8873D}.n-bar.c1{background:#2F80C8}.n-bar.c2{background:#43A047}.n-bar.c3{background:#8E24AA}
+.n-labs{grid-column:2;display:flex;justify-content:space-around}
+.n-labs>span{display:flex;flex-direction:column;align-items:center;width:22%;text-align:center}
+.n-labs .emoji{font-size:1.6em;line-height:1.2}
+.n-labs small{font-size:.8em;line-height:1.1}
+.n-picto{display:flex;justify-content:space-around;align-items:flex-end;gap:.6em}
+.n-pcol{display:flex;flex-direction:column;align-items:center}
+.n-pstack{display:flex;flex-direction:column-reverse;align-items:center;border-bottom:3px solid #3B3355;padding:0 .4em .2em}
+.n-pstack .emoji{font-size:1.7em;line-height:1.15}
+.n-plab .emoji{font-size:1.3em;line-height:1.3;opacity:.7}
+.n-themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:.8em;width:min(56em,100%)}
+.n-theme{display:flex;flex-direction:column;align-items:center;gap:.3em;padding:.8em;font-size:1.05em}
+.n-theme .emoji{font-size:1.8em;line-height:1.2;letter-spacing:.1em}
+.n-vote{display:flex;gap:1em;align-items:center;justify-content:center;flex-wrap:wrap;width:100%}
+.n-vbtns{display:grid;grid-template-columns:1fr 1fr;gap:.6em}
+.n-vb{display:flex;flex-direction:column;align-items:center;padding:.6em 1em;min-width:8em;font-size:1.1em;border:3px solid transparent}
+.n-vb .emoji{font-size:2.4em;line-height:1.2}
+.n-vb.c0{border-color:#E8873D}.n-vb.c1{border-color:#2F80C8}.n-vb.c2{border-color:#43A047}.n-vb.c3{border-color:#8E24AA}
+@media (max-width:700px){ .n-clock{width:9em;height:9em} .n-chart{grid-template-rows:9em auto} .n-vb{min-width:6em} }
+/* tamaños: monedas y billetes que se vean bien, y gráficas a lo ancho */
+.n-note{width:8.5em}
+.n-pb .n-note,.n-cb .n-note{width:8em}
+.opt .n-money .n-coin{font-size:1.5em}
+.opt .n-money .n-note{width:10em}
+.prompt .n-chartwrap{flex:1 1 100%;max-width:42em;font-size:1.1em}
+.prompt .n-chart{grid-template-rows:13em auto}
+.n-center{margin:0 auto .8em;font-size:1.1em;width:min(42em,100%)}
+.n-pstack .emoji{font-size:2.4em}
+.n-plab .emoji{font-size:1.8em}
+@media (max-width:700px){ .n-pb .n-note,.n-cb .n-note{width:5.5em} .n-note{width:6.5em} .prompt .n-chart{grid-template-rows:9em auto} .n-pstack .emoji{font-size:1.7em} }
+.prompt .n-chart{grid-template-rows:11em auto}
+.n-plab{margin-top:.2em}
+.n-plab .emoji{font-size:1.2em;opacity:1;background:#EEEAF6;border-radius:999px;padding:.05em .3em}
+.n-pb .n-coin{font-size:.85em}

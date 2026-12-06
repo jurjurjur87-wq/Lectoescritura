@@ -536,7 +536,12 @@ function pickFresh(arr,m=1,kf=keyOf){
   return out;
 }
 const roundLen=st=>+((st&&st.helps&&st.helps.ronda)||ROUND);
+function actNueva(it,ctx){ return NUEVAS[it.act].show(it,ctx,actName(ctx.area,ctx.lvl,it.act),student()); }
 function buildItems(area,lvl,st,n=ROUND,only){
+  if(only&&NUEVAS[only]){ const X=NUEVAS[only], N=X.len?Math.min(n,X.len):n, R=recentList(), out=[];   // actividades nuevas (nuevas.js)
+    for(let i=0;i<N;i++){ let it; for(let t=0;t<10;t++){ it=Object.assign({act:only},X.make(i,N,lvl)); if(!R.includes(it.key)&&!out.some(x=>x.key===it.key)) break; }
+      remember(it.key); out.push(it); }
+    return out; }
   if(area==="geo") return GEO.items(lvl,n,only);
   if(area==="mates"){ const out=[]; const R=recentList();
     for(let i=0;i<n;i++){ let p; for(let t=0;t<8;t++){ p=MATES.make(only.slice(2),lvl); if(!R.includes(p.key)&&!out.some(x=>x.key===p.key)) break; }
@@ -608,7 +613,7 @@ function runRound(area,lvl,items,again,title){
       "mas-corta":actLonger,"suena-igual":actSameStart,"encadenadas":actChain,"anade-silaba":actAdd,
       "une-dibujo":actMatch,"escucha-ordena":actListenOrder,"silaba-tonica-tilde":actTonic,"silaba-tonica":actTonic,"intrusa-lee":actWrongCard,"verdad-mentira":actTrueFalse,"copia":actCopy,"completa":actComplete,
       "preescritura":actPre,"dictado-mano":actDictHand,"empieza-letra":actFirstLetter,"escribe-dibujo":actBuild,"ordena-letras":actBuild,"completa-frase":actBuild
-    }[it.act]||(it.act.startsWith("m-")?actMath:it.act.startsWith("g-")?actGeo:null);
+    }[it.act]||(NUEVAS[it.act]?actNueva:it.act.startsWith("m-")?actMath:it.act.startsWith("g-")?actGeo:null);
     if(!TRACE_ACTS.includes(it.act)) startPending({area,lvl,act:it.act,ref:it});
     A(it,ctx);
   };
