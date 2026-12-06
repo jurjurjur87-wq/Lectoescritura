@@ -1214,3 +1214,8 @@ body.sensible .tg-piece.sel{filter:none}
 .xp-dg .xg-in i.a-count::before{top:-.45em;right:-.4em}
 .xg.a-count::before{top:-.55em;right:-.55em;font-size:.75em;z-index:1}
 .xgroups{row-gap:.9em}
+/* Repartir (Infantil): lo que entra en el recipiente tenía el tamaño general de los emojis (enorme) y lo descuadraba todo.
+   Ahora va a un tamaño propio, en filas de 4 y con el recipiente de ancho fijo: solo crece hacia abajo al llenarse */
+.m-plate-in{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:.1em;font-size:1.6em;width:calc(4 * 1.2em + 3 * .1em);max-width:none;min-height:1.2em}
+.m-plate-in .emoji{font-size:1em;line-height:1.2;width:1.2em;text-align:center;display:inline-block}
+.m-plate-ico{line-height:1.2}
