@@ -82,6 +82,8 @@ const CATALOG = {
     {lvl:2,act:"g-simetria",name:"Simetría",icon:"🦋"},
     {lvl:2,act:"g-robot",name:"El robot",icon:"🤖"},
     {lvl:2,act:"g-tangram",name:"Tangram con líneas",icon:"🧩"},
+    {lvl:2,act:"g-mosaico",name:"Mosaicos",icon:"🕌"},
+    {lvl:2,act:"g-geoplano",name:"El geoplano",icon:"📍"},
     {lvl:3,act:"g-triangulos",name:"Clases de triángulos",icon:"🔻"},
     {lvl:3,act:"g-cuadrilateros",name:"Cuadriláteros",icon:"🟩"},
     {lvl:3,act:"g-angulos",name:"Ángulos",icon:"🕘"},
@@ -90,6 +92,8 @@ const CATALOG = {
     {lvl:3,act:"g-area",name:"Área con cuadraditos",icon:"🟦"},
     {lvl:3,act:"g-coordenadas",name:"Coordenadas",icon:"⚓"},
     {lvl:3,act:"g-tangram",name:"Tangram: siluetas",icon:"🧩"},
+    {lvl:3,act:"g-mosaico",name:"Mosaicos de la Alhambra",icon:"🕌"},
+    {lvl:3,act:"g-geoplano",name:"El geoplano",icon:"📍"},
     {lvl:4,act:"g-transportador",name:"Mide el ángulo",icon:"🧭"},
     {lvl:4,act:"g-areas",name:"Áreas de figuras",icon:"📏"},
     {lvl:4,act:"g-circulo",name:"Circunferencia y círculo",icon:"⭕"},
@@ -97,7 +101,9 @@ const CATALOG = {
     {lvl:4,act:"g-desarrollos",name:"Desarrollos del cubo",icon:"✂️"},
     {lvl:4,act:"g-escala",name:"Escala en mapas",icon:"🗺️"},
     {lvl:4,act:"g-cartesianas",name:"Ejes de coordenadas",icon:"📈"},
-    {lvl:4,act:"g-tangram",name:"Tangram: siluetas difíciles",icon:"🧩"}
+    {lvl:4,act:"g-tangram",name:"Tangram: siluetas difíciles",icon:"🧩"},
+    {lvl:4,act:"g-mosaico",name:"Mosaicos en espejo",icon:"🕌"},
+    {lvl:4,act:"g-geoplano",name:"El geoplano",icon:"📍"}
   ],
   mates:[
     {lvl:1,act:"m-juntar",name:"Juntamos",icon:"🧺"},
@@ -107,6 +113,7 @@ const CATALOG = {
     {lvl:1,act:"x-reloj",name:"Mañana, tarde y noche",icon:"🌙"},
     {lvl:1,act:"x-graficas",name:"Contamos dibujos",icon:"📊"},
     {lvl:1,act:"x-encuesta",name:"La encuesta de la clase",icon:"🙋"},
+    {lvl:1,act:"x-balanza",name:"¿Qué pesa más?",icon:"⚖️"},
     {lvl:2,act:"m-cambio",name:"Problemas de cambio",icon:"🔄"},
     {lvl:2,act:"m-combinacion",name:"Problemas de combinación",icon:"🧩"},
     {lvl:2,act:"m-comparacion",name:"Problemas de comparación",icon:"⚖️"},
@@ -117,6 +124,8 @@ const CATALOG = {
     {lvl:2,act:"x-reloj",name:"El reloj",icon:"🕒"},
     {lvl:2,act:"x-graficas",name:"Gráficas",icon:"📊"},
     {lvl:2,act:"x-encuesta",name:"La encuesta de la clase",icon:"🙋"},
+    {lvl:2,act:"x-balanza",name:"La balanza",icon:"⚖️"},
+    {lvl:2,act:"x-fracciones",name:"La mitad y el cuarto",icon:"🍕"},
     {lvl:3,act:"m-cambio",name:"Problemas de cambio",icon:"🔄"},
     {lvl:3,act:"m-combinacion",name:"Problemas de combinación",icon:"🧩"},
     {lvl:3,act:"m-comparacion",name:"Problemas de comparación",icon:"⚖️"},
@@ -127,6 +136,8 @@ const CATALOG = {
     {lvl:3,act:"x-reloj",name:"El reloj",icon:"🕒"},
     {lvl:3,act:"x-graficas",name:"Gráficas",icon:"📊"},
     {lvl:3,act:"x-encuesta",name:"La encuesta de la clase",icon:"🙋"},
+    {lvl:3,act:"x-balanza",name:"La balanza",icon:"⚖️"},
+    {lvl:3,act:"x-fracciones",name:"Fracciones",icon:"🍕"},
     {lvl:3,act:"m-reto",name:"Retos de dos pasos",icon:"🏆"},
     {lvl:4,act:"m-cambio",name:"Problemas de cambio",icon:"🔄"},
     {lvl:4,act:"m-combinacion",name:"Problemas de combinación",icon:"🧩"},
@@ -138,6 +149,8 @@ const CATALOG = {
     {lvl:4,act:"x-reloj",name:"El reloj",icon:"🕒"},
     {lvl:4,act:"x-graficas",name:"Gráficas",icon:"📊"},
     {lvl:4,act:"x-encuesta",name:"La encuesta de la clase",icon:"🙋"},
+    {lvl:4,act:"x-balanza",name:"La balanza",icon:"⚖️"},
+    {lvl:4,act:"x-fracciones",name:"Fracciones",icon:"🍕"},
     {lvl:4,act:"m-reto",name:"Retos de dos pasos",icon:"🏆"}
   ],
   escucha:[

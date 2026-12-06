@@ -45,6 +45,7 @@ const NUEVAS = {};
     return root;
   }
 
+  NUEVAS._ = { choose, ownScreen, layout, rint, rpick, rshuf, acc, ask };   // herramientas para nuevas2.js
   /* ================= LA TIENDA ================= */
   const COINS = [1, 2, 5, 10, 20, 50, 100, 200], NOTES = [500, 1000, 2000, 5000];
   const MM = { 1: 16.25, 2: 18.75, 5: 21.25, 10: 19.75, 20: 22.25, 50: 24.25, 100: 23.25, 200: 25.75 };   // tamaño real de cada moneda

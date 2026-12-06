@@ -1331,3 +1331,36 @@ body.sensible .tg-piece.sel{filter:none}
   .n-split .prompt .n-chartwrap{flex:none}
 }
 .n-store,.n-shop{font-size:clamp(12px,2.4vh,24px)}
+/* 2.ª tanda: balanza, fracciones, mosaicos, geoplano */
+.n-scale{width:min(30em,100%);height:auto;max-height:42vh;display:block;margin:0 auto}
+.n-kg{color:var(--muted);text-align:center;font-weight:700}
+.n-weights{display:flex;gap:.8em;justify-content:center;flex-wrap:wrap}
+.n-wb{display:flex;flex-direction:column;align-items:center;gap:.1em;background:#F3EFE6;border:none;border-radius:var(--radius);padding:.5em .8em;font-weight:800;box-shadow:var(--shadow-btn)}
+.n-wb svg{width:3.4em;height:3.4em}
+.n-wb:active{transform:scale(.95)}
+.n-put{text-align:center;color:var(--muted);font-weight:700;min-height:1.4em}
+.n-put b{color:var(--primary)}
+.n-clear{font-size:.95em}
+.n-food{width:min(15em,40vh);height:auto;display:block;margin:0 auto}
+.n-piece{cursor:pointer}
+.n-two{display:flex;gap:1.2em;justify-content:center;align-items:center;flex-wrap:wrap}
+.n-two .n-food{width:min(10em,26vh)}
+.n-frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-weight:800;vertical-align:middle}
+.n-frac b:first-child{border-bottom:3px solid currentColor;padding:0 .2em .05em}
+.n-frac b:last-child{padding-top:.05em}
+.opt .n-frac{font-size:.8em}
+.n-eq{font-size:2em;display:flex;align-items:center;gap:.4em;justify-content:center}
+.n-bigfrac{font-size:3em;color:var(--primary)}
+.n-many{display:flex;flex-wrap:wrap;gap:.2em;justify-content:center;max-width:20em;font-size:1.8em}
+.n-many .emoji{font-size:1em;line-height:1.2}
+.n-mosaic{width:min(34em,100%);height:auto;max-height:52vh;display:block;margin:0 auto}
+.n-blank{cursor:pointer}
+.n-geoplano{width:min(24em,90vw);height:auto;max-height:55vh;aspect-ratio:1;display:block;margin:0 auto;touch-action:manipulation}
+.n-peg{cursor:pointer}
+[data-mos],[data-geo],[data-food],[data-sc]{width:100%;display:flex;justify-content:center}
+.n-mosaic{width:min(40em,100%);max-height:50vh}
+.n-geoplano{width:min(22em,88vw);max-height:46vh}
+.opt .n-small{font-size:.5em;white-space:normal;text-align:center}
+.n-split .n-scale{width:100%;max-height:40vh}
+.n-act .n-body{padding-bottom:.4em}
+.n-mosaic{max-height:44vh}
