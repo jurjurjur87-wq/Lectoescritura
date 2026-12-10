@@ -15,7 +15,7 @@ Pensada para Infantil, Primaria y alumnado con necesidades específicas: cada al
 ## Qué incluye (versión 0.4)
 
 ### Para el alumnado
-El alumno entra sin saber leer: toca su clase y después su animal. Tiene tres áreas. Al entrar en cada una aparece **todo el catálogo de actividades**, cada una con su nombre y una pestaña con su nivel (sílabas, sonidos, palabras…). Las del nivel del alumno salen marcadas con una estrella, pero puede abrir cualquiera.
+El alumno entra sin saber leer: toca su clase y después su animal. Tiene tres áreas. Al entrar en cada una aparece **todo el catálogo de actividades**, ordenado en apartados por nivel (sílabas, sonidos, palabras…), cada actividad con su icono y su nombre. El apartado del nivel del alumno sale el primero, marcado con una estrella, pero puede abrir cualquiera.
 
 En todos los juegos, tocar una opción solo la marca (si es un dibujo, además lo dice en voz alta); la respuesta se da con **Comprobar**, así no se responde por error. Tras dos fallos, la app quita opciones incorrectas como ayuda (cuenta como un intento). El número de ejercicios por ronda (4, 6 u 8) se elige para cada alumno.
 
@@ -128,6 +128,7 @@ app/                La aplicación web
   js/contenidos.js  Letras, niveles y actividades
   js/trazos.js      Forma y orden de cada letra (imprenta, mayúsculas y escolar)
   js/medios.js      Audios, pictogramas e iconos
+  js/iconos.js      Iconos de las actividades y de las clases
   js/geometria.js   Geometría: Infantil y 1.º y 2.º
   js/geometria2.js  Geometría: de 3.º a 6.º
   js/geometria3.js  Tangram
@@ -146,4 +147,5 @@ docs/capturas/      Capturas de pantalla
 ## Licencias
 - Aplicación: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es). Se puede usar y compartir citando al autor, sin fines comerciales y sin distribuir versiones modificadas.
 - Fuentes Andika y Playwrite España: SIL Open Font License 1.1.
+- Iconos de las actividades y de las clases: [Lucide](https://lucide.dev), licencia ISC (aviso completo en `app/js/iconos.js`).
 - Pictogramas (si se descargan): Sergio Palao. Origen: ARASAAC (https://arasaac.org). Licencia: CC BY-NC-SA. Propiedad: Gobierno de Aragón (España).

@@ -25,7 +25,7 @@ const NUEVAS = {};
     h(`${actHeader(ctx, title)}
     <div class="main act-main">
       ${dots(ctx.idx, ctx.n)}
-      <div class="prompt n-prompt">${fig}${ask(q)}</div>
+      <div class="prompt n-prompt ${fig?"":"n-only"}">${fig}${ask(q)}</div>
       <div class="n-body">${body}</div>
       ${okBar()}
     </div>`);

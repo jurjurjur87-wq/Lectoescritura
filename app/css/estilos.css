@@ -1454,3 +1454,142 @@ body.sensible .tg-piece.sel{filter:none}
   .n-split .prompt .g-big{width:38vh;height:38vh}
 }
 @media (max-height:500px){ .n-story{margin-bottom:.5em;padding-top:.5em;padding-bottom:.5em} .n-stext{font-size:1.15em;line-height:1.35} .n-choice{min-height:0!important;padding:.3em} .n-choice .emoji{font-size:1.8em} }
+
+/* =========================================================
+   ACABADO PROFESIONAL (v82): jerarquía clara, iconos propios y catálogos por nivel.
+   Va al final para que mande sobre lo anterior en los tres aspectos (Plus, Básico y Sensible).
+   ========================================================= */
+:root{--ring:0 0 0 1px rgba(46,42,59,.06)}
+/* Barra superior: antetítulo con el área y título de la actividad, que se recorta con «…» si no cabe */
+.top{gap:.9em}
+.top h1{display:flex;align-items:center;min-width:0;font-size:1.5em;letter-spacing:0}
+.top h1 .tt{display:flex;flex-direction:column;min-width:0;line-height:1.12}
+.top h1 .crumb{font-size:.5em;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:.15em}
+.top h1 .ttl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconbtn{box-shadow:var(--ring),0 2px 6px rgba(46,42,59,.08)}
+.iconbtn:active{transform:scale(.94);box-shadow:var(--ring)}
+.top .who{background:var(--card);border-radius:999px;padding:.25em .9em .25em .35em;box-shadow:var(--ring),0 2px 6px rgba(46,42,59,.06);font-size:1em}
+.top .who .av{font-size:1.45em;line-height:1}
+body.sensible .top .who,body.sensible .iconbtn{box-shadow:none;border:2px solid var(--line)}
+
+/* Progreso: una barra por tramos (hechos, el actual y los que faltan) */
+.progress-dots{gap:.35em;margin:0 auto 1em;width:100%;max-width:min(36em,100%)}
+.progress-dots span{flex:1;width:auto;max-width:3.4em;height:.55em;border-radius:999px;background:color-mix(in srgb,var(--primary) 13%,transparent);transition:background .3s}
+.progress-dots span.on,body.plus .progress-dots span.on{background:var(--primary);transform:none}
+.progress-dots span.cur{background:color-mix(in srgb,var(--primary) 42%,transparent)}
+body.sensible .progress-dots span{background:var(--line)} body.sensible .progress-dots span.on{background:var(--primary)} body.sensible .progress-dots span.cur{background:var(--primary-2)}
+
+/* Tarjetas y botones: borde fino y sombras suaves, iguales en toda la app */
+.tile,.opt,.prompt,.side-card,.trace-board,.m-item{box-shadow:var(--ring),var(--shadow)}
+body.sensible .tile,body.sensible .opt,body.sensible .prompt{box-shadow:none}
+.btn{min-height:2.9em;letter-spacing:.01em}
+.okbar .btn{min-width:12em;font-size:1.08em}
+.modal{border-radius:24px;box-shadow:0 24px 60px rgba(30,24,50,.25)}
+.modal-bg{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.toast{box-shadow:0 10px 30px rgba(0,0,0,.2)}
+
+/* Portada: clases más grandes, con su icono en un círculo */
+.screen-grid{grid-template-columns:repeat(auto-fit,minmax(12em,17em));gap:1.1em}
+.group-tile{min-height:11em;gap:.7em}
+.grp-ico{width:3.6em;height:3.6em;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.grp-ico .nav-ico{width:2em;height:2em;color:#fff}
+.grp-name{font-size:1.15em}
+body.plus .group-tile .grp-ico{animation:float 3.5s ease-in-out infinite}
+body.sensible .grp-ico{background:var(--soft);box-shadow:none} body.sensible .grp-ico .nav-ico{color:var(--gc)}
+.gicon{display:inline-grid;place-items:center;width:1.6em;height:1.6em;padding:0!important;color:#fff}
+.gicon .nav-ico{width:.95em;height:.95em}
+.avpick .nav-ico{width:1em;height:1em;color:var(--primary)}
+.avpick button{display:grid;place-items:center;aspect-ratio:1}
+/* Alumnado: tarjetas algo mayores en pantallas grandes */
+@media (min-width:900px){ .main:not(.home) > .screen-grid .tile{min-height:9.5em} .main:not(.home) > .screen-grid .tile .big{font-size:3.4em} }
+@media (max-width:600px){ body.plus .home-greet{background:#fff} .grp-ico{width:3em;height:3em} .grp-ico .nav-ico{width:1.6em;height:1.6em} .screen-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* Menú del alumno: las cinco áreas ocupan la pantalla de la tablet, con iconos del mismo estilo */
+.menu.five{max-width:96em}
+@media (min-width:821px) and (min-height:560px){ .menu.five .menu-tile{min-height:clamp(12em,46vh,24em)} }
+.menu-tile{gap:.7em;font-size:1.55em}
+.menu-tile .ico-circle .ico{width:1.55em;height:1.55em}
+.menu-tile.maths .ico-circle{color:#B86E00} .menu-tile.geo .ico-circle{color:#1F5F99}
+.menu-tile.listen .ico-circle{color:#B4632A} .menu-tile.read .ico-circle{color:var(--read-ink)} .menu-tile.write .ico-circle{color:var(--write-ink)}
+body.plus .ico-circle{width:3.4em;height:3.4em}
+.badge{box-shadow:var(--ring)}
+
+/* Catálogo de actividades: un apartado por nivel (el del alumno, primero) */
+.area-main{padding-top:.3em}
+.lv-sec{max-width:78em;margin:0 auto 1.6em;width:100%}
+.lv-sec.lvl1{--lvc:#4F86E8;--lvd:#2D5FB8}.lv-sec.lvl2{--lvc:#27A86A;--lvd:#1B7A4C}.lv-sec.lvl3{--lvc:#EE8526;--lvd:#B35A0C}
+.lv-sec.lvl4{--lvc:#9156CC;--lvd:#6A3A9E}.lv-sec.lvl5{--lvc:#DF4F77;--lvd:#A8304F}.lv-sec.lvl6{--lvc:#139A9A;--lvd:#0C6E6E}
+.lv-h{display:flex;align-items:center;gap:.6em;margin:0 .15em .65em;font-size:1.2em;color:var(--lvd)}
+.lv-h::before{content:"";width:.55em;height:1.2em;border-radius:999px;background:var(--lvc);flex:none}
+.lv-mine{display:inline-flex;align-items:center;gap:.3em;background:#FFF2C7;color:#7A5600;font-size:.68em;padding:.25em .75em .25em .55em;border-radius:999px;letter-spacing:.02em}
+.lv-mine .ico{width:1.05em;height:1.05em;color:#E9A800;fill:#F2C23E;stroke:#E9A800}
+.lv-sec .acts{max-width:none}
+.act-tile,body.plus .act-tile{border-top:3px solid transparent;padding:1.1em .6em .95em;min-height:9.2em;gap:.65em;justify-content:flex-start;background:var(--card)}
+.act-tile .act-ico{width:3.3em;height:3.3em;border-radius:1.05em;display:grid;place-items:center;flex:none;font-size:1em;color:#fff;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--lvc) 78%,#fff),var(--lvc));box-shadow:0 5px 12px color-mix(in srgb,var(--lvc) 32%,transparent)}
+.act-ico .nav-ico{width:1.75em;height:1.75em}
+.act-ico .emoji{font-size:1.8em}
+.act-ico .ico-svg{width:2.2em;height:2.2em}
+.act-name{font-weight:700;line-height:1.18;margin-top:auto;margin-bottom:auto}
+.lv-sec.rec .act-tile{box-shadow:0 0 0 2px color-mix(in srgb,var(--lvc) 38%,transparent),var(--shadow)}
+body.sensible .lv-sec{--lvc:#7D8794;--lvd:#4A525C}
+body.sensible .act-tile .act-ico{background:var(--soft);color:var(--ink);box-shadow:none}
+body.sensible .lv-mine{background:var(--soft);color:var(--ink)} body.sensible .lv-mine .ico{color:var(--muted);fill:none;stroke:currentColor}
+@media (max-width:600px){ .lv-h{font-size:1.05em} .act-tile,body.plus .act-tile{min-height:7.8em;padding:.9em .4em .8em} .act-tile .act-ico{width:2.8em;height:2.8em} }
+@media (orientation:landscape) and (max-height:520px){ .act-tile,body.plus .act-tile{min-height:6.4em;padding:.6em .4em} .act-tile .act-ico{width:2.4em;height:2.4em} .lv-sec{margin-bottom:1em}
+  .progress-dots span{height:.4em;width:auto} .top h1 .crumb{display:none} }
+.grp-ico .emoji{font-size:1.9em!important;line-height:1}
+.act-tile .act-ico{width:3.7em;height:3.7em;border-radius:1.15em}
+.act-ico .nav-ico{width:1.95em;height:1.95em}
+@media (max-width:600px){ .top h1 .ttl{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:.88em;line-height:1.1}
+  .act-tile .act-ico{width:3em;height:3em} }
+
+
+/* Matemáticas: cajas como el resto de tarjetas (sin cabeceras grises) */
+.m-box{border:none;border-radius:18px;box-shadow:var(--ring),var(--shadow)}
+.m-box h4{background:none;border-bottom:1px solid var(--line);padding:.45em .9em;font-size:.82em;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.m-box h4 .m-opico{letter-spacing:.2em}
+.m-box h4 .btn{text-transform:none;letter-spacing:0}
+.m-prob{box-shadow:var(--ring),var(--shadow);border-radius:18px}
+.m-num{border-radius:.35em;padding:.05em .35em;min-width:1.6em;display:inline-block;text-align:center}
+.m-opb,.m-key{background:var(--soft);box-shadow:none;border:1px solid color-mix(in srgb,var(--primary) 12%,transparent)}
+.m-opb.on{border-color:var(--primary)}
+.m-del{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 20%,transparent)}
+.m-field{border-color:color-mix(in srgb,var(--primary) 30%,transparent)}
+.m-grid{background-image:linear-gradient(#EAECF2 1px,transparent 1px),linear-gradient(90deg,#EAECF2 1px,transparent 1px)}
+body.sensible .m-box{box-shadow:none;border:2px solid var(--line)}
+@media (min-height:700px){ .m-key{height:2.6em} .m-opb{width:2.6em;height:2.6em} }
+
+/* Tablet y pizarra (pantalla ancha y alta): las piezas, los huecos y las opciones aprovechan el espacio libre */
+@media (min-width:900px) and (min-height:700px){
+  .slots:not(.words):not(.scene-slots) .slot{font-size:3.1em;border-radius:20px}
+  .tiles:not(.scene-tiles):not(.lo-tiles) .piece{font-size:2.8em;border-radius:20px}
+  .slots.words .slot{font-size:2.3em} .slots.words ~ .tiles .piece{font-size:2.1em}
+  .slot.pic-slot{width:10em;height:10em} .pic-piece{width:8.8em;height:8.8em}
+  .slots{margin-bottom:1.8em} .tiles{gap:.9em}
+  .match{max-width:58em} .m-item{height:7.6rem} .m-word{font-size:2.5rem} .m-pic .in-opt{font-size:4.2rem} .m-pic img.in-opt{width:6.2rem;height:6.2rem}
+  .n-split .opt,.n-split .opt.emo,.n-split .options.wide .opt{height:auto;min-height:clamp(80px,22vh,200px)}
+  .n-split .prompt .g-big{width:clamp(11em,32vh,17em);height:clamp(11em,32vh,17em)}
+  .n-split .options{gap:1em}
+}
+.piece{box-shadow:var(--ring),0 3px 0 rgba(46,42,59,.08);border-color:transparent}
+.slot{border-color:color-mix(in srgb,var(--primary) 22%,transparent)}
+.n-geoplano{max-height:min(46vh,calc(100vh - 25.5em))}
+.n-act .prompt.n-prompt{min-height:0}
+/* Copia: el modelo de frases cortas, a un tamaño que cabe en la tarjeta lateral */
+.word-card.big-model .word.model-mid{font-size:1.9em;line-height:1.35;white-space:normal}
+.word-card.big-model .word.model-long{font-size:1.35em}
+@media (max-width:700px){
+  .n-act .opt.emo{height:auto;min-height:clamp(64px,11vh,110px)}
+  .n-bucles .g-board{--sq:min(3em,calc((100vw - 3em)/var(--n)),calc((100vh - 23em)/var(--n)))}
+  .n-bucles .g-arrows{grid-template-columns:repeat(3,2.8em);grid-auto-rows:2.8em}
+  .n-act .options.wide .opt .n-txt{font-size:.52em}
+}
+@media (orientation:portrait) and (max-width:600px){ .opt.oral .oral-t{font-size:1.45em} }
+/* Enunciado sin dibujo: altavoz a la izquierda y texto al lado (en el móvil ahorra mucha altura) */
+.prompt.n-only{flex-wrap:nowrap;justify-content:flex-start;text-align:left}
+.prompt.n-only .ask{flex:1;min-width:0}
+.n-bucles .n-loopb{width:auto;min-width:3.2em;padding:0 .55em;white-space:nowrap}
+.opt .g-word.g-wrap{line-height:1.02}
+@media (max-width:700px){ .opt .g-word.g-wrap{font-size:1.7em} }
+@media (orientation:landscape) and (max-height:520px){ .btn{min-height:0} .top .who{padding:.1em .7em .1em .25em} }

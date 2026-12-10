@@ -297,7 +297,7 @@ function topBar(title,back,right=""){
   const st=inStudent()?student():null;
   return `<div class="top">
     ${back?`<button class="iconbtn" data-back aria-label="Volver">${ICON.back}</button>`:""}
-    <h1>${title}${lowBtn()}</h1>
+    <h1>${(()=>{ const k=String(title).indexOf(" · "); return `<span class="tt">${k>0?`<small class="crumb">${title.slice(0,k)}</small><span class="ttl">${title.slice(k+3)}</span>`:`<span class="ttl">${title}</span>`}</span>`; })()}${lowBtn()}</h1>
     ${st?`<div class="who"><span class="av">${st.avatar}</span><span class="nm">${esc(st.name)}</span></div>`:""}
     ${right}
   </div>`;
@@ -309,7 +309,7 @@ function pic(word,emoji,cls="emoji"){
   if(hasImg(word)) return `<img class="${cls.replace(/\bemoji\b/,"picto")}" src="${PICTO.urls[word]}" alt="${esc(word)}" draggable="false">`;
   return `<span class="${cls}" role="img" aria-label="${esc(word)}">${emoji||""}</span>`;
 }
-function dots(i,n){ return `<div class="progress-dots">${Array.from({length:n},(_,k)=>`<span class="${k<i?"on":""}"></span>`).join("")}</div>`; }
+function dots(i,n){ return `<div class="progress-dots" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${i}">${Array.from({length:n},(_,k)=>`<span class="${k<i?"on":k===i?"cur":""}"></span>`).join("")}</div>`; }
 
 function toggleFullscreen(){
   try{
@@ -409,8 +409,8 @@ function screenGroups(force){
     <h2 class="home-q">¿Cuál es tu clase?</h2>
     ${groups.length?`<div class="grid screen-grid">${groups.map(g=>`
       <button class="tile group-tile" data-g="${g.id}" style="--gc:${g.color}">
-        <span class="big deco">${g.icon||"🏫"}</span><span>${esc(g.name)}</span>
-        <small>${DB.students.filter(s=>inGroup(s,g.id)).length} alumnos</small>
+        <span class="grp-ico deco">${groupIcon(g)}</span><span class="grp-name">${esc(g.name)}</span>
+        <small>${(n=>`${n} ${n===1?"alumno":"alumnos"}`)(DB.students.filter(s=>inGroup(s,g.id)).length)}</small>
       </button>`).join("")}</div>`
     :`<div class="empty start-box"><p style="font-size:1.3em">Todavía no hay clases.</p>
       ${DB.teachers.length?`<button class="btn primary big-btn" data-start>👩‍🏫 Entrar como docente y crear la primera clase</button>`
@@ -455,8 +455,8 @@ function screenStudentHome(){
       <button class="tile menu-tile listen" data-listen><span class="badge">${cnt("escucha")}</span><span class="ico-circle">${ICON.ear}</span>Escuchar</button>
       <button class="tile menu-tile read" data-read><span class="badge">${cnt("lectura")}</span><span class="ico-circle">${ICON.book}</span>Leer</button>
       <button class="tile menu-tile write" data-write><span class="badge">${cnt("escritura")}</span><span class="ico-circle">${ICON.pencil}</span>Escribir</button>
-      <button class="tile menu-tile maths" data-maths><span class="badge">${cnt("mates")}</span><span class="ico-circle"><span class="ico-math">+ −<br>× :</span></span>Matemáticas</button>
-      <button class="tile menu-tile geo" data-geo><span class="badge">${cnt("geo")}</span><span class="ico-circle">${GEO.icon}</span>Geometría</button>
+      <button class="tile menu-tile maths" data-maths><span class="badge">${cnt("mates")}</span><span class="ico-circle">${svgIco("operaciones","ico")}</span>Matemáticas</button>
+      <button class="tile menu-tile geo" data-geo><span class="badge">${cnt("geo")}</span><span class="ico-circle">${svgIco("shapes","ico")}</span>Geometría</button>
     </div>
     ${S.demo?`<div class="panel demo-bar">
       <b>Toda la clase</b>
@@ -487,16 +487,18 @@ function screenArea(area){
   flushPending(); S.screenSeq=(S.screenSeq||0)+1; S.area=area;
   const st=student(); applyLook();
   const my=lvlOf(st,area);
+  const lv=[...new Set(CATALOG[area].map(e=>e.lvl))];
+  const order=lv.includes(my)?[my,...lv.filter(l=>l!==my)]:lv;
+  const sec=l=>`<section class="lv-sec lvl${l} ${l===my?"rec":""}">
+      <h2 class="lv-h"><span class="lv-name">${esc(LEVELS[area][l])}</span>${l===my?`<span class="lv-mine">${ICON.star}${S.demo?"Nivel elegido":"Tu nivel"}</span>`:""}</h2>
+      <div class="acts">${CATALOG[area].map((e,i)=>e.lvl!==l?"":`
+        <button class="tile act-tile lvl${e.lvl}" data-a="${i}">
+          <span class="act-ico">${actIcon(area,e)}</span>
+          <span class="act-name">${esc(e.name)}</span>
+        </button>`).join("")}</div>
+    </section>`;
   h(`${topBar(AREA_TITLE[area],true)}
-  <div class="main">
-    <div class="acts">${CATALOG[area].map((e,i)=>`
-      <button class="tile act-tile lvl${e.lvl} ${e.lvl===my?"rec":""}" data-a="${i}">
-        <span class="act-tab">${esc(LEVELS[area][e.lvl])}</span>
-        ${e.lvl===my?`<span class="act-rec" title="Su nivel">${ICON.star}</span>`:""}
-        <span class="act-ico emoji">${e.icon}</span>
-        <span class="act-name">${esc(e.name)}</span>
-      </button>`).join("")}</div>
-  </div>`);
+  <div class="main area-main">${order.map(sec).join("")}</div>`);
   bindBack(screenStudentHome);
   app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>startActivity(area,CATALOG[area][+b.dataset.a]));
 }
@@ -1380,7 +1382,7 @@ const KIND={1:"letra",2:"silaba",3:"palabra",4:"frase"};
 const cleanPhrase=t=>t.replace(/[.,¿?¡!]/g,"").trim();
 const sayItem=(it,lvl)=>it.phrase?say(it.phrase.t,"frase:"+it.phrase.t):lvl===1?say(LV(it.key),"letra:"+it.key):lvl===2?say(it.key,"silaba:"+it.key):say(it.key,"palabra:"+it.key);
 // Tarjeta lateral con el modelo grande (sin dibujo): letras, sílabas y frases
-const modelCard=(st,text,ph)=>`<div class="side-card word-card big-model">${ph?pic(ph.k,ph.e):""}<div class="word model-${text.length>8?"long":"short"}" style="font-family:${fontOf(st).css}">${txt(st,text)}</div></div>`;
+const modelCard=(st,text,ph)=>`<div class="side-card word-card big-model">${ph?pic(ph.k,ph.e):""}<div class="word model-${text.length>12?"long":(text.length>8||/\s/.test(text.trim()))?"mid":"short"}" style="font-family:${fontOf(st).css}">${txt(st,text)}</div></div>`;
 const earCard=()=>`<div class="side-card word-card ear-card"><span class="ear-big">${ICON.ear}</span><div class="muted">Escucha y escribe</div></div>`;
 function actTrace(it,ctx){
   const isWord=ctx.lvl===3;
@@ -1629,7 +1631,7 @@ function tabGroups(body){
   body.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mis clases</h3><button class="btn primary" data-new>Nueva clase</button></div></div>
   ${gs.length?gs.map(g=>{const n=DB.students.filter(s=>inGroup(s,g.id)).length;
     const tn=(g.teachers||[]).map(id=>byId(DB.teachers,id)).filter(Boolean).map(x=>`<span class="chip">${esc(x.name)}</span>`).join("");
-    return `<div class="panel"><div class="list-item"><span class="av gicon" style="--gc:${g.color}">${g.icon||"🏫"}</span>
+    return `<div class="panel"><div class="list-item"><span class="av gicon" style="--gc:${g.color}">${groupIcon(g)}</span>
     <div class="grow"><b>${esc(g.name)}</b>${DB.settings.lock&&DB.settings.fixedGroup===g.id?` <span class="chip">Clase fija en este equipo</span>`:""}<div class="muted small-t">${n} alumnos · Empieza en: Escuchar ${LEVELS.escucha[g.defaults.escucha||1]} · Leer ${LEVELS.lectura[g.defaults.lectura]} · Escribir ${LEVELS.escritura[g.defaults.escritura]} · ${FONTS[g.defaults.font].label}</div><div>${tn}</div>${(g.log||[]).length&&(g.teachers||[]).includes(me().id)?`<ul class="t-log small-t">${logLine(g.log[g.log.length-1])}</ul>`:""}</div>
     <button class="btn small" data-edit="${g.id}">Editar</button><button class="btn small" data-st="${g.id}">Alumnado</button></div></div>`;}).join("")
   :`<div class="panel empty">Aún no tienes clases. Crea la primera con «Nueva clase».</div>`}`;
@@ -1645,7 +1647,7 @@ function groupForm(g){
   modal(`<h3>${isNew?"Nueva clase":"Editar clase"}</h3><div class="form">
     <label>Nombre<input type="text" data-n value="${esc(g.name)}" placeholder="Ej.: Infantil 5 años A, Aula PT…"></label>
     <div><b class="small-t">Color</b><div class="row" style="margin-top:.3em">${GROUP_COLORS.map(c=>`<span class="swatch ${c===color?"on":""}" data-c="${c}" style="background:${c}"></span>`).join("")}</div></div>
-    <div><b class="small-t">Dibujo</b><div class="avpick" style="margin-top:.3em">${icons.map(i=>`<button data-i="${i}" class="${i===icon?"on":""}">${i}</button>`).join("")}</div></div>
+    <div><b class="small-t">Dibujo</b><div class="avpick" style="margin-top:.3em">${icons.map(i=>`<button data-i="${i}" class="${i===icon?"on":""}" aria-label="Dibujo">${groupIcon({icon:i})}</button>`).join("")}</div></div>
     <fieldset><legend>¿Por dónde empieza esta clase?</legend>${cfgFields(g.defaults)}
       <p class="muted small-t" style="margin:.3em 0 0">Los alumnos que añadas tendrán estos niveles. Después puedes ajustar a cada uno por separado.</p>
       ${isNew?"":`<button class="btn small" data-apply style="margin-top:.8em">Aplicar a todo el alumnado de la clase</button>`}</fieldset>
