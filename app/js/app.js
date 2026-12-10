@@ -133,7 +133,8 @@ function pickVoice(){
 }
 if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
 function tts(text){
-  SPK++;
+  if(quiet()) return;
+  const my=++SPK;
   try{
     if(!("speechSynthesis" in window)) return;
     speechSynthesis.cancel();
@@ -141,10 +142,18 @@ function tts(text){
     const st=inStudent()?student():null;
     u.rate = st && st.helps && st.helps.lenta ? .65 : .9;
     // En algunos Android se pierde lo que se pide justo tras cancelar: pequeña espera
-    setTimeout(()=>{ try{ speechSynthesis.resume(); speechSynthesis.speak(u); }catch(e){} },60);
+    setTimeout(()=>{ if(my!==SPK) return; try{ speechSynthesis.resume(); speechSynthesis.speak(u); }catch(e){} },60);
   }catch(e){}
 }
+/* Al salir de una actividad se corta lo que suena y se ignoran las locuciones que estaban programadas
+   (cuentos, enunciados que se dicen con retraso…) durante un momento. Al empezar otra actividad se vuelve a hablar. */
+let QUIET_UNTIL=0;
+const quiet=()=>Date.now()<QUIET_UNTIL;
+function hush(){ SPK++; QUIET_UNTIL=Date.now()+2500;
+  try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+  try{ if(AUDIO.current){ AUDIO.current.pause(); AUDIO.current=null; } }catch(e){} }
 function say(text,key){
+  if(quiet()) return;
   SPK++;
   if(key && AUDIO.has(key)){ try{speechSynthesis.cancel();}catch(e){} AUDIO.play(key); return; }
   if(key&&key.startsWith("silaba:")) text=sylVoice(text);
@@ -213,13 +222,14 @@ const LV=l=>{ const n=LETTER_NAMES[l]||l; return /^[^aeiouáéíóú]*[aeiou][^a
 const Sy=x=>({k:"silaba:"+x,t:sylVoice(x)});
 function ttsWait(text){
   return new Promise(res=>{ let done=false; const fin=()=>{ if(!done){done=true;res();} };
-    try{ if(!("speechSynthesis" in window)) return fin();
+    try{ if(!("speechSynthesis" in window)||quiet()) return fin();
       const u=new SpeechSynthesisUtterance(voiceText(text)); u.lang="es-ES"; if(VOICE) u.voice=VOICE;
       const st=inStudent()?student():null; u.rate=st&&st.helps&&st.helps.lenta?.65:.9;
       u.onend=fin; u.onerror=fin; speechSynthesis.resume(); speechSynthesis.speak(u); }catch(e){ fin(); }
     setTimeout(fin,900+text.length*110); });
 }
 function speak(parts,gap=0){
+  if(quiet()) return;
   parts=parts.filter(p=>p&&p.t);
   if(!gap && !parts.some(p=>p.k&&AUDIO.has(p.k))) return tts(parts.map(p=>p.t).join(" "));
   const my=++SPK; try{speechSynthesis.cancel();}catch(e){}
@@ -228,7 +238,7 @@ function speak(parts,gap=0){
     if(gap&&my===SPK) await new Promise(r=>setTimeout(r,gap)); } })();
 }
 function praise(name){
-  if(DB.settings.praise===false) return;
+  if(DB.settings.praise===false||quiet()) return;
   const rec=["animo:1","animo:2","animo:3"].filter(k=>AUDIO.has(k));
   if(rec.length) return AUDIO.play(pick(rec));
   tts(name?`¡Muy bien, ${name}!`:pick(["¡Muy bien!","¡Genial!","¡Eso es!","¡Fenomenal!"]));
@@ -511,6 +521,7 @@ function screenGroups(force){
   app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{S.groupId=b.dataset.g; screenStudents();});
 }
 function screenStudents(){
+  if(S.curAct) hush();
   S.curAct=null; S.lowOv=null;
   flushPending(); S.screenSeq=(S.screenSeq||0)+1;
   const g=byId(DB.groups,S.groupId); if(!g) return screenGroups(true);
@@ -532,6 +543,7 @@ function screenStudents(){
   app.querySelector("[data-demo]").onclick=()=>pinGate("Proyectar para toda la clase: PIN de docente",()=>{S.demo=true; S.demoLevels=null; screenStudentHome();});
 }
 function screenStudentHome(){
+  if(S.curAct) hush();
   S.curAct=null; S.lowOv=null;
   flushPending(); S.screenSeq=(S.screenSeq||0)+1;
   const st=student(); applyLook();
@@ -570,6 +582,7 @@ function screenStudentHome(){
 /* ---------- Catálogo de actividades de un área ---------- */
 const AREA_TITLE={escucha:"Escuchar",lectura:"Leer",escritura:"Escribir",mates:"Matemáticas",geo:"Geometría"};
 function screenArea(area){
+  if(S.curAct) hush();
   S.curAct=null; S.lowOv=null;
   flushPending(); S.screenSeq=(S.screenSeq||0)+1; S.area=area;
   const st=student(); applyLook();
@@ -593,12 +606,13 @@ function screenArea(area){
   app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>startActivity(area,CATALOG[area][+b.dataset.a]));
 }
 function startActivity(area,e){
+  QUIET_UNTIL=0;
   if(!DB.settings.tried){ DB.settings.tried=true; save(); }
   const st=student(); S.area=area; S.curAct=area+":"+e.lvl+":"+e.act; S.lowOv=null;
   if(area==="escritura"&&e.lvl===1&&e.act==="trazo") return screenAlphabet();
   runRound(area,e.lvl,buildItems(area,e.lvl,st,roundLen(st),e.act),()=>startActivity(area,e),e.name);
 }
-function backToArea(){ NAV_DIR="back"; if(S.area) screenArea(S.area); else screenStudentHome(); }
+function backToArea(){ hush(); NAV_DIR="back"; if(S.area) screenArea(S.area); else screenStudentHome(); }
 
 /* ---------- Banco de ejercicios según las letras activas ---------- */
 function pools(st){
@@ -1654,6 +1668,7 @@ function firstSteps(){
 document.addEventListener("change",e=>{ const i=e.target; if(!(i instanceof HTMLInputElement)||i.type!=="file") return; const b=i.closest(".file-btn"); if(!b) return;
   const n=b.parentElement&&b.parentElement.querySelector(".file-name"); if(n) n.textContent=i.files&&i.files[0]?i.files[0].name:"Ningún archivo elegido"; });
 function teacherPanel(){
+  if(S.curAct){ hush(); S.curAct=null; }
   document.body.classList.remove("low");
   flushPending(); S.screenSeq=(S.screenSeq||0)+1;
   const t=me(); if(!t) return screenGroups(true);
