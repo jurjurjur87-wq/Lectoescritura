@@ -147,7 +147,12 @@ app/                La aplicación web
   js/geometria.js   Geometría: Infantil y 1.º y 2.º
   js/geometria2.js  Geometría: de 3.º a 6.º
   js/geometria3.js  Tangram
-  js/app.js         Pantallas y lógica
+  js/nucleo/        Núcleo de la app, por temas (se cargan en este orden):
+    datos.js, voz.js, interfaz.js          datos guardados, voz y utilidades de pantalla
+    alumnado.js, motor.js                  pantallas del alumnado y motor de rondas
+    act-leer-escuchar.js, act-escribir.js  actividades de Leer, Escuchar y Escribir
+    docente*.js                            panel docente (clases, progreso, impresos, recursos)
+    arranque.js                            arranque de la app
   fonts/            Fuentes (licencia SIL OFL)
   sw.js             Uso sin conexión
 electron/           Envoltorio de escritorio (preparado, sin usar de momento)
