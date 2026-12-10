@@ -1,5 +1,8 @@
 @font-face{font-family:"Andika";src:url("../fonts/andika.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Andika";src:url("../fonts/andika-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-600.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-700.woff2") format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Playwrite ES";src:url("../fonts/playwrite-es.woff2") format("woff2");font-weight:400;font-display:swap}
 
 /* ---------- Paleta normal: cálida y tranquila ---------- */
@@ -1857,3 +1860,140 @@ body.sensible .t-av{background:var(--primary)}
   .pr-table td[data-lab]::before{content:attr(data-lab);display:block;color:var(--muted);font-weight:700;font-size:.72em;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.15em}
   .pr-table td[data-lab] small{display:inline}
 }
+
+/* =========================================================
+   MOVIMIENTO (v82): transiciones entre pantallas, ventanas, avisos y respuesta al tocar.
+   Curvas suaves y cortas; nada se mueve con «movimiento reducido» ni en el aspecto Sensible.
+   ========================================================= */
+:root{--ease-out:cubic-bezier(.22,.8,.24,1);--ease-io:cubic-bezier(.45,0,.2,1);--spring:cubic-bezier(.34,1.45,.5,1)}
+/* cambio de pantalla */
+@keyframes in-fwd{from{opacity:0;transform:translate3d(28px,0,0)}to{opacity:1;transform:none}}
+@keyframes in-back{from{opacity:0;transform:translate3d(-28px,0,0)}to{opacity:1;transform:none}}
+@keyframes in-fade{from{opacity:0}to{opacity:1}}
+@keyframes in-step{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+@keyframes out-fwd{to{opacity:0;transform:translate3d(-22px,0,0)}}
+@keyframes out-back{to{opacity:0;transform:translate3d(22px,0,0)}}
+@keyframes out-fade{to{opacity:0}}
+.main.enter-fwd{animation:in-fwd .34s var(--ease-out) both}
+.main.enter-back{animation:in-back .34s var(--ease-out) both}
+.main.enter-fade{animation:in-fade .3s var(--ease-out) both}
+.main.enter-step{animation:in-step .3s var(--ease-out) both}
+.ghost{will-change:opacity,transform}
+.ghost-fwd{animation:out-fwd .22s var(--ease-io) forwards}
+.ghost-back{animation:out-back .22s var(--ease-io) forwards}
+.ghost-fade,.ghost-step{animation:out-fade .2s var(--ease-io) forwards}
+.top h1 .tt{animation:in-fade .3s var(--ease-out)}
+
+/* ventanas y avisos */
+@keyframes bg-in{from{opacity:0}} @keyframes bg-out{to{opacity:0}}
+@keyframes modal-in{from{opacity:0;transform:translate3d(0,14px,0) scale(.97)}}
+@keyframes modal-out{to{opacity:0;transform:translate3d(0,8px,0) scale(.98)}}
+.modal-bg{animation:bg-in .2s var(--ease-out)}
+.modal-bg .modal{animation:modal-in .28s var(--ease-out)}
+.modal-bg.closing{animation:bg-out .17s var(--ease-io) forwards;pointer-events:none}
+.modal-bg.closing .modal{animation:modal-out .17s var(--ease-io) forwards}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,16px)}} @keyframes toast-out{to{opacity:0;transform:translate(-50%,10px)}}
+.toast{animation:toast-in .28s var(--ease-out);font-weight:700;padding:.75em 1.4em;background:rgba(36,32,48,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.toast.out{animation:toast-out .22s var(--ease-io) forwards}
+.cs-list{animation:modal-in .18s var(--ease-out)}
+
+/* respuesta al tocar: hundirse un poco y volver con rebote suave */
+.btn,.tile,.opt,.iconbtn,.piece,.slot,.m-key,.m-opb,.keypad button,.turn,.m-item,.n-theme,.speak{transition:transform .16s var(--ease-out),box-shadow .2s var(--ease-out),background-color .2s,border-color .2s,opacity .2s,color .2s}
+.btn:active,.tile:active,.opt:active,.piece:active,.m-key:active,.m-opb:active,.keypad button:active,.turn:active,.m-item:active,.n-theme:active,body.plus .tile:active,body.plus .opt:active{transform:scale(.965);transition-duration:.08s}
+.iconbtn:active,.speak:active{transform:scale(.92);transition-duration:.08s}
+@media (hover:hover) and (pointer:fine){
+  .tile:hover,.opt:not(.off):hover,.turn:hover,.n-theme:hover{transform:translateY(-2px);box-shadow:var(--ring),0 4px 0 rgba(46,42,59,.05),0 14px 30px rgba(46,42,59,.12)}
+  .btn:hover{filter:brightness(1.04)}
+  .act-tile:hover .act-ico{transform:scale(1.06) rotate(-3deg)}
+}
+.act-tile .act-ico{transition:transform .25s var(--spring)}
+/* selección, acierto y fallo */
+.opt.picked,.opt.sel{outline:none;box-shadow:0 0 0 4px var(--primary),0 10px 24px color-mix(in srgb,var(--primary) 22%,transparent);transform:scale(1.02)}
+@keyframes ok-pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.opt.ok,.slots.ok .slot,.match.ok .m-item{animation:ok-pop .45s var(--spring)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.opt.bad,.slot.bad,.m-item.bad,.m-opb.bad,.m-field.bad,.n-word.bad{animation:shake .42s var(--ease-io)}
+.opt.off{transition:opacity .35s,filter .35s,transform .35s}
+/* progreso: el tramo se rellena */
+.progress-dots span{position:relative;overflow:hidden}
+.progress-dots span.on{background:color-mix(in srgb,var(--primary) 13%,transparent)}
+.progress-dots span.on::after{content:"";position:absolute;inset:0;background:var(--primary);border-radius:inherit;animation:fill-in .5s var(--ease-out) both}
+.progress-dots span.on:not(:nth-last-child(n+1))::after{animation:none}
+@keyframes fill-in{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+.progress-dots span.on ~ span.on::after{animation:none}
+.progress-dots span.cur{animation:cur-pulse 1.8s ease-in-out infinite}
+@keyframes cur-pulse{50%{background:color-mix(in srgb,var(--primary) 55%,transparent)}}
+body.sensible .progress-dots span.on::after{background:var(--primary)}
+/* entrada escalonada de tarjetas en menús y catálogos */
+@keyframes rise{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+.enter-fwd .menu > *,.enter-fwd .screen-grid > *,.enter-fwd .acts > *,.enter-back .menu > *,.enter-back .screen-grid > *{animation:rise .42s var(--ease-out) both}
+.menu > :nth-child(2),.screen-grid > :nth-child(2),.acts > :nth-child(2){animation-delay:.03s!important}
+.menu > :nth-child(3),.screen-grid > :nth-child(3),.acts > :nth-child(3){animation-delay:.06s!important}
+.menu > :nth-child(4),.screen-grid > :nth-child(4),.acts > :nth-child(4){animation-delay:.09s!important}
+.menu > :nth-child(5),.screen-grid > :nth-child(5),.acts > :nth-child(5){animation-delay:.12s!important}
+.screen-grid > :nth-child(n+6),.acts > :nth-child(n+6){animation-delay:.15s!important}
+/* confeti */
+.celebrate i.cf{position:absolute;top:-3vh;display:block;animation-name:cf-fall;animation-timing-function:cubic-bezier(.3,.55,.55,1);animation-fill-mode:forwards;will-change:transform}
+@keyframes cf-fall{0%{transform:translate3d(0,0,0) rotate(0) rotateY(0);opacity:1}85%{opacity:1}100%{transform:translate3d(var(--dx),106vh,0) rotate(var(--rot)) rotateY(var(--flip));opacity:0}}
+@keyframes check-in{0%{transform:scale(.4);opacity:0}35%{transform:scale(1.08);opacity:1}55%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(1)}}
+.bigcheck div{animation:check-in 1.25s var(--ease-out) forwards;background:var(--card);border-radius:50%;padding:1.2em;box-shadow:0 20px 60px rgba(46,42,59,.18)}
+.bigcheck .ico{width:6em;height:6em}
+/* foco visible con teclado */
+:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:3px}
+button:focus:not(:focus-visible){outline:none}
+
+/* Fin de ronda: tarjeta de resultado */
+.re-card{background:var(--card);border-radius:28px;box-shadow:var(--ring),0 4px 0 rgba(46,42,59,.04),0 24px 60px rgba(46,42,59,.12);padding:1.8em 2.2em 1.6em;text-align:center;width:min(32em,100%);margin:0 auto}
+.re-card .stars{font-size:3.6em;gap:.15em;margin-bottom:.15em}
+.re-card .stars span{display:inline-grid}
+.re-card .stars .ico{width:1em;height:1em;fill:currentColor}
+.re-card .stars span:not(.on){color:#ECE8F3}
+.re-card .stars span.on{color:#F5BD2F;filter:drop-shadow(0 4px 8px rgba(245,189,47,.35));animation:pop-star .6s var(--spring) both}
+.re-card .stars span.on:nth-child(2){animation-delay:.14s} .re-card .stars span.on:nth-child(3){animation-delay:.28s}
+.re-card h2{font-size:1.9em;margin:.15em 0 .3em}
+.re-score{display:flex;align-items:baseline;justify-content:center;gap:.4em;color:var(--muted);font-size:1.1em}
+.re-score b{font-size:1.9em;color:var(--ink);line-height:1}
+.re-bar{height:.6em;border-radius:999px;background:var(--soft);overflow:hidden;margin:.9em auto 1.4em;max-width:18em}
+.re-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--ok),#5CC48A);transform-origin:left;transform:scaleX(var(--p));animation:bar-in .9s .25s var(--ease-out) both}
+@keyframes bar-in{from{transform:scaleX(0)}}
+.re-actions{justify-content:center;gap:.9em}
+.re-main .turns{background:var(--card);border-radius:24px;box-shadow:var(--ring),var(--shadow);padding:1em 1.2em 1.2em;width:min(60em,100%)}
+body.sensible .re-card{box-shadow:none;border:2px solid var(--line)}
+body.sensible .re-card .stars span.on{color:var(--primary);filter:none}
+@media (max-width:600px){ .re-card{padding:1.3em 1.1em} .re-card .stars{font-size:3em} .re-card h2{font-size:1.5em} .re-actions .btn{flex:1;font-size:1em;padding:.75em .6em} }
+@media (orientation:landscape) and (max-height:520px){ .re-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em;align-items:center} .re-main.center>*{margin:0!important} .re-card{padding:.9em 1em} .re-card .stars{font-size:2.4em} .re-card h2{font-size:1.3em} .re-bar{margin:.5em auto .8em} .re-main .turns{padding:.6em} }
+.re-main:not(.with-turns){display:flex}
+
+/* estados vacíos */
+.empty{background:color-mix(in srgb,var(--card) 70%,transparent);border:1.5px dashed var(--line);border-radius:18px;padding:1.6em 1.2em;max-width:40em;margin:1em auto;line-height:1.5}
+.teacher .panel .empty{border:none;background:none}
+
+/* sin movimiento */
+@media (prefers-reduced-motion:reduce){
+  .main[class*="enter-"],.ghost,.modal-bg,.modal-bg .modal,.toast,.progress-dots span.on::after,.progress-dots span.cur,.re-card .stars span.on,.re-bar i,.menu>*,.screen-grid>*,.acts>*,.opt.ok,.opt.bad,.slot.bad{animation:none!important}
+  .ghost{display:none}
+}
+body.sensible .main[class*="enter-"],body.sensible .progress-dots span.cur,body.sensible .menu>*,body.sensible .screen-grid>*,body.sensible .acts>*{animation:none!important}
+/* progreso: solo se anima el tramo recién completado */
+.progress-dots span.on::after{animation:none}
+.progress-dots span.on:has(+ span.cur)::after,.progress-dots span.on:last-child::after{animation:fill-in .55s .15s var(--ease-out) both}
+/* fundido escalonado: la pantalla anterior sale antes de que entre la nueva (sin superponerse a medias) */
+.main.enter-fwd,.main.enter-back{animation-duration:.36s;animation-delay:.08s}
+.main.enter-fade,.main.enter-step{animation-delay:.06s}
+.ghost-fwd,.ghost-back{animation-duration:.17s}
+.ghost-fade,.ghost-step{animation-duration:.15s}
+
+/* Panel docente con letra de interfaz (Inter): más sobria y legible en tablas y formularios.
+   La parte del alumnado sigue con Andika, pensada para aprender a leer. */
+.teacher,.teacher button,.teacher input,.teacher select,.teacher textarea,body:has(.teacher) .modal,body:has(.teacher) .modal button,body:has(.teacher) .modal input,body:has(.teacher) .modal select,body:has(.teacher) .modal textarea,body:has(.teacher) .toast,body:has(.teacher) .cs-list button{font-family:"Inter",system-ui,sans-serif;letter-spacing:-.005em}
+.teacher{font-size:.94em}
+.teacher h1,.teacher h3,body:has(.teacher) .modal h3{letter-spacing:-.015em;font-weight:700}
+.teacher .tabs button,.teacher .btn,body:has(.teacher) .modal .btn{font-weight:600}
+.teacher th{font-weight:600}
+.teacher .chip{font-weight:600}
+.btn .ico{flex:none}
+.teacher .main > .banner{width:100%}
+.opt.picked:not(.off),.opt.sel:not(.off),.opt.picked:not(.off):hover,.opt.sel:not(.off):hover{box-shadow:0 0 0 4px var(--primary),0 10px 24px color-mix(in srgb,var(--primary) 22%,transparent);transform:scale(1.02)}
+.opt.ok:not(.off),.opt.ok:not(.off):hover{box-shadow:0 0 0 4px var(--ok),0 10px 24px color-mix(in srgb,var(--ok) 25%,transparent)}
+.opt.bad:not(.off),.opt.bad:not(.off):hover{box-shadow:0 0 0 4px var(--bad)}
+@media (min-width:900px) and (min-height:700px){ .n-geoplano{max-height:min(44vh,calc(100vh - 27.5em))} .slots{margin-bottom:1.3em} .tiles{gap:.75em} }

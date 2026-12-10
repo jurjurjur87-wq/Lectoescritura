@@ -146,6 +146,6 @@ docs/capturas/      Capturas de pantalla
 
 ## Licencias
 - Aplicación: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es). Se puede usar y compartir citando al autor, sin fines comerciales y sin distribuir versiones modificadas.
-- Fuentes Andika y Playwrite España: SIL Open Font License 1.1.
+- Fuentes Andika, Playwrite España e Inter (panel docente): SIL Open Font License 1.1.
 - Iconos de las actividades y de las clases: [Lucide](https://lucide.dev), licencia ISC (aviso completo en `app/js/iconos.js`).
 - Pictogramas (si se descargan): Sergio Palao. Origen: ARASAAC (https://arasaac.org). Licencia: CC BY-NC-SA. Propiedad: Gobierno de Aragón (España).

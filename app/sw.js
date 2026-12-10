@@ -2,7 +2,7 @@
 const CACHE = "lectoescritura-v82";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./css/estilos.css",
   "./js/banco.js", "./js/contenidos.js", "./js/trazos.js", "./js/medios.js", "./js/tonica.js", "./js/mates.js", "./js/geometria.js", "./js/geometria2.js", "./js/geometria3.js", "./js/nuevas.js", "./js/nuevas2.js", "./js/nuevas3.js", "./js/iconos.js", "./js/app.js",
-  "./fonts/andika.woff2", "./fonts/andika-bold.woff2", "./fonts/playwrite-es.woff2",
+  "./fonts/andika.woff2", "./fonts/andika-bold.woff2", "./fonts/playwrite-es.woff2", "./fonts/inter-400.woff2", "./fonts/inter-600.woff2", "./fonts/inter-700.woff2",
   "./pictos/barra.png", "./pictos/arcoiris.png", "./pictos/tacon.png", "./pictos/satelite.png", "./pictos/ponerse.png", "./pictos/angulo.png", "./pictos/dalmata.png", "./pictos/telon.png", "./pictos/mastil.png", "./pictos/totem.png", "./pictos/crater.png", ...["el","la","los","las","un","una","en","por","con","al","se"].map(k => `./pictos/fn-${k}.svg`), "./img/colegio.svg"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

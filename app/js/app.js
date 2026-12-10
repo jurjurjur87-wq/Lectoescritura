@@ -239,17 +239,42 @@ function tryAgain(){ if(S.pending) S.pending.tries++; say("Prueba otra vez","avi
    UTILIDADES DE INTERFAZ
    ========================================================= */
 const app=document.getElementById("app");
-function h(html){ app.innerHTML=html; }
+/* Cambio de pantalla con transición: la pantalla anterior se desvanece encima mientras entra la nueva.
+   Hacia delante entra desde la derecha; al volver, desde la izquierda; el siguiente ejercicio de una ronda, solo con un fundido.
+   Las actividades entran solo con fundido (sin desplazar), para que las medidas que toman al montarse sean exactas.
+   Sin animación con «movimiento reducido» o con el aspecto Sensible. */
+let NAV_DIR="fwd", H_SEQ=null, H_KEY=null;
+function navBack(fn){ return (...a)=>{ NAV_DIR="back"; return fn(...a); }; }
+function calmMotion(){ return document.body.classList.contains("sensible") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+function h(html,key){
+  const seq=S.screenSeq; let kind=seq===H_SEQ?"step":NAV_DIR; NAV_DIR="fwd"; H_SEQ=seq;
+  const sameKey=key!==undefined&&key===H_KEY; H_KEY=key;
+  const oldMain=app.querySelector(".main"), oldTitle=(app.querySelector(".top h1")||{}).textContent, oldDots=app.querySelectorAll(".progress-dots .on").length;
+  let ghost=null;
+  if(!calmMotion() && oldMain && !sameKey){ const r=oldMain.getBoundingClientRect(); ghost=oldMain.cloneNode(true); ghost.__top=oldMain.scrollTop;
+    Object.assign(ghost.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",margin:"0",pointerEvents:"none",zIndex:"30",overflow:"hidden",boxSizing:"border-box"}); }
+  app.innerHTML=html;
+  if(!ghost) return;
+  const nm=app.querySelector(".main");
+  // el mismo ejercicio que se vuelve a pintar (p. ej. tras tocar algo): sin transición
+  if(kind==="step" && oldTitle===(app.querySelector(".top h1")||{}).textContent && oldDots===app.querySelectorAll(".progress-dots .on").length && !app.querySelector(".teacher")) return;
+  if(app.querySelector(".teacher")) kind="step";
+  const actv=!!(nm&&nm.matches(".act-main,.trace-main,.math"));
+  const k=actv&&kind!=="step"?"fade":kind;
+  document.body.appendChild(ghost); ghost.scrollTop=ghost.__top; ghost.classList.add("ghost","ghost-"+k);
+  if(nm){ nm.classList.add("enter-"+k); nm.addEventListener("animationend",()=>nm.classList.remove("enter-"+k),{once:true}); }
+  setTimeout(()=>ghost.remove(),200);
+}
 function toast(msg){
   document.querySelectorAll(".toast").forEach(x=>x.remove());     // un aviso cada vez, sin amontonarse
   const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t);
-  setTimeout(()=>t.remove(),2800);
+  setTimeout(()=>{ t.classList.add("out"); setTimeout(()=>t.remove(),calmMotion()?0:220); },2700);
 }
 function modal(html,onMount,cls=""){
   const bg=document.createElement("div"); bg.className="modal-bg";
   bg.innerHTML=`<div class="modal ${cls}">${html}</div>`;
   document.body.appendChild(bg);
-  const close=()=>bg.remove();
+  const close=()=>{ if(bg.classList.contains("closing")) return; bg.classList.add("closing"); setTimeout(()=>bg.remove(),calmMotion()?0:170); };
   bg.addEventListener("click",e=>{ if(e.target===bg) close(); });
   if(onMount) onMount(bg.firstElementChild,close);
   return close;
@@ -267,14 +292,16 @@ function celebrate(){
     setTimeout(()=>d.remove(),1300); return;
   }
   const c=document.createElement("div"); c.className="celebrate";
-  const colors=["#F6C945","#8E6DE0","#5CC48A","#F08AA8","#6AB0F5"];
-  const fancy=plus(); const n=fancy?32:18;
+  const colors=["#F6C945","#8E6DE0","#5CC48A","#F08AA8","#6AB0F5","#FF9F5A"];
+  const n=plus()?70:40;
   for(let i=0;i<n;i++){
-    const s=document.createElement("span"); s.innerHTML=fancy&&i%3===1?ICON.heart:fancy&&i%3===2?ICON.dot:ICON.star; s.style.color=pick(colors);
-    s.style.left=Math.random()*100+"vw"; s.style.animationDelay=(Math.random()*.5)+"s";
-    s.style.fontSize=(1.2+Math.random()*1.6)+"em"; c.appendChild(s);
+    const s=document.createElement("i"); const round=i%4===0, w=round?9:7+Math.random()*6;
+    s.className="cf"; s.style.cssText=`left:${Math.random()*100}vw;width:${w}px;height:${round?w:w*1.7}px;border-radius:${round?"50%":"2px"};background:${pick(colors)};`+
+      `--dx:${((Math.random()*2-1)*16).toFixed(1)}vw;--rot:${Math.round((Math.random()*2-1)*900)}deg;--flip:${Math.round(360+Math.random()*720)}deg;`+
+      `animation-duration:${(1.9+Math.random()*1.3).toFixed(2)}s;animation-delay:${(Math.random()*.35).toFixed(2)}s`;
+    c.appendChild(s);
   }
-  document.body.appendChild(c); setTimeout(()=>c.remove(),2400);
+  document.body.appendChild(c); setTimeout(()=>c.remove(),3800);
 }
 // Pizarra baja: ajuste de la clase; dentro de una actividad, su botón la cambia solo mientras se está en ella (no se guarda)
 function lowOn(g){ if(!g) return false; return S.curAct&&S.lowOv!=null?S.lowOv:!!g.low; }
@@ -302,7 +329,7 @@ function topBar(title,back,right=""){
     ${right}
   </div>`;
 }
-function bindBack(fn){ const b=app.querySelector("[data-back]"); if(b) b.onclick=fn; }
+function bindBack(fn){ const b=app.querySelector("[data-back]"); if(b) b.onclick=()=>{ NAV_DIR="back"; fn(); }; }
 // Dibujo de una palabra: pictograma si está activado y descargado; si no, emoji
 function hasImg(word){ return PICTO.has(word) && (DB.settings.pictos!=="emoji" || (DB.settings.ownImages||[]).includes(word)); }
 function pic(word,emoji,cls="emoji"){
@@ -508,7 +535,7 @@ function startActivity(area,e){
   if(area==="escritura"&&e.lvl===1&&e.act==="trazo") return screenAlphabet();
   runRound(area,e.lvl,buildItems(area,e.lvl,st,roundLen(st),e.act),()=>startActivity(area,e),e.name);
 }
-function backToArea(){ if(S.area) screenArea(S.area); else screenStudentHome(); }
+function backToArea(){ NAV_DIR="back"; if(S.area) screenArea(S.area); else screenStudentHome(); }
 
 /* ---------- Banco de ejercicios según las letras activas ---------- */
 function pools(st){
@@ -627,14 +654,17 @@ function roundEnd(area,good,total,again,title){
   celebrate(); praise(st.name);
   const tp=turnsPanel(st);
   h(`${topBar(AREA_TITLE[area]+(title?" · "+esc(title):""),true)}
-  <div class="main center ${tp?"with-turns":""}">
-    <div class="hero">
+  <div class="main center re-main ${tp?"with-turns":""}">
+    <section class="re-card">
       <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?"on":""}">${ICON.star}</span>`).join("")}</div>
-      <h2>¡Muy bien, ${esc(st.name)}!</h2><p>${good} de ${total} a la primera</p></div>
-    <div class="row" style="justify-content:center;gap:1.2em">
-      <button class="btn primary big-btn" data-again>${ICON.again} Otra vez</button>
-      <button class="btn big-btn" data-home>${ICON.home} Actividades</button>
-    </div>
+      <h2>${stars===3?"¡Perfecto":"¡Muy bien"}, ${esc(st.name)}!</h2>
+      <div class="re-score"><b>${good}</b><span>de ${total} a la primera</span></div>
+      <div class="re-bar" aria-hidden="true"><i style="--p:${total?good/total:0}"></i></div>
+      <div class="row re-actions">
+        <button class="btn primary big-btn" data-again>${ICON.again} Otra vez</button>
+        <button class="btn big-btn" data-home>${ICON.home} Actividades</button>
+      </div>
+    </section>
     ${tp}
   </div>`);
   bindBack(backToArea);
@@ -652,7 +682,7 @@ function turnsPanel(st){
   const others=DB.students.filter(x=>inGroup(x,g.id)&&x.id!==st.id).sort((a,b)=>a.name.localeCompare(b.name,"es"));
   if(!others.length) return "";
   return `<div class="turns">
-    <div class="turn-head"><h3>¿Quién sigue?</h3><button class="btn primary" data-turnrand>🎲 Al azar</button><button class="btn" data-turnend>Finalizar</button></div>
+    <div class="turn-head"><h3>¿Quién sigue?</h3><button class="btn primary" data-turnrand>${svgIco("dices","ico")} Al azar</button><button class="btn" data-turnend>Finalizar</button></div>
     <div class="turn-list">${others.map(x=>`<button class="turn ${S.turns.done.includes(x.id)?"done":""}" data-turn="${x.id}"><span class="av">${x.avatar}</span><span class="nm">${esc(x.name)}</span>${S.turns.done.includes(x.id)?`<span class="ok">${ICON.check||"✓"}</span>`:""}</button>`).join("")}</div>
   </div>`;
 }
@@ -1574,8 +1604,8 @@ function teacherPanel(){
       <div class="who"><span class="t-av">${esc((t.name||"?").trim().charAt(0).toLocaleUpperCase("es"))}</span><span class="nm">${esc(t.name)}</span></div>
       <button class="btn small primary" data-proj aria-label="Proyectar">${ICON.expand}<span class="t-lab">Proyectar</span></button><button class="btn small" data-out aria-label="Salir">${svgIco("log-out","ico")}<span class="t-lab">Salir</span></button></div>
     <nav class="tabs">${tabs.map(([k,l,ic])=>`<button data-tab="${k}" class="${S.tTab===k?"on":""}">${svgIco(ic,"ico")}<span>${l}</span></button>`).join("")}</nav>
-    <div class="main" style="padding-top:1em">${backupBanner()}${firstSteps()}<div data-body></div></div></div>`);
-  app.querySelector("[data-out]").onclick=()=>{S.teacherId=null;screenGroups(true);};
+    <div class="main" style="padding-top:1em">${backupBanner()}${firstSteps()}<div data-body></div></div></div>`,"t:"+S.tTab+"|"+(S.tStudent||""));
+  app.querySelector("[data-out]").onclick=()=>{S.teacherId=null;NAV_DIR="back";screenGroups(true);};
   app.querySelector("[data-proj]").onclick=startProjection;
   app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tTab=b.dataset.tab; S.tStudent=null; teacherPanel();});
   const tabsEl=app.querySelector(".teacher .tabs"); if(tabsEl){ tabsEl.scrollLeft=tabsX;
@@ -1632,7 +1662,7 @@ function cfgFields(cfg){
 const readCfg=m=>({lectura:+m.querySelector("[data-cl]").value,escritura:+m.querySelector("[data-ce]").value,escucha:+m.querySelector("[data-cu]").value,mates:+((m.querySelector("[data-cm]")||{}).value||1),geo:+((m.querySelector("[data-cg]")||{}).value||1),font:m.querySelector("[data-cf]").value});
 function tabGroups(body){
   const gs=myGroups();
-  body.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mis clases</h3><button class="btn primary" data-new>Nueva clase</button></div></div>
+  body.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mis clases</h3><button class="btn primary" data-new>${svgIco("plus","ico")} Nueva clase</button></div></div>
   ${gs.length?gs.map(g=>{const n=DB.students.filter(s=>inGroup(s,g.id)).length;
     const tn=(g.teachers||[]).map(id=>byId(DB.teachers,id)).filter(Boolean).map(x=>`<span class="chip">${esc(x.name)}</span>`).join("");
     return `<div class="panel"><div class="list-item"><span class="av gicon" style="--gc:${g.color}">${groupIcon(g)}</span>
@@ -1700,14 +1730,14 @@ function helpChips(hp){
   return c.length?c.map(x=>`<span class="chip">${x}</span>`).join(""):`<span class="muted">—</span>`;
 }
 function tabStudents(body){
-  body.innerHTML=groupSelect(`<span style="flex:1"></span><button class="btn" data-all>Cambiar a toda la clase</button><button class="btn" data-from>${ICON.copy||"⧉"} Añadir desde otra clase</button><button class="btn primary" data-add>＋ Nuevo alumno</button>`);
+  body.innerHTML=groupSelect(`<span style="flex:1"></span><button class="btn" data-all>Cambiar a toda la clase</button><button class="btn" data-from>${svgIco("copy","ico")} Añadir desde otra clase</button><button class="btn primary" data-add>${svgIco("plus","ico")} Nuevo alumno</button>`);
   bindGroupSelect(body); if(!myGroups().length) return;
   const g=byId(DB.groups,S.tGroup);
   const sts=DB.students.filter(s=>inGroup(s,g.id)).sort((a,b)=>a.name.localeCompare(b.name,"es"));
   body.insertAdjacentHTML("beforeend",`<div class="panel">${sts.length?`<div class="tw"><table class="st-table"><thead><tr><th></th><th>Nombre</th><th>Escuchar</th><th>Leer</th><th>Escribir</th><th>Mates</th><th>Geometría</th><th>Letra</th><th>Ayudas</th><th>Letras trabajadas</th><th></th></tr></thead><tbody>
     ${sts.map(s=>{ const others=classesOf(s).filter(x=>x.id!==g.id); return `<tr class="click" data-s="${s.id}"><td style="font-size:1.6em">${s.avatar}</td><td><b>${esc(s.name)}</b>${others.length?`<div class="small-t muted">También en: ${others.map(x=>esc(x.name)).join(", ")}</div>`:""}</td>
     ${(c=>`<td data-lab="Escuchar">${LEVELS.escucha[c.escucha||1]}</td><td data-lab="Leer">${LEVELS.lectura[c.lectura]}</td><td data-lab="Escribir">${LEVELS.escritura[c.escritura]}</td><td data-lab="Mates">${LEVELS.mates[c.mates||1]}</td><td data-lab="Geometría">${LEVELS.geo[c.geo||1]}</td><td data-lab="Letra">${FONTS[c.font].label}</td>`)(cfgFor(s,g.id))}
-    <td data-lab="Ayudas">${helpChips(s.helps)}</td><td data-lab="Letras">${s.letters&&s.letters.length<27?`<span class="chip">${s.letters.length} de 27</span>`:"Todo el abecedario"}</td><td class="row-acts"><button class="btn small">${ICON.pencil} Editar</button><button class="btn small" data-move="${s.id}">⇄ Clases</button></td></tr>`; }).join("")}
+    <td data-lab="Ayudas">${helpChips(s.helps)}</td><td data-lab="Letras">${s.letters&&s.letters.length<27?`<span class="chip">${s.letters.length} de 27</span>`:"Todo el abecedario"}</td><td class="row-acts"><button class="btn small">${ICON.pencil} Editar</button><button class="btn small" data-move="${s.id}">${svgIco("arrow-left-right","ico")} Clases</button></td></tr>`; }).join("")}
   </tbody></table></div>`:`<div class="empty">No hay alumnado en esta clase.</div>`}</div>`);
   body.querySelector("[data-add]").onclick=()=>bulkAdd(g);
   body.querySelector("[data-all]").onclick=()=>sts.length?classChange(g,sts):toast("Primero añade alumnado");
@@ -1724,10 +1754,10 @@ function moveStudent(s,g){
     <p class="muted" style="margin-top:0">Está en: <b>${classesOf(s).map(x=>esc(x.name)).join(", ")}</b>. Es el mismo alumno en todas sus clases (mismos niveles y ayudas). Cada docente solo ve el progreso hecho en sus clases.</p>
     ${others.length?`<div class="form"><label>Otra clase${sel}</label></div>
     <div class="move-opts">
-      <button class="btn primary" data-dup>＋ Añadir también a esa clase<small>Seguirá en «${esc(g.name)}» y aparecerá en las dos (por ejemplo, su clase y PT)</small></button>
-      <button class="btn" data-mv>➜ Trasladar a esa clase<small>Deja «${esc(g.name)}» y pasa a la otra; lo que hizo en «${esc(g.name)}» se va con él</small></button>
+      <button class="btn primary" data-dup>${svgIco("plus","ico")} Añadir también a esa clase<small>Seguirá en «${esc(g.name)}» y aparecerá en las dos (por ejemplo, su clase y PT)</small></button>
+      <button class="btn" data-mv>${svgIco("arrow-right","ico")} Trasladar a esa clase<small>Deja «${esc(g.name)}» y pasa a la otra; lo que hizo en «${esc(g.name)}» se va con él</small></button>
     </div>`:`<p class="muted">No hay otras clases a las que añadirlo.</p>`}
-    ${multi?`<div class="move-opts"><button class="btn" data-rm>✕ Quitar de «${esc(g.name)}»<small>Sigue en sus otras clases; no se borra nada</small></button></div>`:""}
+    ${multi?`<div class="move-opts"><button class="btn" data-rm>${svgIco("x","ico")} Quitar de «${esc(g.name)}»<small>Sigue en sus otras clases; no se borra nada</small></button></div>`:""}
     <div class="row end"><button class="btn" data-x>Cerrar</button></div>`,(m,close)=>{
     m.querySelector("[data-x]").onclick=close;
     const target=()=>m.querySelector("[data-tg]").value;
@@ -1878,7 +1908,7 @@ function tabProgress(body){
   if(S.tStudent) return studentProgress(body,byId(DB.students,S.tStudent));
   const g=byId(DB.groups,S.tGroup);
   const sts=DB.students.filter(s=>inGroup(s,g.id)).sort((a,b)=>a.name.localeCompare(b.name,"es"));
-  body.insertAdjacentHTML("beforeend",`<div class="panel"><div class="row"><h3 style="margin:0">Resumen de la clase</h3><span style="flex:1"></span>${sts.length?`<button class="btn small" data-msheet>🧮 Ficha de problemas para la clase</button>`:""}</div>
+  body.insertAdjacentHTML("beforeend",`<div class="panel"><div class="row"><h3 style="margin:0">Resumen de la clase</h3><span style="flex:1"></span>${sts.length?`<button class="btn small" data-msheet>${svgIco("calculator","ico")} Ficha de problemas para la clase</button>`:""}</div>
   ${sts.length?`<div class="tw"><table class="pr-table"><thead><tr><th></th><th>Nombre</th><th>Días de uso</th><th>Escuchar<br><small>aciertos a la primera</small></th><th>Lectura<br><small>aciertos a la primera</small></th><th>Escritura<br><small>precisión del trazo</small></th><th>Matemáticas<br><small>aciertos a la primera</small></th><th>Geometría<br><small>aciertos a la primera</small></th><th>Últimas 4 semanas</th><th>Último uso</th></tr></thead><tbody>
   ${sts.map(s=>{const recs=visibleRecs(s); const sm=summarize(recs);
     return `<tr class="click" data-s="${s.id}"><td style="font-size:1.6em">${s.avatar}</td><td><b>${esc(s.name)}</b></td><td data-lab="Días de uso">${sm.days}</td>
@@ -1937,7 +1967,7 @@ function studentProgress(body,s){
   body.insertAdjacentHTML("beforeend",`<div class="panel">
     <div class="row"><button class="btn small" data-backp>${ICON.back} Clase</button><span style="font-size:2em">${s.avatar}</span><h3 style="margin:0">${esc(s.name)}</h3>
     ${(c=>`<span class="chip">Escuchar: ${LEVELS.escucha[c.escucha||1]}</span><span class="chip">Lectura: ${LEVELS.lectura[c.lectura]}</span><span class="chip">Escritura: ${LEVELS.escritura[c.escritura]}</span><span class="chip">Matemáticas: ${LEVELS.mates[c.mates||1]}</span><span class="chip">Geometría: ${LEVELS.geo[c.geo||1]}</span><span class="chip">${FONTS[c.font].label}</span>`)(cfgFor(s,S.tGroup))}
-    <span style="flex:1"></span><button class="btn small" data-sheet>${ICON.pencil} Ficha de repaso</button><button class="btn small" data-msheet>🧮 Ficha de problemas</button><button class="btn primary small" data-report>${ICON.print} Informe</button></div>
+    <span style="flex:1"></span><button class="btn small" data-sheet>${ICON.pencil} Ficha de repaso</button><button class="btn small" data-msheet>${svgIco("calculator","ico")} Ficha de problemas</button><button class="btn primary small" data-report>${ICON.print} Informe</button></div>
     ${DB.records.some(r=>r.st===s.id)&&recs.length<DB.records.filter(r=>r.st===s.id).length?`<p class="muted small-t" style="margin:.4em 0 0">🔒 Solo ves lo que ha hecho en tus clases. Lo que hace en otras clases lo ve quien da clase allí.</p>`:""}
     <div class="stats">
       <div><div class="muted">Días de uso</div><b>${sm.days}</b><small class="muted">${sm.fails} ejercicios sin terminar bien</small></div>
@@ -2161,12 +2191,12 @@ function openMathSheet(o){
 /* ---- Palabras y frases propias ---- */
 function tabWords(body){
   const C=DB.custom;
-  body.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mis palabras</h3><button class="btn primary" data-nw>Nueva palabra</button></div>
+  body.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mis palabras</h3><button class="btn primary" data-nw>${svgIco("plus","ico")} Nueva palabra</button></div>
     <p class="muted small-t">Se usan en todas las actividades de palabras (leer, escribir, escuchar), en el dictado y en la grabación de audios. Pueden ser nombres del alumnado, el vocabulario del tema que estéis trabajando…</p>
     ${C.words.length?`<div class="tw"><table><thead><tr><th>Dibujo</th><th>Palabra</th><th>Sílabas</th><th>Activa</th><th></th></tr></thead><tbody>${C.words.map(w=>`<tr>
       <td class="wpic">${pic(w.w,w.e||"🖼️","emoji")}</td><td><b>${esc(w.w)}</b></td><td>${w.s.map(esc).join(" - ")}</td>
       <td><input type="checkbox" data-won="${w.id}" ${w.on!==false?"checked":""}></td><td><button class="btn small" data-we="${w.id}">Editar</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">Todavía no has añadido palabras.</div>`}</div>
-  <div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mis frases</h3><button class="btn primary" data-nf>Nueva frase</button></div>
+  <div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mis frases</h3><button class="btn primary" data-nf>${svgIco("plus","ico")} Nueva frase</button></div>
     <p class="muted small-t">Se usan en «Lee y toca el dibujo», «Ordena la frase» y «Las tijeras».</p>
     ${C.phrases.length?`<div class="tw"><table><thead><tr><th>Dibujo</th><th>Frase</th><th>Activa</th><th></th></tr></thead><tbody>${C.phrases.map(f=>`<tr>
       <td class="wpic">${pic(f.k,f.e||"🖼️","emoji")}</td><td><b>${esc(f.t)}</b></td>
@@ -2486,7 +2516,7 @@ function tabSettings(body){
 /* ---- Docentes ---- */
 function tabTeachers(body){
   const admins=DB.teachers.filter(t=>t.admin);
-  body.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Docentes</h3><button class="btn primary" data-new>Nuevo docente</button></div>
+  body.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Docentes</h3><button class="btn primary" data-new>${svgIco("plus","ico")} Nuevo docente</button></div>
   ${DB.teachers.map(t=>`<div class="list-item"><span class="t-av">${esc((t.name||"?").trim().charAt(0).toLocaleUpperCase("es"))}</span><div class="grow"><b>${esc(t.name)}</b> ${t.admin?`<span class="chip">Administración</span>`:""} ${t.id===S.teacherId?`<span class="chip">Tú</span>`:""}
     <div class="muted small-t">${DB.groups.filter(g=>(g.teachers||[]).includes(t.id)).map(g=>esc(g.name)).join(", ")||"Sin clases asignadas"}</div></div>
     <button class="btn small" data-edit="${t.id}">Editar</button>
