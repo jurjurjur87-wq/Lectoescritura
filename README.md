@@ -42,6 +42,10 @@ En todos los juegos, tocar una opción solo la marca (si es un dibujo, además l
 - **Escribir · Gramática** (nivel nuevo): nombre, adjetivo o verbo; singular y plural; masculino y femenino; signos de puntuación; construye la oración.
 - **Escuchar · Escenas:** ¿dónde está? (encima, debajo, al lado) y sigue las instrucciones.
 - **Escuchar · Cuentos** (nivel nuevo): escucha y responde, ¿qué pasó primero? y ¿qué es? (escucha la definición).
+- **Dibujos en color también dentro de los ejercicios** (Fluent Emoji): los emojis del equipo se cambian por los mismos dibujos de la navegación, iguales en todas las tablets y pizarras.
+- **Sonidos suaves:** un toque al pulsar, dos notas al acertar, un aviso grave y corto al fallar y un arpegio al terminar la ronda. Volumen bajo y sin agudos. Se quitan en Ajustes → Sonidos.
+- **Icono de la app y pantalla de bienvenida** con el búho, y dibujo del colegio de la portada suavizado.
+- **Panel docente · Progreso:** tarjetas por área con tendencia de 8 semanas y cambio respecto al mes anterior; gráfica de líneas de la evolución (toca un área para ocultarla); resumen de la clase con cuántos alumnos han practicado esta semana.
 
 **Escribir**
 1. **Letras**: abecedario con estrellas y trazado letra a letra; **trazos de preescritura** (palos, caminos, toboganes, montañas, olas, castillo, puentes, cunas, bucles, ruedas, caracol y muelles); copia la letra; escribe la letra que oyes; ¿con qué letra empieza?
