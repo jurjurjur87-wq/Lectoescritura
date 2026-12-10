@@ -1770,3 +1770,4 @@ body.sensible .m-box{box-shadow:none;border:2px solid var(--line)}
   .n-split > .prompt:has(.n-chartwrap) .ask{flex:none;text-align:center}
 }
 @media (orientation:landscape) and (max-height:520px){ .n-split .opt.emo > .emoji, .n-split .opt.emo span.in-opt{font-size:3.4em} }
+.gicon .emoji{font-size:1em!important;line-height:1}
