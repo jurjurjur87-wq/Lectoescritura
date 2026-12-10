@@ -2304,7 +2304,7 @@ body.sensible .masc{display:none}
    DIBUJOS EN COLOR, LOGO Y PANTALLA DE BIENVENIDA (v83)
    Dibujos de color en lugar de los emojis del equipo
    ========================================================= */
-img.fe{width:1.16em;height:1.16em;display:inline-block;vertical-align:-.2em;object-fit:contain;-webkit-user-drag:none;user-select:none;pointer-events:none}
+img.fe{width:1.16em!important;height:1.16em!important;max-width:none;display:inline-block;vertical-align:-.2em;object-fit:contain;-webkit-user-drag:none;user-select:none;pointer-events:none}
 .emoji img.fe,.in-opt img.fe,.in-slot img.fe{vertical-align:middle}
 body.sensible img.fe{filter:saturate(.55)}
 @media print{ img.fe{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
@@ -2356,3 +2356,24 @@ body.sensible img.fe{filter:saturate(.55)}
 .spark rect{transition:fill .2s}
 @media (max-width:600px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .kpi b{font-size:1.6em} .wc-chip{font-size:.76em} }
 @media print{ .wc-chip{box-shadow:none;padding:.1em .4em} .kpi{box-shadow:none;border:1px solid #ddd} }
+/* Ordena el cuento en el móvil en horizontal: piezas más bajas para que Comprobar quepa */
+@media (orientation:landscape) and (max-height:520px){
+  .lx-order.lx-sent{gap:.6em}
+  .lx-order.lx-sent .lx-bank{gap:.3em}
+  .lx-order.lx-sent .lx-piece{padding:.2em .6em;line-height:1.15;min-height:0}
+  .lx-order.lx-sent .lx-slots{gap:.3em}
+}
+/* Móviles pequeños en horizontal (360–400 px de alto): enunciado en una línea y tarjetas más bajas para que Comprobar quepa */
+@media (orientation:landscape) and (max-height:400px){
+  .prompt.n-only{flex-direction:row;text-align:left}
+  .lx-events .lx-slot{min-height:2.6em}
+  .lx-events .lx-slots{gap:.4em}
+  .lx-events .lx-bank{padding:.3em;margin-top:.3em}
+  .lx-events .lx-piece{padding:.25em .5em;gap:.1em}
+  .lx-events .lx-piece .emoji{font-size:1.5em}
+  .options.wide .opt:has(.lx-opt),.options.wide .opt:has(.lx-otxt){height:auto;min-height:3.2em;max-height:27vh}
+  .options.four:has(.lx-opt){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .lx-order.lx-sent .lx-piece,.lx-order.lx-sent .lx-in{font-size:.75em}
+  .lx-order.lx-sent .lx-slot{min-height:1.7em}
+  .n-split .options:not(.wide) .opt{padding-left:.15em;padding-right:.15em;font-size:.88em}
+}
