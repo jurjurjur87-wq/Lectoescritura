@@ -1,53 +1,50 @@
 /* Lectoescritura · Panel docente · Impresos: informe del alumno, ficha de repaso y ficha de problemas.
    Parte del núcleo de la app (js/nucleo/): los archivos se cargan en el orden de index.html y comparten
    las mismas variables y funciones globales. */
+/* ---- Cabecera común de los impresos: marca, título, a quién va dirigido y la mascota del área ---- */
+const AREA_COLOR={escucha:"#E8873D",lectura:"#6B4FD0",escritura:"#2BA36A",mates:"#D99A1E",geo:"#2F80C8"};
+const hoyLargo=()=>new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
+function printHead(title,sub,who,area){
+  return `<header class="r-head"><div class="r-brand"><img src="icon.svg" alt=""><span>Lectoescritura</span></div>
+    <div class="r-title"><h1>${title}</h1><div class="r-sub">${sub}</div></div>
+    <div class="r-who">${who}</div>${area&&MASCOT_NAME[area]?`<img class="r-masc" src="img/mascotas/${area}-normal.svg" alt="">`:""}</header>`;
+}
+const printFoot=t=>`<footer><span>Docente: ${esc(t?t.name:"")}</span><span>Lectoescritura · ${hoyLargo()}</span></footer>`;
+
 /* ---- Informe imprimible ---- */
 function openReport(s){
-  const A=studentAnalysis(s); const g={name:classesOf(s).map(x=>x.name).join(" · ")}; const t=me();
-  const hp=Object.assign(defaultHelps(),s.helps);
+  const A=studentAnalysis(s); const clase=classesOf(s).map(x=>x.name).join(" · "); const t=me();
+  const hp=Object.assign(defaultHelps(),s.helps); const c=cfgFor(s,S.tGroup);
   const first=A.recs.length?Math.min(...A.recs.map(r=>r.t)):null;
+  const periodo=first?`${fmtDate(first)} – ${fmtDate(Date.now())}`:"Sin actividad todavía";
+  const nivel=(area,n)=>`<li><i style="background:${AREA_COLOR[area]}"></i><span>${AREA_TITLE[area]}</span><b>${n}. ${esc(LEVELS[area][n]||"")}</b></li>`;
+  const ayudas=[hp.calma&&"Modo sensible",hp.grande&&"Botones grandes",hp.lenta&&"Voz lenta",!hp.picto&&"Sin dibujos","Trazado "+TOLERANCE[hp.tol].label.toLowerCase()].filter(Boolean).join(" · ");
+  const chips=(arr,cls)=>arr.length?`<div class="r-chips">${arr.map(x=>`<span class="r-chip ${cls}">${x}</span>`).join("")}</div>`:"";
   const el=document.createElement("div"); el.id="report";
   el.innerHTML=`<div class="report-bar no-print"><button class="btn" data-close>${ICON.back} Volver</button><span style="flex:1"></span><button class="btn primary" data-print>${ICON.print} Imprimir o guardar PDF</button></div>
-  <article class="report">
-    <header><div><h1>Informe de lectoescritura y matemáticas</h1><div class="muted">${esc(g?g.name:"")} · ${new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})}</div></div><div class="r-name">${avIcon(s.avatar)} ${esc(s.name)}</div></header>
-    <section class="r-grid">
-      <div><h2>Configuración</h2><table class="r-t">
-        ${(c=>`<tr><td>Nivel de escuchar</td><td>${c.escucha||1}. ${LEVELS.escucha[c.escucha||1]}</td></tr>
-        <tr><td>Nivel de lectura</td><td>${c.lectura}. ${LEVELS.lectura[c.lectura]}</td></tr>
-        <tr><td>Nivel de escritura</td><td>${c.escritura}. ${LEVELS.escritura[c.escritura]}</td></tr>
-        <tr><td>Nivel de matemáticas</td><td>${c.mates||1}. ${LEVELS.mates[c.mates||1]}</td></tr>
-        <tr><td>Nivel de geometría</td><td>${c.geo||1}. ${LEVELS.geo[c.geo||1]}</td></tr>
-        <tr><td>Tipo de letra</td><td>${FONTS[c.font].label}</td></tr>`)(cfgFor(s,S.tGroup))}
-        <tr><td>Ayudas</td><td>${[hp.calma&&"Modo sensible",hp.grande&&"Botones grandes",hp.lenta&&"Voz lenta",!hp.picto&&"Sin dibujos","Trazado: "+TOLERANCE[hp.tol].label].filter(Boolean).join(", ")}</td></tr>
-        <tr><td>Letras trabajadas</td><td>${s.letters&&s.letters.length<27?s.letters.join(" "):"Todas"}</td></tr>
-      </table></div>
-      <div><h2>Resumen</h2><table class="r-t">
-        <tr><td>Periodo</td><td>${first?fmtDate(first)+" – "+fmtDate(Date.now()):"Sin actividad"}</td></tr>
-        <tr><td>Días de uso</td><td>${A.sm.days}</td></tr>
-        <tr><td>Ejercicios sin terminar bien</td><td>${A.sm.fails}</td></tr>
-        <tr><td>Escuchar: aciertos a la primera</td><td>${A.sm.escu==null?"—":A.sm.escu+" %"} (${A.sm.nU} ejercicios)</td></tr>
-        <tr><td>Lectura: aciertos a la primera</td><td>${A.sm.lect==null?"—":A.sm.lect+" %"} (${A.sm.nL} ejercicios)</td></tr>
-        <tr><td>Escritura: precisión media</td><td>${A.sm.escr==null?"—":A.sm.escr+" %"} (${A.sm.nE} ejercicios)</td></tr>
-        <tr><td>Matemáticas: aciertos a la primera</td><td>${A.sm.mate==null?"—":A.sm.mate+" %"} (${A.sm.nM} problemas)</td></tr>
-        <tr><td>Geometría: aciertos a la primera</td><td>${A.sm.geo==null?"—":A.sm.geo+" %"} (${A.sm.nG} ejercicios)</td></tr>
-      </table></div>
-    </section>
+  <article class="report r2">
+    ${printHead("Informe de progreso",`Lectoescritura y matemáticas · ${hoyLargo()}`,`<span class="r-av">${avIcon(s.avatar)}</span><span><b>${esc(s.name)}</b><small>${esc(clase)}</small><small>${periodo}</small></span>`)}
+    <section><h2>Resumen por áreas</h2>${areaCards(A.sm,A.wk)}</section>
     <section><h2>Evolución de las últimas 8 semanas</h2>${weeklyChart(A.wk,false)}</section>
+    <section class="r-grid">
+      <div><h2>Niveles</h2><ul class="r-niv">${nivel("escucha",c.escucha||1)}${nivel("lectura",c.lectura)}${nivel("escritura",c.escritura)}${nivel("mates",c.mates||1)}${nivel("geo",c.geo||1)}</ul></div>
+      <div><h2>Cómo trabaja</h2><dl class="r-dl"><dt>Tipo de letra</dt><dd>${FONTS[c.font].label}</dd><dt>Ayudas</dt><dd>${ayudas}</dd><dt>Letras trabajadas</dt><dd>${s.letters&&s.letters.length<27?s.letters.join(" "):"Todas"}</dd><dt>Días de uso</dt><dd>${A.sm.days}${A.sm.fails?` · ${A.sm.fails} ejercicios sin terminar bien`:""}</dd></dl></div>
+    </section>
     <section>${heat(A.cellL,"Reconocimiento de letras")}${heat(A.cellE,"Trazado de letras")}${heatLegend}</section>
     <section class="r-grid">
-      <div><h2>Letras consolidadas</h2><p>${A.mastered.length?A.mastered.join(" "):"Ninguna todavía (80 % o más en lectura y escritura)."}</p></div>
-      <div><h2>Letras a reforzar</h2><p>${A.pending.length?A.pending.join(" "):"Ninguna por debajo del 50 %."}</p></div>
+      <div><h2>Letras consolidadas</h2>${chips(A.mastered,"ok")||`<p class="muted">Ninguna todavía (80 % o más en lectura y escritura).</p>`}</div>
+      <div><h2>Letras a reforzar</h2>${chips(A.pending,"mal")||`<p class="muted">Ninguna por debajo del 50 %.</p>`}</div>
     </section>
-    ${A.hardest.length?`<section><h2>Sílabas, palabras y frases que más le cuestan</h2><p>${A.hardest.map(x=>`${esc(x.item)} (${{lectura:"lectura",escritura:"escritura",escucha:"escuchar",mates:"matemáticas",geo:"geometría"}[x.area]}, ${x.v} %)`).join(" · ")}</p></section>`:""}
-    ${A.acts.length?`<section><h2>Resultados por actividad</h2><table class="r-t r-acts"><tr><td><b>Actividad</b></td><td><b>Veces</b></td><td><b>Resultado</b></td></tr>${A.acts.map(x=>`<tr><td>${AREA_TITLE[x.area]} · ${esc(x.name)}</td><td>${x.n}</td><td>${x.v} %</td></tr>`).join("")}</table><p class="muted small-t">Escuchar y Leer: aciertos a la primera. Escribir: precisión del trazado.</p></section>`:""}
-    <section><h2>Observaciones</h2><textarea data-notes class="r-notes" placeholder="Escribe aquí tus observaciones. Se guardan en la ficha del alumno.">${esc(s.notes||"")}</textarea><div class="r-notes-print">${esc(s.notes||"")}</div></section>
-    <footer><span>Docente: ${esc(t?t.name:"")}</span><span>Lectoescritura</span></footer>
+    ${A.hardest.length?`<section><h2>Lo que más le cuesta</h2>${chips(A.hardest.map(x=>`${esc(x.item)} <small>${AREA_TITLE[x.area]} · ${x.v} %</small>`),"mal")}</section>`:""}
+    ${A.acts.length?`<section class="r-acts-s"><h2>Resultados por actividad</h2><table class="r-acts2"><thead><tr><th>Actividad</th><th>Veces</th><th>Resultado</th></tr></thead><tbody>${A.acts.map(x=>`<tr><td><i style="background:${AREA_COLOR[x.area]}"></i>${AREA_TITLE[x.area]} · <b>${esc(x.name)}</b></td><td>${x.n}</td><td><span class="r-bar"><i style="width:${x.v}%;background:${AREA_COLOR[x.area]}"></i></span>${x.v} %</td></tr>`).join("")}</tbody></table><p class="muted small-t">Escuchar, Leer, Matemáticas y Geometría: aciertos a la primera. Escribir: precisión del trazado.</p></section>`:""}
+    <section><h2>Observaciones</h2><textarea data-notes class="r-notes" placeholder="Escribe aquí tus observaciones. Se guardan en la ficha del alumno.">${esc(s.notes||"")}</textarea><div class="r-notes-print${s.notes?"":" vacia"}">${esc(s.notes||"")}</div></section>
+    ${printFoot(t)}
   </article>`;
   document.body.appendChild(el); document.body.classList.add("reporting");
   const close=()=>{ el.remove(); document.body.classList.remove("reporting"); };
   el.querySelector("[data-close]").onclick=close;
   const ta=el.querySelector("[data-notes]"), np=el.querySelector(".r-notes-print");
-  ta.oninput=()=>{ s.notes=ta.value; np.textContent=ta.value; save(); };
+  ta.oninput=()=>{ s.notes=ta.value; np.textContent=ta.value; np.classList.toggle("vacia",!ta.value); save(); };
   el.querySelector("[data-print]").onclick=()=>{ try{ window.print(); }catch(e){ toast("Este navegador no permite imprimir desde aquí"); } };
 }
 
@@ -103,13 +100,13 @@ function openSheet(s,o){
   const items=sheetItems(s,o); const t=me();
   const el=document.createElement("div"); el.id="report";
   el.innerHTML=`<div class="report-bar no-print"><button class="btn" data-close>${ICON.back} Volver</button><button class="btn" data-again>${ICON.again} Otra ficha</button><span style="flex:1"></span><button class="btn primary" data-print>${ICON.print} Imprimir o guardar PDF</button></div>
-  <article class="report sheet">
-    <header><div><h1>Ficha de repaso</h1><div class="muted">${new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})}</div></div><div class="r-name">Nombre: ${esc(s.name)}</div></header>
-    ${items.map(it=>`<div class="sh-row">
+  <article class="report sheet r2">
+    ${printHead("Ficha de repaso",`Escribir · ${{palabras:"palabras",silabas:"sílabas",letras:"letras",flojas:"lo que más le cuesta"}[o.kind]} · ${hoyLargo()}`,`<span class="r-av">${avIcon(s.avatar)}</span><span><small>Nombre</small><b>${esc(s.name)}</b></span>`,"escritura")}
+    ${items.map((it,k)=>`<div class="sh-row"><span class="sh-n">${k+1}</span>
       ${o.pics&&it.w?`<div class="sh-pic">${pic(it.w.w,it.w.e,"emoji")}</div>`:`<div class="sh-pic"></div>`}
       <div class="sh-lines">${sheetLine(it.t,o.font)}${sheetLine(it.t,o.font,true)}</div>
     </div>`).join("")}
-    <footer><span>Docente: ${esc(t?t.name:"")}</span><span>Lectoescritura</span></footer>
+    ${printFoot(t)}
   </article>`;
   document.body.appendChild(el); document.body.classList.add("reporting");
   const close=()=>{ el.remove(); document.body.classList.remove("reporting"); };
@@ -118,11 +115,14 @@ function openSheet(s,o){
   el.querySelector("[data-print]").onclick=()=>{ try{ window.print(); }catch(e){ toast("Este navegador no permite imprimir desde aquí"); } };
 }
 
+// Solo los problemas con enunciado (las demás actividades de matemáticas no tienen tarjeta de papel)
+const PROBLEMAS_PAPEL=["m-cambio","m-juntar","m-quitar","m-combinacion","m-comparacion","m-igualacion","m-reparto","m-grupos","m-reto"];
+const actsPapel=l=>CATALOG.mates.filter(e=>e.lvl===l&&PROBLEMAS_PAPEL.includes(e.act));
 /* ---- Ficha de problemas para imprimir: la tarjeta de resolución en papel (Datos, Operación, Resuelvo, Solución) ---- */
 function mathSheetDialog(s){
   const g=byId(DB.groups,S.tGroup); const lvl0=s?(cfgFor(s,S.tGroup).mates||1):((g&&g.defaults.mates)||1);
   const sts=s?[s]:DB.students.filter(x=>inGroup(x,g.id)).sort((a,b)=>a.name.localeCompare(b.name,"es"));
-  const actOpts=l=>`<option value="">Variados (de todos los tipos)</option>`+CATALOG.mates.filter(e=>e.lvl===l).map(e=>`<option value="${e.act}">${esc(e.name)}</option>`).join("");
+  const actOpts=l=>`<option value="">Variados (de todos los tipos)</option>`+actsPapel(l).map(e=>`<option value="${e.act}">${esc(e.name)}</option>`).join("");
   modal(`<h3>Ficha de problemas${s?" de "+esc(s.name):" · "+esc(g.name)}</h3><div class="form">
     <label>Nivel<select data-ml>${LEVELS.mates.slice(1).map((n,i)=>`<option value="${i+1}" ${lvl0===i+1?"selected":""}>${n}</option>`).join("")}</select></label>
     <label>Problemas<select data-ma>${actOpts(lvl0)}</select></label>
@@ -140,7 +140,7 @@ function mathSheetDialog(s){
   });
 }
 function mathSheetProblems(o){
-  const acts=o.act?[o.act]:CATALOG.mates.filter(e=>e.lvl===o.lvl).map(e=>e.act); const order=shuffle(acts.slice()); const out=[], seen=new Set();
+  const acts=o.act?[o.act]:actsPapel(o.lvl).map(e=>e.act); const order=shuffle(acts.slice()); const out=[], seen=new Set();
   for(let i=0,tries=0;out.length<o.n&&tries<300;tries++){ const a=order[i%order.length]; const p=MATES.make(a.replace(/^m-/,""),o.lvl); p.act=a;
     if(seen.has(p.key)) continue; seen.add(p.key); out.push(p); i++; }
   return out;
@@ -181,12 +181,12 @@ function openMathSheet(o){
   const page=(st,ps)=>{ const pages=[]; let cur=[], used=0;
     ps.forEach((p,i)=>{ const h=p.ops.length>1||p.al?1.5:1; if(used+h>3){ pages.push(cur.join("")); cur=[]; used=0; } cur.push(mathSheetCard(p,i)); used+=h; });
     if(cur.length) pages.push(cur.join(""));
-    return pages.map(pg=>`<article class="report msheet">
-      <header><div><h1>${esc(typeName)}</h1><div class="muted">Matemáticas · ${esc(LEVELS.mates[o.lvl])} · ${date}</div></div><div class="r-name">Nombre: ${st?esc(st.name):`<span class="mp-blank"></span>`}</div></header>
+    return pages.map(pg=>`<article class="report msheet r2">
+      ${printHead(esc(typeName),`Matemáticas · ${esc(LEVELS.mates[o.lvl])} · ${date}`,st?`<span class="r-av">${avIcon(st.avatar)}</span><span><small>Nombre</small><b>${esc(st.name)}</b></span>`:`<span><small>Nombre</small><span class="mp-blank"></span></span>`,"mates")}
       ${pg}</article>`).join(""); };
-  const sols=o.sol?`<article class="report msheet msol"><header><div><h1>Soluciones</h1><div class="muted">${esc(typeName)} · ${esc(LEVELS.mates[o.lvl])}</div></div></header>
+  const sols=o.sol?`<article class="report msheet msol r2">${printHead("Soluciones",`${esc(typeName)} · ${esc(LEVELS.mates[o.lvl])}`,`<span><small>Para el docente</small></span>`,"mates")}
       ${sets.map(({st,ps})=>`${st&&sets.length>1?`<h3>${esc(st.name)}</h3>`:""}<table class="mp-st"><thead><tr><th>Nº</th><th>Operación</th><th>Solución</th></tr></thead><tbody>${ps.map(mathSheetSolution).join("")}</tbody></table>`).join("")}
-      <footer><span>Docente: ${esc(t?t.name:"")}</span><span>Lectoescritura</span></footer></article>`:"";
+      ${printFoot(t)}</article>`:"";
   const el=document.createElement("div"); el.id="report";
   el.innerHTML=`<div class="report-bar no-print"><button class="btn" data-close>${ICON.back} Volver</button><button class="btn" data-again>${ICON.again} Otra ficha</button><span style="flex:1"></span><button class="btn primary" data-print>${ICON.print} Imprimir o guardar PDF</button></div>
     ${sets.map(({st,ps})=>page(st,ps)).join("")}${sols}`;
