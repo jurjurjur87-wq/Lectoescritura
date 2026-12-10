@@ -4,7 +4,9 @@
 /* =========================================================
    ARRANQUE
    ========================================================= */
-if("serviceWorker" in navigator && (location.protocol==="https:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+if("serviceWorker" in navigator && (location.protocol==="https:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){ navigator.serviceWorker.register("sw.js").catch(()=>{});
+  // cuando la app ya está a la vista, se terminan de guardar los dibujos para usarlos sin conexión
+  setTimeout(()=>navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage("guardar-dibujos")).catch(()=>{}),4000); }
 if(DESKTOP && DESKTOP.onCloseRequest){
   DESKTOP.onCloseRequest(()=>{
     if(DB.settings.lock) pinGate("Para cerrar la aplicación, PIN de docente",()=>DESKTOP.confirmClose());
