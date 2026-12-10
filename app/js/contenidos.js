@@ -7,7 +7,7 @@ const LETTER_NAMES = {a:"a",b:"be",c:"ce",d:"de",e:"e",f:"efe",g:"ge",h:"hache",
 const VOWELS = ["a","e","i","o","u"];
 
 // Palabras con dibujo (emoji) y sílabas
-const WORDS = (()=>{                                  // del banco de contenidos (banco.js)
+const WORDS = (()=>{                                  // del banco de contenidos (datos/palabras-y-frases.js)
   const seen=new Set(), out=[];
   BANCO_PALABRAS.split(/[|\n]/).map(x=>x.trim()).filter(Boolean).forEach(it=>{
     const i=it.indexOf(" "); const syl=it.slice(0,i).split("-"); const w=syl.join(""); const e=it.slice(i+1).trim();
@@ -290,7 +290,7 @@ function rimaKey(word){
   return [...plain].slice(tonic).join("");
 }
 
-// Escenas para la comprensión oral (banco.js)
+// Escenas para la comprensión oral (datos/palabras-y-frases.js)
 const SCENE_SUBJ = BANCO_SUJETOS;
 const SCENE_ACT = BANCO_ACCIONES;
 // Palabras que se descargan como pictogramas (además de las de WORDS)

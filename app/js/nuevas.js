@@ -72,9 +72,7 @@ const NUEVAS = {};
       <text x="30" y="${u === "€" ? 35 : 33}" text-anchor="middle" font-size="${n >= 10 ? 19 : 22}" font-weight="800" fill="${dark}" font-family="Andika,sans-serif">${n}</text>
       <text x="30" y="${u === "€" ? 48 : 46}" text-anchor="middle" font-size="${u === "€" ? 11 : 9}" font-weight="700" fill="${dark}" font-family="Andika,sans-serif">${u}</text></svg>`;
   }
-  const PRODUCTS = [["la manzana", "🍎", 20, 90], ["el pan", "🥖", 50, 150], ["el zumo", "🧃", 60, 200], ["el lápiz", "✏️", 30, 150], ["el cuaderno", "📒", 100, 400],
-    ["el osito", "🧸", 500, 1500], ["el balón", "⚽", 600, 2000], ["el helado", "🍦", 100, 350], ["el libro", "📚", 500, 1800], ["las pinturas", "🎨", 200, 900],
-    ["la pelota", "🥎", 150, 600], ["el yogur", "🥛", 40, 150], ["el plátano", "🍌", 20, 80], ["la mochila", "🎒", 1000, 3000], ["los cromos", "🃏", 100, 300], ["el coche de juguete", "🚗", 300, 1200]];
+  const PRODUCTS = DATOS_NUEVAS1.PRODUCTS;
   // Precio según el nivel: 1.º y 2.º, euros enteros; 3.º y 4.º, de 10 en 10 céntimos; 5.º y 6.º, de 5 en 5
   function pricedProduct(lvl) {
     for (let t = 0; t < 50; t++) { const [n, e, lo, hi] = rpick(PRODUCTS); let c;
@@ -166,8 +164,7 @@ const NUEVAS = {};
       <line data-mh x1="100" y1="100" x2="100" y2="24" stroke="#E0618A" stroke-width="5" stroke-linecap="round" transform="rotate(${ma} 100 100)"/>
       <circle cx="100" cy="100" r="6" fill="#3B3355"/></svg>`;
   }
-  const ROUTINE = [["levantarse", "⏰", "mañana"], ["desayunar", "🥣", "mañana"], ["ir al cole", "🏫", "mañana"], ["merendar", "🥪", "tarde"], ["jugar en el parque", "🛝", "tarde"],
-    ["cenar", "🍲", "noche"], ["dormir", "😴", "noche"], ["bañarse", "🛁", "noche"]];
+  const ROUTINE = DATOS_NUEVAS1.ROUTINE;
   NUEVAS["x-reloj"] = {
     make: (i, n, lvl) => {
       if (lvl === 1) { const when = rpick(["mañana", "tarde", "noche"]); return { mode: "rutina", when, key: "reloj rutina " + when + i }; }
@@ -231,14 +228,7 @@ const NUEVAS = {};
   };
 
   /* ================= GRÁFICAS Y LA ENCUESTA DE LA CLASE ================= */
-  const THEMES = [
-    { q: "¿Cuál es tu fruta favorita?", t: "frutas", o: [["manzana", "🍎"], ["plátano", "🍌"], ["naranja", "🍊"], ["fresa", "🍓"]] },
-    { q: "¿Qué mascota te gusta más?", t: "mascotas", o: [["perro", "🐶"], ["gato", "🐱"], ["pez", "🐟"], ["conejo", "🐰"]] },
-    { q: "¿Cómo vienes al cole?", t: "transporte", o: [["andando", "🚶"], ["autobús", "🚌"], ["coche", "🚗"], ["bici", "🚲"]] },
-    { q: "¿Cuál es tu estación favorita?", t: "estaciones", o: [["primavera", "🌸"], ["verano", "☀️"], ["otoño", "🍂"], ["invierno", "⛄"]] },
-    { q: "¿Qué deporte te gusta más?", t: "deportes", o: [["fútbol", "⚽"], ["baloncesto", "🏀"], ["natación", "🏊"], ["tenis", "🎾"]] },
-    { q: "¿Qué merienda prefieres?", t: "meriendas", o: [["bocadillo", "🥪"], ["fruta", "🍇"], ["yogur", "🥛"], ["galletas", "🍪"]] }
-  ];
+  const THEMES = DATOS_NUEVAS1.THEMES;
   // Gráfica de barras (o pictograma en Infantil): data = [[nombre, emoji, valor], …]
   function chart(data, kind, live = false) {
     const max = Math.max(5, ...data.map(d => d[2])), top = kind === "picto" ? max : Math.ceil(max / (max > 10 ? 5 : 1)) * (max > 10 ? 5 : 1), step = top > 20 ? 5 : top > 10 ? 2 : 1;

@@ -29,8 +29,7 @@
       <circle cx="${cx}" cy="${cy}" r="8" fill="#3B3355"/>${pan(lx, ly, L)}${pan(rx, ry, R)}</svg>`;
   }
   const tiltOf = (l, r) => Math.max(-13, Math.min(13, (r - l) * 2.5));
-  const HEAVY = [["el elefante", "🐘", "el ratón", "🐭"], ["la sandía", "🍉", "la cereza", "🍒"], ["la vaca", "🐄", "la gallina", "🐔"], ["el coche", "🚗", "la bici", "🚲"],
-    ["la calabaza", "🎃", "la fresa", "🍓"], ["el oso", "🐻", "el pájaro", "🐦"], ["la mochila", "🎒", "el lápiz", "✏️"], ["la piña", "🍍", "la uva", "🍇"]];
+  const HEAVY = DATOS_NUEVAS2.HEAVY;
   NUEVAS["x-balanza"] = {
     make: (i, n, lvl) => {
       if (lvl === 1) { const p = rpick(HEAVY), side = rpick([0, 1]), more = rpick([true, true, false]); return { mode: "pesa", p, side, more, key: "balanza " + p[1] + more }; }
@@ -73,7 +72,7 @@
   };
 
   /* ================= FRACCIONES CON COMIDA ================= */
-  const DEN = { 2: ["medio", "medios"], 3: ["tercio", "tercios"], 4: ["cuarto", "cuartos"], 5: ["quinto", "quintos"], 6: ["sexto", "sextos"], 7: ["séptimo", "séptimos"], 8: ["octavo", "octavos"], 9: ["noveno", "novenos"], 10: ["décimo", "décimos"], 12: ["doceavo", "doceavos"] };
+  const DEN = DATOS_NUEVAS2.DEN;
   const NUMW = ["cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce"];
   const fsay = (a, b) => a === 1 && b === 2 ? "la mitad" : `${NUMW[a]} ${DEN[b][a === 1 ? 0 : 1]}`;
   const frac = (a, b) => `<span class="n-frac"><b>${a}</b><b>${b}</b></span>`;
@@ -149,7 +148,7 @@
 
   /* ================= MOSAICOS DE LA ALHAMBRA ================= */
   // Azulejo cuadrado en cuatro triángulos (arriba, derecha, abajo, izquierda) con colores (a, b, c, b): girarlo cambia el dibujo
-  const PAL = [["#1E5BA8", "#2E8B57", "#F2C14E"], ["#B23A2E", "#1E5BA8", "#F4EDE0"], ["#2E8B57", "#F2C14E", "#1E5BA8"], ["#1B3A6B", "#C9A227", "#F4EDE0"], ["#7A2E8B", "#2E8B57", "#F2C14E"]];
+  const PAL = DATOS_NUEVAS2.PAL;
   const rotT = (t, r) => { let x = [...t]; for (let i = 0; i < r; i++) x = [x[3], x[0], x[1], x[2]]; return x; };
   const mirT = t => [t[0], t[3], t[2], t[1]];
   function tileSVG(t, x, y, s) {

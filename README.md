@@ -138,7 +138,11 @@ sudo apt install speech-dispatcher espeak-ng
 app/                La aplicación web
   index.html        Página principal
   css/              Estilos (Plus, Básico y Sensible)
-  js/banco.js       Banco de palabras, frases y escenas
+  datos/            Contenidos, separados de la programación (se pueden revisar y ampliar sin tocar el código):
+    palabras-y-frases.js   palabras, frases, escenas y sílaba tónica
+    lengua.js              textos, cuentos, vocabulario, ortografía y gramática
+    matematicas.js         nombres, objetos y escenarios de los problemas
+    tienda-reloj-graficas.js, balanza-fracciones.js, cuento-de-elegir.js   actividades nuevas
   js/contenidos.js  Letras, niveles y actividades
   js/trazos.js      Forma y orden de cada letra (imprenta, mayúsculas y escolar)
   js/medios.js      Audios, pictogramas e iconos
