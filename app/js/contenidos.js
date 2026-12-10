@@ -36,9 +36,9 @@ const AVATARS = ["🐶","🐱","🐭","🐰","🦊","🐻","🐼","🐨","🐯",
 const GROUP_COLORS = ["#6C4AB6","#E0618A","#2E9E8F","#E8873D","#3C7DD9","#8BB43A","#C2453D","#7A5C3E"];
 
 const LEVELS = {
-  lectura:[null,"Letras","Sílabas","Palabras","Frases"],
-  escritura:[null,"Letras","Sílabas","Palabras","Frases"],
-  escucha:[null,"Sílabas","Sonidos","Comprensión","Escenas","Juegos de sonidos","Sílaba tónica"],
+  lectura:[null,"Letras","Sílabas","Palabras","Frases","Textos"],
+  escritura:[null,"Letras","Sílabas","Palabras","Frases","Ortografía","Gramática"],
+  escucha:[null,"Sílabas","Sonidos","Comprensión","Escenas","Juegos de sonidos","Sílaba tónica","Cuentos"],
   mates:[null,"Infantil","1.º y 2.º","3.º y 4.º","5.º y 6.º"],
   geo:[null,"Infantil","1.º y 2.º","3.º y 4.º","5.º y 6.º"]
 };
@@ -173,18 +173,28 @@ const CATALOG = {
     {lvl:3,act:"elige-escena",name:"Escucha y elige",icon:"🖼️"},
     {lvl:3,act:"escucha-ordena",name:"Escucha y ordena",icon:"🗂️"},
     {lvl:4,act:"monta-escena",name:"Monta la escena",icon:"🎬"},
+    {lvl:4,act:"e-donde",name:"¿Dónde está?",icon:"🪑"},
+    {lvl:4,act:"e-instruc",name:"Sigue las instrucciones",icon:"👉"},
     {lvl:5,act:"rima",name:"Rimas",icon:"🎵"},
     {lvl:5,act:"quita-silaba",name:"Quita una sílaba",icon:"🧽"},
     {lvl:5,act:"da-la-vuelta",name:"Da la vuelta",icon:"🔄"},
     {lvl:5,act:"encadenadas",name:"Encadenadas",icon:"🔗"},
     {lvl:5,act:"anade-silaba",name:"Añade una sílaba",icon:"➕"},
     {lvl:6,act:"silaba-tonica",name:"La sílaba tónica",icon:"🎯"},
-    {lvl:6,act:"silaba-tonica-tilde",name:"¿Lleva tilde?",icon:"✍️"}
+    {lvl:6,act:"silaba-tonica-tilde",name:"¿Lleva tilde?",icon:"✍️"},
+    {lvl:7,act:"c-responde",name:"Escucha y responde",icon:"📻"},
+    {lvl:7,act:"c-primero",name:"¿Qué pasó primero?",icon:"🥇"},
+    {lvl:7,act:"c-definicion",name:"¿Qué es?",icon:"💬"}
   ],
   lectura:[
     {lvl:1,act:"toca-letra",name:"Busca la letra",icon:"🔍"},
+    {lvl:1,act:"l-mayus",name:"Mayúscula y minúscula",icon:"🔠"},
+    {lvl:1,act:"l-distinta",name:"La letra distinta",icon:"🧐"},
+    {lvl:1,act:"l-parecidas",name:"Letras que se confunden",icon:"🪞"},
     {lvl:2,act:"toca-silaba",name:"Busca la sílaba",icon:"🔎"},
     {lvl:2,act:"falta-silaba",name:"¿Qué sílaba falta?",icon:"❓"},
+    {lvl:2,act:"l-trabadas",name:"Sílabas trabadas",icon:"🚂"},
+    {lvl:2,act:"l-sil-dibujo",name:"Lee la sílaba y busca el dibujo",icon:"👆"},
     {lvl:3,act:"elige-palabra",name:"¿Qué palabra es?",icon:"🏷️"},
     {lvl:3,act:"forma-palabra",name:"Forma la palabra",icon:"🧱"},
     {lvl:3,act:"falta-letra",name:"¿Qué letra falta?",icon:"🔡"},
@@ -197,7 +207,12 @@ const CATALOG = {
     {lvl:4,act:"tijeras",name:"Las tijeras",icon:"✂️"},
     {lvl:4,act:"verdad-mentira",name:"¿Verdad o mentira?",icon:"🤔"},
     {lvl:4,act:"x-detective",name:"El detective de palabras",icon:"🕵️"},
-    {lvl:4,act:"x-cuento",name:"El cuento de elegir",icon:"📕"}
+    {lvl:4,act:"x-cuento",name:"El cuento de elegir",icon:"📕"},
+    {lvl:5,act:"t-responde",name:"Lee y responde",icon:"📰"},
+    {lvl:5,act:"t-ordena",name:"Ordena el cuento",icon:"🔢"},
+    {lvl:5,act:"t-idea",name:"La idea principal",icon:"💡"},
+    {lvl:5,act:"t-significa",name:"¿Qué significa?",icon:"📚"},
+    {lvl:5,act:"t-sinonimos",name:"Sinónimos y antónimos",icon:"🤝"}
   ],
   escritura:[
     {lvl:1,act:"trazo",name:"Repasa las letras",icon:"✏️"},
@@ -220,7 +235,20 @@ const CATALOG = {
     {lvl:4,act:"trazo",name:"Repasa la frase",icon:"✒️"},
     {lvl:4,act:"copia",name:"Copia la frase",icon:"📃"},
     {lvl:4,act:"dictado",name:"Dictado de frases",icon:"📢"},
-    {lvl:4,act:"completa-frase",name:"Completa la frase",icon:"🔎"}
+    {lvl:4,act:"completa-frase",name:"Completa la frase",icon:"🔎"},
+    {lvl:5,act:"o-bv",name:"¿B o V?",icon:"🅱️"},
+    {lvl:5,act:"o-gj",name:"¿G o J?",icon:"🦒"},
+    {lvl:5,act:"o-h",name:"¿Con h o sin h?",icon:"🤫"},
+    {lvl:5,act:"o-cz",name:"¿C o Z?",icon:"🦓"},
+    {lvl:5,act:"o-cqu",name:"¿C o QU?",icon:"🧀"},
+    {lvl:5,act:"o-rr",name:"¿R o RR?",icon:"🐕"},
+    {lvl:5,act:"o-tilde",name:"La tilde",icon:"🖋️"},
+    {lvl:5,act:"o-mayus",name:"Las mayúsculas",icon:"📛"},
+    {lvl:6,act:"g-clase",name:"Nombre, adjetivo o verbo",icon:"🔖"},
+    {lvl:6,act:"g-plural",name:"Singular y plural",icon:"🍒"},
+    {lvl:6,act:"g-genero",name:"Masculino y femenino",icon:"🚻"},
+    {lvl:6,act:"g-signos",name:"Signos de puntuación",icon:"❗"},
+    {lvl:6,act:"g-oracion",name:"Construye la oración",icon:"🚃"}
   ]
 };
 // Frases cortas para escribir: las del banco propio y las de 2-3 palabras del banco general

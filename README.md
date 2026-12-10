@@ -33,6 +33,15 @@ En todos los juegos, tocar una opción solo la marca (si es un dibujo, además l
 3. **Palabras**: elige la palabra del dibujo; forma la palabra con sílabas; completa la letra que falta; une palabra y dibujo; la tarjeta equivocada.
 4. **Frases**: lee y toca el dibujo; ordena la frase; **las tijeras** (separa las palabras de una frase); ¿verdad o mentira? (más de 440 frases).
 
+**Novedades de la versión 83**
+- **Leer · Letras:** mayúscula y minúscula, la letra distinta, letras que se confunden (b, d, p, q…).
+- **Leer · Sílabas:** sílabas trabadas (pla, bra, tre…) y lee la sílaba y busca el dibujo.
+- **Leer · Textos** (nivel nuevo, 3.º a 6.º): lee y responde, ordena el cuento, la idea principal, ¿qué significa? (vocabulario en contexto), sinónimos y antónimos.
+- **Escribir · Ortografía** (nivel nuevo): b/v, g/j, con h o sin h, c/z, c/qu, r/rr, la tilde y las mayúsculas.
+- **Escribir · Gramática** (nivel nuevo): nombre, adjetivo o verbo; singular y plural; masculino y femenino; signos de puntuación; construye la oración.
+- **Escuchar · Escenas:** ¿dónde está? (encima, debajo, al lado) y sigue las instrucciones.
+- **Escuchar · Cuentos** (nivel nuevo): escucha y responde, ¿qué pasó primero? y ¿qué es? (escucha la definición).
+
 **Escribir**
 1. **Letras**: abecedario con estrellas y trazado letra a letra; **trazos de preescritura** (palos, caminos, toboganes, montañas, olas, castillo, puentes, cunas, bucles, ruedas, caracol y muelles); copia la letra; escribe la letra que oyes; ¿con qué letra empieza?
 2. **Sílabas**: repasa; dictado con letras móviles; copia la sílaba; escribe la sílaba que oyes; completa la palabra con la sílaba que falta.
