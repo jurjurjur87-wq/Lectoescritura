@@ -1496,7 +1496,7 @@ function traceScreen(o){
 function teacherLogin(){
   if(!DB.teachers.length) return teacherSetup();
   modal(`<h3>Entrar como docente</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(9em,1fr))">
-    ${DB.teachers.map(t=>`<button class="tile" data-t="${t.id}" style="min-height:5em"><span style="font-size:2em">👩‍🏫</span>${esc(t.name)}</button>`).join("")}
+    ${DB.teachers.map(t=>`<button class="tile t-pick" data-t="${t.id}"><span class="t-av big-av">${esc((t.name||"?").trim().charAt(0).toLocaleUpperCase("es"))}</span>${esc(t.name)}</button>`).join("")}
   </div><div class="row end"><button class="btn" data-x>Cancelar</button></div>`,(m,close)=>{
     m.querySelector("[data-x]").onclick=close;
     m.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{close(); pinPad(byId(DB.teachers,b.dataset.t));});
@@ -1556,6 +1556,8 @@ function firstSteps(){
     ${step(2,hasSt,"Añade al alumnado: pega la lista de nombres","alumnos",gs.length>0)}
     ${step(3,tried,"Pruébalo: elige un alumno o «Toda la clase» y haz una actividad","probar",hasSt)}</ol></div>`;
 }
+document.addEventListener("change",e=>{ const i=e.target; if(!(i instanceof HTMLInputElement)||i.type!=="file") return; const b=i.closest(".file-btn"); if(!b) return;
+  const n=b.parentElement&&b.parentElement.querySelector(".file-name"); if(n) n.textContent=i.files&&i.files[0]?i.files[0].name:"Ningún archivo elegido"; });
 function teacherPanel(){
   document.body.classList.remove("low");
   flushPending(); S.screenSeq=(S.screenSeq||0)+1;
@@ -1565,11 +1567,13 @@ function teacherPanel(){
   S.tTabPrev=S.tTab+"|"+(S.tStudent||"");
   document.body.classList.remove("grande");
   document.body.classList.toggle("sensible",DB.settings.look==="sensible"); document.body.classList.remove("plus");
-  const tabs=[["grupos","Clases"],["alumnos","Alumnado"],["progreso","Progreso"],["palabras","Palabras"],["audios","Audios"],["copias","Copias"],["ajustes","Ajustes"]];
-  if(t.admin) tabs.push(["docentes","Docentes"]);
+  const tabs=[["grupos","Clases","school"],["alumnos","Alumnado","users-round"],["progreso","Progreso","chart-line"],["palabras","Palabras","book-a"],["audios","Audios","mic"],["copias","Copias","hard-drive-download"],["ajustes","Ajustes","settings"]];
+  if(t.admin) tabs.push(["docentes","Docentes","user-cog"]);
   h(`<div class="teacher">
-    <div class="top"><h1>Panel docente</h1><div class="who">👩‍🏫 <span class="nm">${esc(t.name)}</span></div><button class="btn small primary" data-proj>${ICON.expand} Proyectar</button><button class="btn small" data-out>Salir</button></div>
-    <div class="tabs">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${S.tTab===k?"on":""}">${l}</button>`).join("")}</div>
+    <div class="top t-top"><span class="t-logo">${LOGO_SVG}</span><h1><span class="tt"><small class="crumb">Lectoescritura</small><span class="ttl">Panel docente</span></span></h1>
+      <div class="who"><span class="t-av">${esc((t.name||"?").trim().charAt(0).toLocaleUpperCase("es"))}</span><span class="nm">${esc(t.name)}</span></div>
+      <button class="btn small primary" data-proj aria-label="Proyectar">${ICON.expand}<span class="t-lab">Proyectar</span></button><button class="btn small" data-out aria-label="Salir">${svgIco("log-out","ico")}<span class="t-lab">Salir</span></button></div>
+    <nav class="tabs">${tabs.map(([k,l,ic])=>`<button data-tab="${k}" class="${S.tTab===k?"on":""}">${svgIco(ic,"ico")}<span>${l}</span></button>`).join("")}</nav>
     <div class="main" style="padding-top:1em">${backupBanner()}${firstSteps()}<div data-body></div></div></div>`);
   app.querySelector("[data-out]").onclick=()=>{S.teacherId=null;screenGroups(true);};
   app.querySelector("[data-proj]").onclick=startProjection;
@@ -1875,15 +1879,15 @@ function tabProgress(body){
   const g=byId(DB.groups,S.tGroup);
   const sts=DB.students.filter(s=>inGroup(s,g.id)).sort((a,b)=>a.name.localeCompare(b.name,"es"));
   body.insertAdjacentHTML("beforeend",`<div class="panel"><div class="row"><h3 style="margin:0">Resumen de la clase</h3><span style="flex:1"></span>${sts.length?`<button class="btn small" data-msheet>🧮 Ficha de problemas para la clase</button>`:""}</div>
-  ${sts.length?`<div class="tw"><table><thead><tr><th></th><th>Nombre</th><th>Días de uso</th><th>Escuchar<br><small>aciertos a la primera</small></th><th>Lectura<br><small>aciertos a la primera</small></th><th>Escritura<br><small>precisión del trazo</small></th><th>Matemáticas<br><small>aciertos a la primera</small></th><th>Geometría<br><small>aciertos a la primera</small></th><th>Últimas 4 semanas</th><th>Último uso</th></tr></thead><tbody>
+  ${sts.length?`<div class="tw"><table class="pr-table"><thead><tr><th></th><th>Nombre</th><th>Días de uso</th><th>Escuchar<br><small>aciertos a la primera</small></th><th>Lectura<br><small>aciertos a la primera</small></th><th>Escritura<br><small>precisión del trazo</small></th><th>Matemáticas<br><small>aciertos a la primera</small></th><th>Geometría<br><small>aciertos a la primera</small></th><th>Últimas 4 semanas</th><th>Último uso</th></tr></thead><tbody>
   ${sts.map(s=>{const recs=visibleRecs(s); const sm=summarize(recs);
-    return `<tr class="click" data-s="${s.id}"><td style="font-size:1.6em">${s.avatar}</td><td><b>${esc(s.name)}</b></td><td>${sm.days}</td>
-    <td><span class="chip pct" style="background:${pctColor(sm.escu)}">${sm.escu==null?"—":sm.escu+" %"}</span> <small class="muted">${sm.nU} ej.</small></td>
-    <td><span class="chip pct" style="background:${pctColor(sm.lect)}">${sm.lect==null?"—":sm.lect+" %"}</span> <small class="muted">${sm.nL} ej.</small></td>
-    <td><span class="chip pct" style="background:${pctColor(sm.escr)}">${sm.escr==null?"—":sm.escr+" %"}</span> <small class="muted">${sm.nE} ej.</small></td>
-    <td><span class="chip pct" style="background:${pctColor(sm.mate)}">${sm.mate==null?"—":sm.mate+" %"}</span> <small class="muted">${sm.nM} ej.</small></td>
-    <td><span class="chip pct" style="background:${pctColor(sm.geo)}">${sm.geo==null?"—":sm.geo+" %"}</span> <small class="muted">${sm.nG} ej.</small></td>
-    <td>${spark(recs)}</td><td>${fmtDate(sm.last)}</td></tr>`;}).join("")}
+    return `<tr class="click" data-s="${s.id}"><td style="font-size:1.6em">${s.avatar}</td><td><b>${esc(s.name)}</b></td><td data-lab="Días de uso">${sm.days}</td>
+    <td data-lab="Escuchar"><span class="chip pct" style="background:${pctColor(sm.escu)}">${sm.escu==null?"—":sm.escu+" %"}</span> <small class="muted">${sm.nU} ej.</small></td>
+    <td data-lab="Lectura"><span class="chip pct" style="background:${pctColor(sm.lect)}">${sm.lect==null?"—":sm.lect+" %"}</span> <small class="muted">${sm.nL} ej.</small></td>
+    <td data-lab="Escritura"><span class="chip pct" style="background:${pctColor(sm.escr)}">${sm.escr==null?"—":sm.escr+" %"}</span> <small class="muted">${sm.nE} ej.</small></td>
+    <td data-lab="Matemáticas"><span class="chip pct" style="background:${pctColor(sm.mate)}">${sm.mate==null?"—":sm.mate+" %"}</span> <small class="muted">${sm.nM} ej.</small></td>
+    <td data-lab="Geometría"><span class="chip pct" style="background:${pctColor(sm.geo)}">${sm.geo==null?"—":sm.geo+" %"}</span> <small class="muted">${sm.nG} ej.</small></td>
+    <td data-lab="4 semanas">${spark(recs)}</td><td data-lab="Último uso">${fmtDate(sm.last)}</td></tr>`;}).join("")}
   </tbody></table></div><p class="muted small-t">Toca un alumno para ver su evolución, el detalle por letras y el informe imprimible.</p>`:`<div class="empty">No hay alumnado en esta clase.</div>`}</div>`);
   body.querySelectorAll("[data-s]").forEach(r=>r.onclick=()=>{S.tStudent=r.dataset.s;teacherPanel();});
   const ms=body.querySelector("[data-msheet]"); if(ms) ms.onclick=()=>mathSheetDialog(null);
@@ -2174,7 +2178,7 @@ function tabWords(body){
   body.querySelectorAll("[data-won]").forEach(c=>c.onchange=()=>{ C.words.find(x=>x.id===c.dataset.won).on=c.checked; save(); applyCustom(); });
   body.querySelectorAll("[data-fon]").forEach(c=>c.onchange=()=>{ C.phrases.find(x=>x.id===c.dataset.fon).on=c.checked; save(); applyCustom(); });
 }
-function imageField(){ return `<label>Foto o dibujo (opcional)<input type="file" accept="image/*" data-img></label><p class="muted small-t" style="margin:0">Si no pones imagen, se usa el emoji. Puedes hacer una foto con la tablet.</p>`; }
+function imageField(){ return `<div class="file-field"><b class="small-t">Foto o dibujo (opcional)</b><div class="row"><label class="btn small file-btn">${svgIco("image-plus","ico")}<span>Elegir foto o dibujo…</span><input type="file" accept="image/*" data-img hidden></label><span class="file-name muted small-t">Ningún archivo elegido</span></div></div><p class="muted small-t" style="margin:0">Si no pones imagen, se usa el emoji. Puedes hacer una foto con la tablet.</p>`; }
 function wordForm(w){
   const isNew=!w; w=w||{id:uid(),w:"",s:[],e:"",on:true};
   modal(`<h3>${isNew?"Nueva palabra":"Editar palabra"}</h3><div class="form">
@@ -2293,7 +2297,7 @@ function tabBackup(body){
   </div>
   <div class="panel"><h3>Recuperar o juntar una copia</h3>
     <p class="muted">Se añaden las clases, alumnos y registros del archivo. Lo que ya existe se actualiza y no se duplica.</p>
-    <input type="file" accept=".json,application/json" data-imp></div>
+    <div class="row"><label class="btn file-btn">${svgIco("upload","ico")}<span>Elegir archivo de copia…</span><input type="file" accept=".json,application/json" data-imp hidden></label><span class="file-name muted small-t">Ningún archivo elegido</span></div></div>
   ${me().admin?`<div class="panel"><h3>Zona peligrosa</h3><button class="btn danger" data-wipe>Borrar todos los datos de este equipo</button></div>`:""}`;
   const pe=body.querySelector("[data-persist]");
   if(pe&&navigator.storage&&navigator.storage.persisted) navigator.storage.persisted().then(p=>{ pe.textContent=p?"Datos protegidos: el navegador no los borrará aunque falte espacio.":"El navegador aún no ha concedido la protección de los datos. Suele concederla al instalar la app en la pantalla de inicio o al usarla a menudo. Haz copias de vez en cuando."; });
@@ -2483,7 +2487,7 @@ function tabSettings(body){
 function tabTeachers(body){
   const admins=DB.teachers.filter(t=>t.admin);
   body.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Docentes</h3><button class="btn primary" data-new>Nuevo docente</button></div>
-  ${DB.teachers.map(t=>`<div class="list-item"><span class="av">👩‍🏫</span><div class="grow"><b>${esc(t.name)}</b> ${t.admin?`<span class="chip">Administración</span>`:""} ${t.id===S.teacherId?`<span class="chip">Tú</span>`:""}
+  ${DB.teachers.map(t=>`<div class="list-item"><span class="t-av">${esc((t.name||"?").trim().charAt(0).toLocaleUpperCase("es"))}</span><div class="grow"><b>${esc(t.name)}</b> ${t.admin?`<span class="chip">Administración</span>`:""} ${t.id===S.teacherId?`<span class="chip">Tú</span>`:""}
     <div class="muted small-t">${DB.groups.filter(g=>(g.teachers||[]).includes(t.id)).map(g=>esc(g.name)).join(", ")||"Sin clases asignadas"}</div></div>
     <button class="btn small" data-edit="${t.id}">Editar</button>
     ${t.id===S.teacherId&&t.admin?`<button class="btn small" data-transfer>Transferir administración</button>`:""}
@@ -2514,7 +2518,7 @@ function tabTeachers(body){
     const others=DB.teachers.filter(x=>x.id!==S.teacherId);
     if(!others.length) return toast("Primero da de alta a otro docente");
     modal(`<h3>Transferir la administración</h3><p class="muted">Elige a quién pasa la administración. Tú seguirás como docente normal (con tus clases) y después podrán borrarte si hace falta.</p>
-      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(9em,1fr))">${others.map(x=>`<button class="tile" data-to="${x.id}" style="min-height:5em"><span style="font-size:2em">👩‍🏫</span>${esc(x.name)}</button>`).join("")}</div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(9em,1fr))">${others.map(x=>`<button class="tile t-pick" data-to="${x.id}"><span class="t-av big-av">${esc((x.name||"?").trim().charAt(0).toLocaleUpperCase("es"))}</span>${esc(x.name)}</button>`).join("")}</div>
       <div class="row end"><button class="btn" data-x>Cancelar</button></div>`,(m,close)=>{
       m.querySelector("[data-x]").onclick=close;
       m.querySelectorAll("[data-to]").forEach(b=>b.onclick=()=>{ const to=byId(DB.teachers,b.dataset.to);
