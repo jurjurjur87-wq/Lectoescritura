@@ -336,7 +336,7 @@ function geoSym(it, ctx, title) {
   <div class="main act-main">
     ${dots(ctx.idx, ctx.n)}
     <div class="prompt">${geoSpeak("Pinta la otra mitad, como en un espejo")}</div>
-    <div class="g-grid" style="--cols:${cols};--fill:${it.g.fill}">${Array.from({ length: rows * cols }, (_, i) => { const r = Math.floor(i / cols), c = i % cols, k = r + "," + c;
+    <div class="g-grid" style="--cols:${cols};--rows:${rows};--fill:${it.g.fill}">${Array.from({ length: rows * cols }, (_, i) => { const r = Math.floor(i / cols), c = i % cols, k = r + "," + c;
       return c < half ? `<span class="g-cell left ${left.has(k) ? "on" : ""} ${c === half - 1 ? "axis-l" : ""}"></span>` : `<button class="g-cell ${c === half ? "axis-r" : ""}" data-k="${k}" aria-label="Casilla"></button>`; }).join("")}</div>
     ${okBar()}
   </div>`);
