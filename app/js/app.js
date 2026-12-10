@@ -325,7 +325,7 @@ function topBar(title,back,right=""){
   return `<div class="top">
     ${back?`<button class="iconbtn" data-back aria-label="Volver">${ICON.back}</button>`:""}
     <h1>${(()=>{ const k=String(title).indexOf(" · "); return `<span class="tt">${k>0?`<small class="crumb">${title.slice(0,k)}</small><span class="ttl">${title.slice(k+3)}</span>`:`<span class="ttl">${title}</span>`}</span>`; })()}${lowBtn()}</h1>
-    ${st?`<div class="who"><span class="av">${st.avatar}</span><span class="nm">${esc(st.name)}</span></div>`:""}
+    ${st?`<div class="who"><span class="av">${avIcon(st.avatar)}</span><span class="nm">${esc(st.name)}</span></div>`:""}
     ${right}
   </div>`;
 }
@@ -461,8 +461,8 @@ function screenStudents(){
   <div class="main">
     <div class="hero"><h2>¿Quién eres?</h2></div>
     <div class="grid screen-grid">
-      ${sts.map(s=>`<button class="tile" data-s="${s.id}"><span class="big">${s.avatar}</span>${esc(s.name)}</button>`).join("")}
-      <button class="tile demo-tile" data-demo><span class="big">👩‍🏫</span>Toda la clase<small>Proyectar · no guarda progreso</small></button>
+      ${sts.map(s=>`<button class="tile" data-s="${s.id}"><span class="big">${avIcon(s.avatar)}</span>${esc(s.name)}</button>`).join("")}
+      <button class="tile demo-tile" data-demo><span class="big">${avIcon("👩‍🏫")}</span>Toda la clase<small>Proyectar · no guarda progreso</small></button>
     </div>
     ${sts.length?"":`<p class="empty">Esta clase aún no tiene alumnos. Añádelos desde el panel docente.</p>`}
   </div>`);
@@ -683,7 +683,7 @@ function turnsPanel(st){
   if(!others.length) return "";
   return `<div class="turns">
     <div class="turn-head"><h3>¿Quién sigue?</h3><button class="btn primary" data-turnrand>${svgIco("dices","ico")} Al azar</button><button class="btn" data-turnend>Finalizar</button></div>
-    <div class="turn-list">${others.map(x=>`<button class="turn ${S.turns.done.includes(x.id)?"done":""}" data-turn="${x.id}"><span class="av">${x.avatar}</span><span class="nm">${esc(x.name)}</span>${S.turns.done.includes(x.id)?`<span class="ok">${ICON.check||"✓"}</span>`:""}</button>`).join("")}</div>
+    <div class="turn-list">${others.map(x=>`<button class="turn ${S.turns.done.includes(x.id)?"done":""}" data-turn="${x.id}"><span class="av">${avIcon(x.avatar)}</span><span class="nm">${esc(x.name)}</span>${S.turns.done.includes(x.id)?`<span class="ok">${ICON.check||"✓"}</span>`:""}</button>`).join("")}</div>
   </div>`;
 }
 function bindTurns(st,again){
@@ -1735,7 +1735,7 @@ function tabStudents(body){
   const g=byId(DB.groups,S.tGroup);
   const sts=DB.students.filter(s=>inGroup(s,g.id)).sort((a,b)=>a.name.localeCompare(b.name,"es"));
   body.insertAdjacentHTML("beforeend",`<div class="panel">${sts.length?`<div class="tw"><table class="st-table"><thead><tr><th></th><th>Nombre</th><th>Escuchar</th><th>Leer</th><th>Escribir</th><th>Mates</th><th>Geometría</th><th>Letra</th><th>Ayudas</th><th>Letras trabajadas</th><th></th></tr></thead><tbody>
-    ${sts.map(s=>{ const others=classesOf(s).filter(x=>x.id!==g.id); return `<tr class="click" data-s="${s.id}"><td style="font-size:1.6em">${s.avatar}</td><td><b>${esc(s.name)}</b>${others.length?`<div class="small-t muted">También en: ${others.map(x=>esc(x.name)).join(", ")}</div>`:""}</td>
+    ${sts.map(s=>{ const others=classesOf(s).filter(x=>x.id!==g.id); return `<tr class="click" data-s="${s.id}"><td class="av-td">${avIcon(s.avatar)}</td><td><b>${esc(s.name)}</b>${others.length?`<div class="small-t muted">También en: ${others.map(x=>esc(x.name)).join(", ")}</div>`:""}</td>
     ${(c=>`<td data-lab="Escuchar">${LEVELS.escucha[c.escucha||1]}</td><td data-lab="Leer">${LEVELS.lectura[c.lectura]}</td><td data-lab="Escribir">${LEVELS.escritura[c.escritura]}</td><td data-lab="Mates">${LEVELS.mates[c.mates||1]}</td><td data-lab="Geometría">${LEVELS.geo[c.geo||1]}</td><td data-lab="Letra">${FONTS[c.font].label}</td>`)(cfgFor(s,g.id))}
     <td data-lab="Ayudas">${helpChips(s.helps)}</td><td data-lab="Letras">${s.letters&&s.letters.length<27?`<span class="chip">${s.letters.length} de 27</span>`:"Todo el abecedario"}</td><td class="row-acts"><button class="btn small">${ICON.pencil} Editar</button><button class="btn small" data-move="${s.id}">${svgIco("arrow-left-right","ico")} Clases</button></td></tr>`; }).join("")}
   </tbody></table></div>`:`<div class="empty">No hay alumnado en esta clase.</div>`}</div>`);
@@ -1750,7 +1750,7 @@ function moveStudent(s,g){
   const others=DB.groups.filter(x=>!inGroup(s,x.id));
   const multi=classesOf(s).length>1;
   const sel=`<select data-tg class="sel">${others.map(x=>`<option value="${x.id}">${esc(x.icon||"🏫")} ${esc(x.name)}</option>`).join("")}</select>`;
-  modal(`<h3>${s.avatar} ${esc(s.name)}: clases</h3>
+  modal(`<h3 class="av-h">${avIcon(s.avatar)} ${esc(s.name)}: clases</h3>
     <p class="muted" style="margin-top:0">Está en: <b>${classesOf(s).map(x=>esc(x.name)).join(", ")}</b>. Es el mismo alumno en todas sus clases (mismos niveles y ayudas). Cada docente solo ve el progreso hecho en sus clases.</p>
     ${others.length?`<div class="form"><label>Otra clase${sel}</label></div>
     <div class="move-opts">
@@ -1780,7 +1780,7 @@ function addFromOther(g){
   const picked=new Set();
   modal(`<h3>Añadir a «${esc(g.name)}» desde otras clases</h3>
     <p class="muted" style="margin-top:0">El alumno sigue en su clase y aparece también en esta. Lo que haga aquí solo lo verán los docentes de esta clase, y lo de su otra clase no se ve aquí. Para cambiarlo de clase usa «⇄ Clases» en su clase.</p>
-    <div class="from-list">${groups.map(x=>`<div class="from-g"><b>${esc(x.g.icon||"🏫")} ${esc(x.g.name)}</b><div class="from-sts">${x.sts.map(s=>`<button class="from-st" data-p="${s.id}"><span>${s.avatar}</span>${esc(s.name)}</button>`).join("")}</div></div>`).join("")}</div>
+    <div class="from-list">${groups.map(x=>`<div class="from-g"><b>${esc(x.g.icon||"🏫")} ${esc(x.g.name)}</b><div class="from-sts">${x.sts.map(s=>`<button class="from-st" data-p="${s.id}"><span>${avIcon(s.avatar)}</span>${esc(s.name)}</button>`).join("")}</div></div>`).join("")}</div>
     <div class="row end"><button class="btn" data-x>Cancelar</button><button class="btn primary" data-ok>Añadir</button></div>`,(m,close)=>{
     m.querySelector("[data-x]").onclick=close;
     m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ const id=b.dataset.p; picked.has(id)?picked.delete(id):picked.add(id);
@@ -1832,9 +1832,9 @@ function studentForm(s,g){
   g=g||byId(DB.groups,s.group); const multi=classesOf(s).length>1;
   let av=s.avatar; let letters=new Set(s.letters&&s.letters.length?s.letters:LETTERS);
   const hp=Object.assign(defaultHelps(),s.helps);
-  modal(`<h3>${s.avatar} ${esc(s.name)}</h3><div class="form">
+  modal(`<h3 class="av-h">${avIcon(s.avatar)} ${esc(s.name)}</h3><div class="form">
     <label>Nombre<input type="text" data-n value="${esc(s.name)}"></label>
-    <div><b class="small-t">Animal</b><div class="avpick" style="margin-top:.3em">${AVATARS.map(a=>`<button data-a="${a}" class="${a===av?"on":""}">${a}</button>`).join("")}</div></div>
+    <div><b class="small-t">Animal</b><div class="avpick" style="margin-top:.3em">${AVATARS.map(a=>`<button data-a="${a}" class="${a===av?"on":""}" aria-label="Animal">${avIcon(a)}</button>`).join("")}</div></div>
     <fieldset><legend>${multi?`Niveles y letra en «${esc(g.name)}»`:"Nivel por áreas y tipo de letra"}</legend>${cfgFields(cfgFor(s,g.id))}
       ${multi?`<p class="muted small-t" style="margin:.3em 0 0">Está también en ${classesOf(s).filter(x=>x.id!==g.id).map(x=>`«${esc(x.name)}»`).join(", ")}: allí puede tener otros niveles. Las ayudas y las letras trabajadas son las mismas en todas sus clases.</p>`:""}</fieldset>
     <fieldset><legend>Ayudas</legend>
@@ -1911,7 +1911,7 @@ function tabProgress(body){
   body.insertAdjacentHTML("beforeend",`<div class="panel"><div class="row"><h3 style="margin:0">Resumen de la clase</h3><span style="flex:1"></span>${sts.length?`<button class="btn small" data-msheet>${svgIco("calculator","ico")} Ficha de problemas para la clase</button>`:""}</div>
   ${sts.length?`<div class="tw"><table class="pr-table"><thead><tr><th></th><th>Nombre</th><th>Días de uso</th><th>Escuchar<br><small>aciertos a la primera</small></th><th>Lectura<br><small>aciertos a la primera</small></th><th>Escritura<br><small>precisión del trazo</small></th><th>Matemáticas<br><small>aciertos a la primera</small></th><th>Geometría<br><small>aciertos a la primera</small></th><th>Últimas 4 semanas</th><th>Último uso</th></tr></thead><tbody>
   ${sts.map(s=>{const recs=visibleRecs(s); const sm=summarize(recs);
-    return `<tr class="click" data-s="${s.id}"><td style="font-size:1.6em">${s.avatar}</td><td><b>${esc(s.name)}</b></td><td data-lab="Días de uso">${sm.days}</td>
+    return `<tr class="click" data-s="${s.id}"><td class="av-td">${avIcon(s.avatar)}</td><td><b>${esc(s.name)}</b></td><td data-lab="Días de uso">${sm.days}</td>
     <td data-lab="Escuchar"><span class="chip pct" style="background:${pctColor(sm.escu)}">${sm.escu==null?"—":sm.escu+" %"}</span> <small class="muted">${sm.nU} ej.</small></td>
     <td data-lab="Lectura"><span class="chip pct" style="background:${pctColor(sm.lect)}">${sm.lect==null?"—":sm.lect+" %"}</span> <small class="muted">${sm.nL} ej.</small></td>
     <td data-lab="Escritura"><span class="chip pct" style="background:${pctColor(sm.escr)}">${sm.escr==null?"—":sm.escr+" %"}</span> <small class="muted">${sm.nE} ej.</small></td>
@@ -1965,7 +1965,7 @@ const heatLegend=`<div class="legend"><span><i style="background:#CDEFD9"></i>80
 function studentProgress(body,s){
   const A=studentAnalysis(s); const {recs,sm}=A;
   body.insertAdjacentHTML("beforeend",`<div class="panel">
-    <div class="row"><button class="btn small" data-backp>${ICON.back} Clase</button><span style="font-size:2em">${s.avatar}</span><h3 style="margin:0">${esc(s.name)}</h3>
+    <div class="row"><button class="btn small" data-backp>${ICON.back} Clase</button><span class="av-big">${avIcon(s.avatar)}</span><h3 style="margin:0">${esc(s.name)}</h3>
     ${(c=>`<span class="chip">Escuchar: ${LEVELS.escucha[c.escucha||1]}</span><span class="chip">Lectura: ${LEVELS.lectura[c.lectura]}</span><span class="chip">Escritura: ${LEVELS.escritura[c.escritura]}</span><span class="chip">Matemáticas: ${LEVELS.mates[c.mates||1]}</span><span class="chip">Geometría: ${LEVELS.geo[c.geo||1]}</span><span class="chip">${FONTS[c.font].label}</span>`)(cfgFor(s,S.tGroup))}
     <span style="flex:1"></span><button class="btn small" data-sheet>${ICON.pencil} Ficha de repaso</button><button class="btn small" data-msheet>${svgIco("calculator","ico")} Ficha de problemas</button><button class="btn primary small" data-report>${ICON.print} Informe</button></div>
     ${DB.records.some(r=>r.st===s.id)&&recs.length<DB.records.filter(r=>r.st===s.id).length?`<p class="muted small-t" style="margin:.4em 0 0">🔒 Solo ves lo que ha hecho en tus clases. Lo que hace en otras clases lo ve quien da clase allí.</p>`:""}
@@ -2000,7 +2000,7 @@ function openReport(s){
   const el=document.createElement("div"); el.id="report";
   el.innerHTML=`<div class="report-bar no-print"><button class="btn" data-close>${ICON.back} Volver</button><span style="flex:1"></span><button class="btn primary" data-print>${ICON.print} Imprimir o guardar PDF</button></div>
   <article class="report">
-    <header><div><h1>Informe de lectoescritura y matemáticas</h1><div class="muted">${esc(g?g.name:"")} · ${new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})}</div></div><div class="r-name">${s.avatar} ${esc(s.name)}</div></header>
+    <header><div><h1>Informe de lectoescritura y matemáticas</h1><div class="muted">${esc(g?g.name:"")} · ${new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})}</div></div><div class="r-name">${avIcon(s.avatar)} ${esc(s.name)}</div></header>
     <section class="r-grid">
       <div><h2>Configuración</h2><table class="r-t">
         ${(c=>`<tr><td>Nivel de escuchar</td><td>${c.escucha||1}. ${LEVELS.escucha[c.escucha||1]}</td></tr>
