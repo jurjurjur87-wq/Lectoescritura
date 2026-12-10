@@ -82,7 +82,9 @@ new MutationObserver(ms=>{ for(const m of ms){ if(m.type==="characterData") flue
 /* Mascotas de las áreas: búho (Leer), liebre (Escuchar), ardilla (Escribir), pulpo (Matemáticas), tortuga (Geometría).
    Posturas: normal, celebra, pista. No salen en el aspecto Sensible. */
 const MASCOT_NAME={lectura:"el búho",escucha:"la liebre",escritura:"la ardilla",mates:"el pulpo",geo:"la tortuga"};
-function mascota(area,pose="normal",cls=""){ if(!MASCOT_NAME[area]||sensible()) return ""; return `<img class="masc ${cls}" src="img/mascotas/${area}-${pose}.svg" alt="" draggable="false">`; }
+// Versión «viva» (parpadea, da un saltito o celebra) fuera de los ejercicios; quieta con movimiento reducido.
+// La de pista sale durante el ejercicio y por eso no se mueve.
+function mascota(area,pose="normal",cls=""){ if(!MASCOT_NAME[area]||sensible()) return ""; const vivo=pose!=="pista"&&!calmMotion()?"-vivo":""; return `<img class="masc ${cls}" src="img/mascotas/${area}-${pose}${vivo}.svg" alt="" draggable="false">`; }
 function mascotHint(text){
   const area=S.area; const im=mascota(area,"pista","masc-h"); if(!im) return;
   document.querySelectorAll(".hint-owl").forEach(x=>x.remove());

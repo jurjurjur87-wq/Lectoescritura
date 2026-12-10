@@ -5,6 +5,13 @@ VB = 'viewBox="0 -12 200 227"'
 INK = "#2B2440"
 
 def eyes(pose, lx=78, rx=122, y=86, r=19, pr=9):
+    out = '<g class="ojos">' + _eyes(pose, lx, rx, y, r, pr) + '</g>'
+    if pose != "celebra":   # párpados cerrados: invisibles; solo se ven un instante al parpadear (versión animada)
+        out += (f'<g class="cerrados" opacity="0" fill="none" stroke="{INK}" stroke-width="5" stroke-linecap="round">'
+                f'<path d="M{lx-12} {y-1} Q{lx} {y+9} {lx+12} {y-1}"/><path d="M{rx-12} {y-1} Q{rx} {y+9} {rx+12} {y-1}"/></g>')
+    return out
+
+def _eyes(pose, lx, rx, y, r, pr):
     if pose == "celebra":
         return (f'<circle cx="{lx}" cy="{y}" r="{r}" fill="#fff"/><circle cx="{rx}" cy="{y}" r="{r}" fill="#fff"/>'
                 f'<path d="M{lx-11} {y+4} Q{lx} {y-10} {lx+11} {y+4}" fill="none" stroke="{INK}" stroke-width="5.5" stroke-linecap="round"/>'
@@ -17,7 +24,7 @@ def eyes(pose, lx=78, rx=122, y=86, r=19, pr=9):
 def cheeks(y=108, lx=60, rx=140):
     return f'<ellipse cx="{lx}" cy="{y}" rx="9" ry="5" fill="#F3A6A0" opacity=".6"/><ellipse cx="{rx}" cy="{y}" rx="9" ry="5" fill="#F3A6A0" opacity=".6"/>'
 
-CONFETI = ('<g><circle cx="26" cy="30" r="5" fill="#F6C945"/><rect x="164" y="24" width="10" height="16" rx="2" fill="#5CC48A" transform="rotate(25 169 32)"/>'
+CONFETI = ('<g class="confeti"><circle cx="26" cy="30" r="5" fill="#F6C945"/><rect x="164" y="24" width="10" height="16" rx="2" fill="#5CC48A" transform="rotate(25 169 32)"/>'
            '<rect x="18" y="150" width="9" height="14" rx="2" fill="#F08AA8" transform="rotate(-20 22 157)"/><circle cx="184" cy="140" r="5" fill="#6AB0F5"/>'
            '<path d="M100 6 l4 9 10 1 -8 6 3 10 -9-5 -9 5 3-10 -8-6 10-1z" fill="#F6C945"/></g>')
 BOMBILLA = ('<g transform="translate(176 26)"><circle r="16" fill="#FFE27A"/><path d="M-6 14 h12 v7 a3 3 0 0 1 -3 3 h-6 a3 3 0 0 1 -3 -3z" fill="#B9B4C7"/>'
@@ -145,6 +152,31 @@ def tortuga(pose):
     if pose == "celebra": return svg(CONFETI + base + up + e + face)
     return svg(BOMBILLA + base + shapes + point + e + face)
 
+# ---------- Versión animada («vivo») ----------
+# Solo se mueve con CSS dentro del propio dibujo: no hace falta ninguna librería y pesa uno o dos KB más.
+# Normal: cada 10 s parpadea y da un saltito; cada área empieza en un momento distinto (así, en el menú,
+# solo se mueve una a la vez). Celebra: tres botes y el confeti centellea. Quietas con «movimiento reducido».
+RETRASO = {"lectura": 0, "escucha": 2, "escritura": 4, "mates": 6, "geo": 8}
+def vivo(area, pose):
+    s = ALL[area](pose)
+    i = s.index(">") + 1
+    d = RETRASO[area]
+    if pose == "celebra":
+        css = ('.todo{transform-origin:100px 205px;animation:bote .62s cubic-bezier(.3,.7,.4,1) 3 .15s}'
+               '@keyframes bote{0%,100%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-14px) scale(.98,1.03)}70%{transform:translateY(0) scale(1.03,.97)}}'
+               '.confeti>*{transform-box:fill-box;transform-origin:center;animation:brillo 1.6s ease-in-out infinite}'
+               '.confeti>:nth-child(2){animation-delay:.3s}.confeti>:nth-child(3){animation-delay:.6s}.confeti>:nth-child(4){animation-delay:.9s}.confeti>:nth-child(5){animation-delay:1.2s}'
+               '@keyframes brillo{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8) rotate(12deg)}}')
+    else:
+        css = (f'.todo{{transform-origin:100px 205px;animation:salto 10s ease-in-out {d}s infinite}}'
+               '@keyframes salto{0%,9%,100%{transform:translateY(0) rotate(0)}3%{transform:translateY(-7px) rotate(-3deg)}6%{transform:translateY(0) rotate(2deg)}}'
+               f'.ojos{{transform-box:fill-box;transform-origin:center;animation:parpadeo 10s linear {d + 1.4}s infinite}}'
+               '@keyframes parpadeo{0%,3%,100%{transform:scaleY(1)}1.2%{transform:scaleY(.08)}}'
+               f'.cerrados{{animation:parpado 10s linear {d + 1.4}s infinite}}'
+               '@keyframes parpado{0%,.7%,2%,100%{opacity:0}.9%,1.6%{opacity:1}}')
+    css += '@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
+    return s[:i] + f'<style>{css}</style><g class="todo">' + s[i:-6] + '</g></svg>'
+
 ALL = {"lectura": buho, "escucha": liebre, "escritura": ardilla, "mates": pulpo, "geo": tortuga}
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -153,6 +185,8 @@ if __name__ == "__main__":
         for p in ("normal", "celebra", "pista"):
             s = re.sub(r">\s+<", "><", f(p))
             open(os.path.join(out, f"{area}-{p}.svg"), "w").write(s)
+        for p in ("normal", "celebra"):
+            open(os.path.join(out, f"{area}-{p}-vivo.svg"), "w").write(re.sub(r">\s+<", "><", vivo(area, p)))
     bg = {"lectura": "#DCEBFF", "escucha": "#FFE9D2", "escritura": "#DDF3E5", "mates": "#FFEFC8", "geo": "#DCEEFF"}
     html = '<html><body style="margin:0;padding:20px;background:#fff;font-family:sans-serif"><table cellspacing="12">' + "".join(
         f'<tr><td style="font-weight:700">{a}</td>' + "".join(f'<td style="background:{bg[a]};border-radius:20px;padding:10px"><img src="{out}/{a}-{p}.svg" width="190"></td>' for p in ("normal", "celebra", "pista")) +
