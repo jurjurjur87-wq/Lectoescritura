@@ -141,7 +141,7 @@
         app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
           if (answered) return; tries++; if (opts[+b.dataset.o] === good) { answered = true; b.classList.add("ok"); q++;
             if (q >= qs.length) { const t = Math.min(3, 1 + fails); record(ctx.area, ctx.lvl, it.key, t, acc(t), performance.now() - t0, it.act); celebrate(); praise(); setTimeout(() => ctx.done(fails === 0), 1500); }
-            else { praise(); setTimeout(draw, 900); } }
+            else { sfx("ok"); praise(); setTimeout(draw, 900); } }
           else { fails++; b.classList.add("bad"); b.disabled = true; tryAgain(); } });
       };
       draw();
@@ -475,7 +475,7 @@
         app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
           if (answered) return; if (opts[+b.dataset.o] === good) { answered = true; b.classList.add("ok"); q++;
             if (q >= qs.length) { const t = Math.min(3, 1 + fails); record(ctx.area, ctx.lvl, it.key, t, acc(t), performance.now() - t0, it.act); celebrate(); praise(); setTimeout(() => ctx.done(fails === 0), 1500); }
-            else { praise(); setTimeout(ask1, 900); } }
+            else { sfx("ok"); praise(); setTimeout(ask1, 900); } }
           else { fails++; b.classList.add("bad"); b.disabled = true; tryAgain(); } });
       };
       listen();

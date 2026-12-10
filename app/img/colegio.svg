@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="Dibujo del colegio">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9DFF3"/><stop offset="1" stop-color="#F1F6FB"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE4FA"/><stop offset="1" stop-color="#F4F8FD"/></linearGradient>
     <pattern id="azulejo" width="14" height="14" patternUnits="userSpaceOnUse">
       <rect width="14" height="14" fill="#FBFBFD"/>
       <path d="M7 1 L13 7 L7 13 L1 7Z" fill="none" stroke="#3E63A8" stroke-width="1.6"/>
@@ -23,7 +23,7 @@
       <path d="M6 0V34M13 0V34M20 0V34M27 0V34M34 0V34M41 0V34M48 0V34M55 0V34M0 11H60M0 23H60" stroke="#8B5A3C" stroke-width="2"/>
     </symbol>
   </defs>
-<style>#scene rect:not(.ns),#scene path:not(.ns),#scene circle{stroke:#2E2A3B;stroke-width:3;stroke-linejoin:round}#scene ellipse{stroke:none}</style><g id="scene">
+<style>#scene rect:not(.ns),#scene path:not(.ns),#scene circle{stroke:rgba(46,42,59,.14);stroke-width:2;stroke-linejoin:round}#scene ellipse{stroke:none}</style><g id="scene">
 
   <!-- cielo, nubes y monte -->
   <rect class="ns" width="1200" height="320" fill="url(#sky)"/>
@@ -117,6 +117,6 @@
     <g fill="#F2A23A"><circle cx="1172" cy="160" r="5"/><circle cx="1188" cy="190" r="5"/></g>
   </g>
 </g>
-<g stroke="#2E2A3B" stroke-width="3"><circle cx="1110" cy="42" r="26" fill="#FFD34D"/></g>
+<circle cx="1110" cy="42" r="34" fill="#FFE9A0" opacity=".6"/><circle cx="1110" cy="42" r="26" fill="#FFD34D"/>
 <g fill="#2E2A3B"><circle cx="1101" cy="38" r="3"/><circle cx="1119" cy="38" r="3"/></g><path d="M1100 49 Q1110 57 1120 49" stroke="#2E2A3B" stroke-width="3" fill="none" stroke-linecap="round"/>
 <g fill="#F7A1BC"><circle cx="1096" cy="47" r="3.5"/><circle cx="1124" cy="47" r="3.5"/></g></svg>

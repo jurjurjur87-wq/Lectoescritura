@@ -233,7 +233,7 @@ function praise(name){
   if(rec.length) return AUDIO.play(pick(rec));
   tts(name?`¡Muy bien, ${name}!`:pick(["¡Muy bien!","¡Genial!","¡Eso es!","¡Fenomenal!"]));
 }
-function tryAgain(){ if(S.pending) S.pending.tries++; say("Prueba otra vez","aviso:otra"); }
+function tryAgain(){ sfx("bad"); if(S.pending) S.pending.tries++; say("Prueba otra vez","aviso:otra"); }
 
 /* =========================================================
    UTILIDADES DE INTERFAZ
@@ -266,6 +266,53 @@ function h(html,key){
   if(nm){ nm.classList.add("enter-"+k); nm.addEventListener("animationend",()=>nm.classList.remove("enter-"+k),{once:true}); }
   setTimeout(()=>ghost.remove(),200);
 }
+/* Sonidos de interfaz: suaves y cortos, sintetizados (sin archivos). Toque, acierto, fallo y fin de ronda.
+   Se quitan en Ajustes. El volumen general es bajo a propósito. */
+let ACX=null, SFX_OUT=null;
+function sfxCtx(){ if(ACX) return ACX; const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; ACX=new C();
+  const comp=ACX.createDynamicsCompressor(); const lp=ACX.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+  SFX_OUT=ACX.createGain(); SFX_OUT.gain.value=.16; SFX_OUT.connect(lp); lp.connect(comp); comp.connect(ACX.destination); return ACX; }
+function tone(f0,f1,t0,dur,type="sine",vol=1){ const c=ACX, o=c.createOscillator(), g=c.createGain(); o.type=type;
+  o.frequency.setValueAtTime(f0,t0); if(f1&&f1!==f0) o.frequency.exponentialRampToValueAtTime(f1,t0+dur*.8);
+  g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+Math.min(.012,dur/4)); g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  o.connect(g); g.connect(SFX_OUT); o.start(t0); o.stop(t0+dur+.02); }
+function sfx(kind){
+  if(DB.settings.sounds===false) return; const c=sfxCtx(); if(!c) return; if(c.state==="suspended") c.resume(); const t=c.currentTime+.01;
+  if(kind==="tap"){ tone(720,560,t,.06,"sine",.5); }
+  else if(kind==="ok"){ tone(659.3,0,t,.32,"triangle",.55); tone(987.8,0,t+.09,.42,"triangle",.5); tone(1975.5,0,t+.09,.25,"sine",.08); }
+  else if(kind==="bad"){ tone(330,220,t,.22,"sine",.55); tone(165,110,t,.22,"sine",.25); }
+  else if(kind==="fin"){ [523.3,659.3,784,1046.5].forEach((f,i)=>tone(f,0,t+i*.09,.45,"triangle",.45)); tone(2093,0,t+.36,.5,"sine",.07); }
+}
+document.addEventListener("click",e=>{ if(!inStudent()) return; const b=e.target.closest("button,.opt,.tile,.piece,.slot,.m-key,.lx-slot"); if(b&&!b.matches("[data-ok]")) sfx("tap"); });
+
+/* Dibujos de color en toda la app: cada emoji que aparece en pantalla se cambia por su dibujo (Fluent Emoji),
+   que se ve igual en todos los equipos. Si no hay dibujo, se queda el emoji. No se toca nada dentro de dibujos SVG ni de campos de texto. */
+const EMO_RE=/\p{Extended_Pictographic}/u;
+const SEG=window.Intl&&Intl.Segmenter?new Intl.Segmenter("es",{granularity:"grapheme"}):null;
+function emoFile(g){ return EMO_FILE[g]||EMO_FILE[g.replace(/\uFE0F/g,"")]||EMO_FILE[g+"\uFE0F"]; }
+function fluentize(root){
+  if(!root) return; const nodes=[];
+  if(root.nodeType===3){ const p=root.parentElement; if(p&&!p.closest("svg,textarea,select,option,script,style,[data-noemo]")) nodes.push(root); }
+  else if(root.nodeType===1){
+    if(root.closest("svg,textarea,select,option,script,style,[data-noemo]")) return;
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{ const p=n.parentElement; if(!p||p.closest("svg,textarea,select,option,script,style,[data-noemo]")) return NodeFilter.FILTER_REJECT; return EMO_RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP; }});
+    let n; while((n=w.nextNode())) nodes.push(n);
+  }
+  nodes.forEach(n=>{
+    const s=n.nodeValue; if(!s||!EMO_RE.test(s)||!n.parentNode) return;
+    const parts=SEG?[...SEG.segment(s)].map(x=>x.segment):Array.from(s);
+    if(!parts.some(g=>EMO_RE.test(g)&&emoFile(g))) return;
+    const frag=document.createDocumentFragment(); let buf="";
+    parts.forEach(g=>{ const f=EMO_RE.test(g)&&emoFile(g);
+      if(f){ if(buf){ frag.appendChild(document.createTextNode(buf)); buf=""; } const im=document.createElement("img"); im.className="fe"; im.src="img/emoji/"+f; im.alt=""; im.draggable=false; frag.appendChild(im); }
+      else buf+=g; });
+    if(buf) frag.appendChild(document.createTextNode(buf));
+    n.parentNode.replaceChild(frag,n);
+  });
+}
+new MutationObserver(ms=>{ for(const m of ms){ if(m.type==="characterData") fluentize(m.target); else m.addedNodes.forEach(fluentize); } })
+  .observe(document.body,{childList:true,subtree:true,characterData:true});
+
 /* Mascotas de las áreas: búho (Leer), liebre (Escuchar), ardilla (Escribir), pulpo (Matemáticas), tortuga (Geometría).
    Posturas: normal, celebra, pista. No salen en el aspecto Sensible. */
 const MASCOT_NAME={lectura:"el búho",escucha:"la liebre",escritura:"la ardilla",mates:"el pulpo",geo:"la tortuga"};
@@ -294,7 +341,8 @@ function confirmBox(text,okLabel,onOk){
   modal(`<h3>${esc(text)}</h3><div class="row end"><button class="btn" data-x>Cancelar</button><button class="btn danger" data-ok>${esc(okLabel)}</button></div>`,
     (m,close)=>{ m.querySelector("[data-x]").onclick=close; m.querySelector("[data-ok]").onclick=()=>{close();onOk();}; });
 }
-function celebrate(){
+function celebrate(fin){
+  sfx(fin?"fin":"ok");
   const mode=DB.settings.celebration||"confeti";
   if(mode==="nada" || sensible()) return;
   const reduced=window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -666,7 +714,7 @@ function runRound(area,lvl,items,again,title){
 function roundEnd(area,good,total,again,title){
   const st=student(); applyLook();
   const stars=good===total?3:good>=total*.6?2:1;
-  celebrate(); praise(st.name);
+  celebrate(true); praise(st.name);
   const tp=turnsPanel(st);
   h(`${topBar(AREA_TITLE[area]+(title?" · "+esc(title):""),true)}
   <div class="main center re-main ${tp?"with-turns":""}">
@@ -1915,8 +1963,8 @@ function weekly(recs,n){
   return out;
 }
 function spark(recs){
-  const w=weekly(recs,4); const mx=Math.max(1,...w.map(x=>x.n));
-  return `<svg width="84" height="26" viewBox="0 0 84 26" aria-label="Actividad semanal">${w.map((x,i)=>{const v=x.n?Math.max(3,x.n/mx*24):2;return `<rect x="${i*21+2}" y="${26-v}" width="16" height="${v}" rx="3" fill="${x.n?"#8E6DE0":"#E6DFF2"}"><title>${x.n} ejercicios</title></rect>`;}).join("")}</svg>`;
+  const w=weekly(recs,8); const mx=Math.max(1,...w.map(x=>x.n));
+  return `<svg width="96" height="28" viewBox="0 0 96 28" class="spark" aria-label="Actividad de las últimas 8 semanas">${w.map((x,i)=>{const v=x.n?Math.max(3,x.n/mx*24):2;return `<rect x="${i*12+1}" y="${27-v}" width="9" height="${v}" rx="2.5" fill="${x.n?(i===7?"#6B4FD0":"#B9A6F0"):"#EAE5F3"}"><title>${x.n} ejercicios</title></rect>`;}).join("")}</svg>`;
 }
 function tabProgress(body){
   const mine=myGroups().filter(g=>teachesIn(g.id));     // el progreso solo de las clases en las que das clase
@@ -1925,8 +1973,14 @@ function tabProgress(body){
   if(S.tStudent) return studentProgress(body,byId(DB.students,S.tStudent));
   const g=byId(DB.groups,S.tGroup);
   const sts=DB.students.filter(s=>inGroup(s,g.id)).sort((a,b)=>a.name.localeCompare(b.name,"es"));
+  const allR=sts.flatMap(x=>visibleRecs(x)); const ws=weekStart(Date.now()); const thisW=allR.filter(r=>r.t>=ws);
+  const activeW=new Set(thisW.map(r=>r.st)).size, smC=summarize(allR), wkC=weekly(allR,8);
+  if(sts.length) body.insertAdjacentHTML("beforeend",`<div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">La clase de un vistazo</h3><span class="muted small-t">Media de toda la clase</span></div>
+    <div class="kpis"><div class="kpi kpi-days"><div class="kpi-h">${emoImg("🧑‍🤝‍🧑")||""}<span>Esta semana</span></div><b>${activeW}<small> de ${sts.length}</small></b><small>alumnos han practicado · ${thisW.length} ejercicios</small></div>
+    ${AREA_SER.map(([k,lab,col,emo,what])=>{ const series=wkC.map(w=>w[k]); return `<div class="kpi" style="--c:${col}"><div class="kpi-h">${emoImg(emo)||""}<span>${lab}</span></div><div class="kpi-v"><b>${smC[k]==null?"—":smC[k]+"<small>%</small>"}</b></div>${trendLine(series,col)}<small>${what}</small></div>`; }).join("")}</div>
+    ${weeklyChart(wkC)}</div>`);
   body.insertAdjacentHTML("beforeend",`<div class="panel"><div class="row"><h3 style="margin:0">Resumen de la clase</h3><span style="flex:1"></span>${sts.length?`<button class="btn small" data-msheet>${svgIco("calculator","ico")} Ficha de problemas para la clase</button>`:""}</div>
-  ${sts.length?`<div class="tw"><table class="pr-table"><thead><tr><th></th><th>Nombre</th><th>Días de uso</th><th>Escuchar<br><small>aciertos a la primera</small></th><th>Lectura<br><small>aciertos a la primera</small></th><th>Escritura<br><small>precisión del trazo</small></th><th>Matemáticas<br><small>aciertos a la primera</small></th><th>Geometría<br><small>aciertos a la primera</small></th><th>Últimas 4 semanas</th><th>Último uso</th></tr></thead><tbody>
+  ${sts.length?`<div class="tw"><table class="pr-table"><thead><tr><th></th><th>Nombre</th><th>Días de uso</th><th>Escuchar<br><small>aciertos a la primera</small></th><th>Lectura<br><small>aciertos a la primera</small></th><th>Escritura<br><small>precisión del trazo</small></th><th>Matemáticas<br><small>aciertos a la primera</small></th><th>Geometría<br><small>aciertos a la primera</small></th><th>8 semanas</th><th>Último uso</th></tr></thead><tbody>
   ${sts.map(s=>{const recs=visibleRecs(s); const sm=summarize(recs);
     return `<tr class="click" data-s="${s.id}"><td class="av-td">${avIcon(s.avatar)}</td><td><b>${esc(s.name)}</b></td><td data-lab="Días de uso">${sm.days}</td>
     <td data-lab="Escuchar"><span class="chip pct" style="background:${pctColor(sm.escu)}">${sm.escu==null?"—":sm.escu+" %"}</span> <small class="muted">${sm.nU} ej.</small></td>
@@ -1934,10 +1988,11 @@ function tabProgress(body){
     <td data-lab="Escritura"><span class="chip pct" style="background:${pctColor(sm.escr)}">${sm.escr==null?"—":sm.escr+" %"}</span> <small class="muted">${sm.nE} ej.</small></td>
     <td data-lab="Matemáticas"><span class="chip pct" style="background:${pctColor(sm.mate)}">${sm.mate==null?"—":sm.mate+" %"}</span> <small class="muted">${sm.nM} ej.</small></td>
     <td data-lab="Geometría"><span class="chip pct" style="background:${pctColor(sm.geo)}">${sm.geo==null?"—":sm.geo+" %"}</span> <small class="muted">${sm.nG} ej.</small></td>
-    <td data-lab="4 semanas">${spark(recs)}</td><td data-lab="Último uso">${fmtDate(sm.last)}</td></tr>`;}).join("")}
+    <td data-lab="8 semanas">${spark(recs)}</td><td data-lab="Último uso">${fmtDate(sm.last)}</td></tr>`;}).join("")}
   </tbody></table></div><p class="muted small-t">Toca un alumno para ver su evolución, el detalle por letras y el informe imprimible.</p>`:`<div class="empty">No hay alumnado en esta clase.</div>`}</div>`);
   body.querySelectorAll("[data-s]").forEach(r=>r.onclick=()=>{S.tStudent=r.dataset.s;teacherPanel();});
   const ms=body.querySelector("[data-msheet]"); if(ms) ms.onclick=()=>mathSheetDialog(null);
+  bindChart(body);
 }
 function studentAnalysis(s){
   const recs=visibleRecs(s); const sm=summarize(recs); const wk=weekly(recs,8);
@@ -1960,22 +2015,42 @@ function studentAnalysis(s){
     .sort((a,b)=>a.ord-b.ord);
   return {recs,sm,wk,cellL,cellE,hardest,mastered,pending,acts};
 }
-function weeklyChart(wk){
-  const Wd=640,Hd=220,pl=36,pb=28,bw=(Wd-pl-10)/wk.length;
-  const y=v=>Hd-pb-(v/100)*(Hd-pb-12);
-  const bars=wk.map((x,i)=>{
-    const X=pl+i*bw; let r="";
-    const bw3=bw*.15;
-    if(x.escu!=null) r+=`<rect x="${X+bw*.08}" y="${y(x.escu)}" width="${bw3}" height="${Hd-pb-y(x.escu)}" rx="4" fill="#E8873D"><title>Escuchar ${x.escu} %</title></rect>`;
-    if(x.lect!=null) r+=`<rect x="${X+bw*.25}" y="${y(x.lect)}" width="${bw3}" height="${Hd-pb-y(x.lect)}" rx="4" fill="#6C4AB6"><title>Lectura ${x.lect} %</title></rect>`;
-    if(x.escr!=null) r+=`<rect x="${X+bw*.42}" y="${y(x.escr)}" width="${bw3}" height="${Hd-pb-y(x.escr)}" rx="4" fill="#2E9E8F"><title>Escritura ${x.escr} %</title></rect>`;
-    if(x.mate!=null) r+=`<rect x="${X+bw*.59}" y="${y(x.mate)}" width="${bw3}" height="${Hd-pb-y(x.mate)}" rx="4" fill="#D99A1E"><title>Matemáticas ${x.mate} %</title></rect>`;
-    if(x.geo!=null) r+=`<rect x="${X+bw*.76}" y="${y(x.geo)}" width="${bw3}" height="${Hd-pb-y(x.geo)}" rx="4" fill="#2F80C8"><title>Geometría ${x.geo} %</title></rect>`;
-    r+=`<text x="${X+bw/2}" y="${Hd-8}" text-anchor="middle" font-size="12" fill="#6B6380">${new Date(x.ws).toLocaleDateString("es-ES",{day:"numeric",month:"numeric"})}</text>`;
-    return r;}).join("");
-  const grid=[0,50,100].map(v=>`<line x1="${pl}" x2="${Wd-6}" y1="${y(v)}" y2="${y(v)}" stroke="#ECE7F4"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#6B6380">${v}%</text>`).join("");
-  return `<div class="legend"><span><i style="background:#E8873D"></i>Escuchar (aciertos a la primera)</span><span><i style="background:#6C4AB6"></i>Lectura (aciertos a la primera)</span><span><i style="background:#2E9E8F"></i>Escritura (precisión)</span><span><i style="background:#D99A1E"></i>Matemáticas (aciertos a la primera)</span><span><i style="background:#2F80C8"></i>Geometría (aciertos a la primera)</span></div>
-    <svg viewBox="0 0 ${Wd} ${Hd}" class="wchart">${grid}${bars}</svg>`;
+// Áreas en las gráficas: mismo orden y colores en todo el panel
+const AREA_SER=[["escu","Escuchar","#E8873D","👂","aciertos a la primera"],["lect","Leer","#6B4FD0","📖","aciertos a la primera"],["escr","Escribir","#2BA36A","✏️","precisión del trazo"],["mate","Matemáticas","#D99A1E","🧮","aciertos a la primera"],["geo","Geometría","#2F80C8","📐","aciertos a la primera"]];
+// Gráfica de evolución: una línea por área (0–100 %) y, debajo, barras suaves con los ejercicios de cada semana
+function weeklyChart(wk,interactive=true){
+  const Wd=720,Hd=270,pl=40,pr=14,pt=14,pb=34, n=wk.length, cw=(Wd-pl-pr)/n;
+  const x=i=>pl+cw*i+cw/2, y=v=>pt+(1-v/100)*(Hd-pt-pb);
+  const mx=Math.max(1,...wk.map(w=>w.n));
+  const vol=wk.map((w,i)=>{ const hgt=w.n?Math.max(4,w.n/mx*(Hd-pt-pb)*.32):0; return hgt?`<rect x="${(x(i)-cw*.3).toFixed(1)}" y="${(Hd-pb-hgt).toFixed(1)}" width="${(cw*.6).toFixed(1)}" height="${hgt.toFixed(1)}" rx="5" class="wc-vol"><title>${w.n} ejercicios</title></rect>`:""; }).join("");
+  const grid=[0,25,50,75,100].map(v=>`<line x1="${pl}" x2="${Wd-pr}" y1="${y(v)}" y2="${y(v)}" class="wc-grid${v%50?" thin":""}"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" class="wc-ax">${v}%</text>`).join("");
+  const xl=wk.map((w,i)=>`<text x="${x(i)}" y="${Hd-12}" text-anchor="middle" class="wc-ax${i===n-1?" now":""}">${i===n-1?"Esta sem.":new Date(w.ws).toLocaleDateString("es-ES",{day:"numeric",month:"short"}).replace(".","")}</text>`).join("");
+  const lines=AREA_SER.map(([k,lab,col])=>{
+    let d="", pts=""; let pen=false;
+    wk.forEach((w,i)=>{ const v=w[k]; if(v==null){ pen=false; return; } d+=`${pen?"L":"M"}${x(i).toFixed(1)} ${y(v).toFixed(1)} `; pen=true;
+      pts+=`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4.5" fill="#fff" stroke="${col}" stroke-width="2.5"><title>${lab}: ${v} %</title></circle>`; });
+    return d?`<g class="wc-ser" data-k="${k}"><path d="${d}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${pts}</g>`:""; }).join("");
+  const any=wk.some(w=>w.n);
+  const legend=`<div class="wc-legend">${AREA_SER.map(([k,lab,col])=>`<button class="wc-chip" ${interactive?`data-ser="${k}"`:""} style="--c:${col}"><i></i>${lab}</button>`).join("")}<span class="wc-chip vol"><i></i>Ejercicios por semana</span></div>`;
+  return `<div class="wc">${legend}<svg viewBox="0 0 ${Wd} ${Hd}" class="wchart" role="img" aria-label="Evolución semanal">${grid}${vol}${lines}${xl}${any?"":`<text x="${Wd/2}" y="${Hd/2}" text-anchor="middle" class="wc-ax">Sin actividad en estas semanas</text>`}</svg></div>`;
+}
+function bindChart(root){ root.querySelectorAll("[data-ser]").forEach(b=>b.onclick=()=>{ const k=b.dataset.ser; b.classList.toggle("off"); const g=root.querySelector(`.wc-ser[data-k="${k}"]`); if(g) g.classList.toggle("hide"); }); }
+// Línea pequeña de tendencia para las tarjetas de cada área
+function trendLine(vals,col){
+  const pts=vals.map((v,i)=>v==null?null:[i*(100/(vals.length-1||1)),30-v*.26]); const d=pts.reduce((a,p,i)=>p?a+`${a&&pts[i-1]?"L":"M"}${p[0].toFixed(1)} ${p[1].toFixed(1)} `:a,"");
+  const last=[...pts].reverse().find(Boolean);
+  return `<svg viewBox="-3 -3 106 36" class="kpi-spark" aria-hidden="true">${d?`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`:""}${last?`<circle cx="${last[0]}" cy="${last[1]}" r="3.2" fill="${col}"/>`:""}</svg>`;
+}
+const avgOf=a=>{ const v=a.filter(x=>x!=null); return v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length):null; };
+// Tarjetas de resumen por área: porcentaje, tendencia de 8 semanas y cambio respecto al mes anterior
+function areaCards(sm,wk){
+  const nk={escu:"nU",lect:"nL",escr:"nE",mate:"nM",geo:"nG"};
+  return `<div class="kpis"><div class="kpi kpi-days"><div class="kpi-h">${emoImg("📅")||""}<span>Días de uso</span></div><b>${sm.days}</b><small>${sm.fails?`${sm.fails} ejercicios sin terminar bien`:"Todo terminado"}</small></div>
+    ${AREA_SER.map(([k,lab,col,emo,what])=>{ const v=sm[k]; const series=wk.map(w=>w[k]);
+      const now=avgOf(series.slice(-4)), before=avgOf(series.slice(-8,-4)); const dlt=now!=null&&before!=null?now-before:null;
+      return `<div class="kpi" style="--c:${col}"><div class="kpi-h">${emoImg(emo)||""}<span>${lab}</span></div>
+        <div class="kpi-v"><b>${v==null?"—":v+"<small>%</small>"}</b>${dlt!=null&&Math.abs(dlt)>=3?`<span class="kpi-d ${dlt>0?"up":"down"}">${dlt>0?"▲":"▼"} ${Math.abs(dlt)}</span>`:""}</div>
+        ${trendLine(series,col)}<small>${what} · ${sm[nk[k]]} ej.</small></div>`; }).join("")}</div>`;
 }
 function heat(fn,lab){ return `<h3 style="margin-top:1em">${lab}</h3><div class="heat">${LETTERS.map(l=>{const v=fn(l);return `<div style="background:${pctColor(v)}">${l}<small>${v==null?"—":v+"%"}</small></div>`;}).join("")}</div>`; }
 const heatLegend=`<div class="legend"><span><i style="background:#CDEFD9"></i>80 % o más</span><span><i style="background:#FBE7C2"></i>50–79 %</span><span><i style="background:#F8D3D1"></i>menos de 50 %</span><span><i style="background:#EEEAF4"></i>sin datos</span></div>`;
@@ -1986,15 +2061,9 @@ function studentProgress(body,s){
     ${(c=>`<span class="chip">Escuchar: ${LEVELS.escucha[c.escucha||1]}</span><span class="chip">Lectura: ${LEVELS.lectura[c.lectura]}</span><span class="chip">Escritura: ${LEVELS.escritura[c.escritura]}</span><span class="chip">Matemáticas: ${LEVELS.mates[c.mates||1]}</span><span class="chip">Geometría: ${LEVELS.geo[c.geo||1]}</span><span class="chip">${FONTS[c.font].label}</span>`)(cfgFor(s,S.tGroup))}
     <span style="flex:1"></span><button class="btn small" data-sheet>${ICON.pencil} Ficha de repaso</button><button class="btn small" data-msheet>${svgIco("calculator","ico")} Ficha de problemas</button><button class="btn primary small" data-report>${ICON.print} Informe</button></div>
     ${DB.records.some(r=>r.st===s.id)&&recs.length<DB.records.filter(r=>r.st===s.id).length?`<p class="muted small-t" style="margin:.4em 0 0">🔒 Solo ves lo que ha hecho en tus clases. Lo que hace en otras clases lo ve quien da clase allí.</p>`:""}
-    <div class="stats">
-      <div><div class="muted">Días de uso</div><b>${sm.days}</b><small class="muted">${sm.fails} ejercicios sin terminar bien</small></div>
-      <div><div class="muted">Escuchar · aciertos a la primera</div><b>${sm.escu==null?"—":sm.escu+" %"}</b><small class="muted">${sm.nU} ejercicios</small></div>
-      <div><div class="muted">Lectura · aciertos a la primera</div><b>${sm.lect==null?"—":sm.lect+" %"}</b><small class="muted">${sm.nL} ejercicios</small></div>
-      <div><div class="muted">Escritura · precisión media</div><b>${sm.escr==null?"—":sm.escr+" %"}</b><small class="muted">${sm.nE} ejercicios</small></div>
-      <div><div class="muted">Matemáticas · aciertos a la primera</div><b>${sm.mate==null?"—":sm.mate+" %"}</b><small class="muted">${sm.nM} problemas</small></div>
-      <div><div class="muted">Geometría · aciertos a la primera</div><b>${sm.geo==null?"—":sm.geo+" %"}</b><small class="muted">${sm.nG} ejercicios</small></div>
-    </div></div>
-  <div class="panel"><h3>Evolución semanal</h3>${weeklyChart(A.wk)}${recs.length?"":`<p class="empty">Todavía no hay actividad registrada.</p>`}</div>
+    ${areaCards(sm,A.wk)}
+</div>
+  <div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Evolución de las últimas 8 semanas</h3><span class="muted small-t">Toca un área para mostrarla u ocultarla</span></div>${weeklyChart(A.wk)}${recs.length?"":`<p class="empty">Todavía no hay actividad registrada.</p>`}</div>
   <div class="panel">${heat(A.cellL,"Reconocimiento de letras (lectura)")}${heat(A.cellE,"Trazado de letras (escritura)")}${heatLegend}</div>
   ${A.hardest.length?`<div class="panel"><h3>Lo que más le cuesta (sílabas, palabras y frases)</h3>${A.hardest.map(x=>`<span class="chip pct" style="background:${pctColor(x.v)}">${{lectura:"Lectura",escritura:"Escritura",escucha:"Escuchar",mates:"Matemáticas",geo:"Geometría"}[x.area]} · ${esc(x.item)} · ${x.v} %</span>`).join(" ")}</div>`:""}
   ${A.acts.length?`<div class="panel"><h3>Por actividad</h3><p class="muted small-t" style="margin-top:0">Escuchar y Leer: aciertos a la primera. Escribir: precisión del trazado.</p><div class="tw"><table><thead><tr><th>Área</th><th>Nivel</th><th>Actividad</th><th>Veces</th><th>Resultado</th><th>Sin terminar</th><th>Última vez</th></tr></thead><tbody>
@@ -2003,6 +2072,7 @@ function studentProgress(body,s){
   <div class="panel"><h3>Actividad reciente</h3>${recs.length?`<div class="tw"><table><thead><tr><th>Fecha</th><th>Área</th><th>Actividad</th><th>Ejercicio</th><th>Intentos</th><th>Resultado</th></tr></thead><tbody>
     ${recs.slice(-15).reverse().map(r=>`<tr><td>${new Date(r.t).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td>${{lectura:"Lectura",escritura:"Escritura",escucha:"Escuchar",mates:"Matemáticas",geo:"Geometría"}[r.area]}</td><td>${actName(r.area,r.lvl,r.act)}</td><td><b>${esc(r.item)}</b></td><td>${r.tries}</td><td>${r.fail?`<span class="chip pct" style="background:#F8D3D1">Sin terminar</span>`:r.acc+" %"}</td></tr>`).join("")}
   </tbody></table></div>`:`<div class="empty">Sin actividad.</div>`}</div>`);
+  bindChart(body);
   body.querySelector("[data-backp]").onclick=()=>{S.tStudent=null;teacherPanel();};
   body.querySelector("[data-report]").onclick=()=>openReport(s);
   body.querySelector("[data-sheet]").onclick=()=>sheetDialog(s);
@@ -2040,7 +2110,7 @@ function openReport(s){
         <tr><td>Geometría: aciertos a la primera</td><td>${A.sm.geo==null?"—":A.sm.geo+" %"} (${A.sm.nG} ejercicios)</td></tr>
       </table></div>
     </section>
-    <section><h2>Evolución de las últimas 8 semanas</h2>${weeklyChart(A.wk)}</section>
+    <section><h2>Evolución de las últimas 8 semanas</h2>${weeklyChart(A.wk,false)}</section>
     <section>${heat(A.cellL,"Reconocimiento de letras")}${heat(A.cellE,"Trazado de letras")}${heatLegend}</section>
     <section class="r-grid">
       <div><h2>Letras consolidadas</h2><p>${A.mastered.length?A.mastered.join(" "):"Ninguna todavía (80 % o más en lectura y escritura)."}</p></div>
@@ -2449,7 +2519,7 @@ function tabSettings(body){
     <div class="row" style="margin-top:.4em"><button class="btn small" data-fontall>Aplicar a todas las clases y a todo el alumnado</button></div></div>
   <div class="panel"><h3>Celebración al acertar</h3>
     <p class="muted" style="margin-top:0">En modo sensible no hay animaciones, elijas lo que elijas aquí.</p>
-    ${opt("cel","confeti",cur==="confeti","Estrellas","Caen unas estrellas por la pantalla.")}
+    ${opt("cel","confeti",cur==="confeti","Confeti","Caen trocitos de papel de colores.")}
     ${opt("cel","check",cur==="check","Solo una marca ✓","Aparece un ✓ verde y desaparece.")}
     ${opt("cel","nada",cur==="nada","Sin animaciones","Solo cambia de color la respuesta o el trazo.")}
     <div class="row" style="margin-top:.4em"><button class="btn small" data-test>${ICON.eye} Probar</button></div></div>
@@ -2458,6 +2528,9 @@ function tabSettings(body){
     <div class="row"><select data-voice style="min-width:16em"></select><button class="btn small" data-vtest>${ICON.speaker} Probar con preguntas</button></div></div>
   <div class="panel"><h3>Voz de ánimo</h3>
     ${opt("praise","1",st.praise!==false,"Decir «¡Muy bien!» al acertar","Si lo desactivas, la voz solo lee los enunciados. Puedes grabar tus propios ánimos en la pestaña Audios.","checkbox")}</div>
+  <div class="panel"><h3>Sonidos</h3>
+    ${opt("sounds","1",st.sounds!==false,"Sonidos suaves al tocar y al responder","Un toque suave al pulsar, una campanita al acertar y un sonido grave y corto al fallar. Muy bajitos, para no molestar en clase.","checkbox")}
+    <div class="row" style="margin-top:.4em"><button class="btn small" data-sfxtest>${ICON.speaker} Probar</button></div></div>
   <div class="panel"><h3>Dibujos</h3>
     ${opt("pic","auto",st.pictos!=="emoji","Pictogramas ARASAAC cuando estén descargados","Se usan solos en todas las actividades. Si falta alguno, se usa el emoji. Se descargan una vez con internet y quedan guardados en este equipo.")}
     ${opt("pic","emoji",st.pictos==="emoji","Solo emojis","No se usan pictogramas aunque estén descargados (las fotos propias sí se usan).")}
@@ -2493,6 +2566,8 @@ function tabSettings(body){
       DB.groups.forEach(g=>g.defaults.font=f); DB.students.forEach(x=>{ x.cfg.font=f; Object.values(x.cfgBy||{}).forEach(c=>c.font=f); }); save(); rerender(); toast("Aplicado a todos"); }); };
   body.querySelectorAll("input[name=cel]").forEach(r=>r.onchange=()=>{st.celebration=r.value; save(); rerender(); toast("Guardado");});
   body.querySelector("input[name=praise]").onchange=e=>{st.praise=e.target.checked; save(); rerender(); toast("Guardado");};
+  body.querySelector("input[name=sounds]").onchange=e=>{st.sounds=e.target.checked; save(); rerender(); toast("Guardado");};
+  body.querySelector("[data-sfxtest]").onclick=()=>{ const was=st.sounds; st.sounds=true; sfx("tap"); setTimeout(()=>sfx("ok"),350); setTimeout(()=>sfx("bad"),1100); setTimeout(()=>sfx("fin"),1800); setTimeout(()=>{st.sounds=was;},2600); };
   body.querySelectorAll("input[name=pic]").forEach(r=>r.onchange=()=>{st.pictos=r.value; save(); rerender(); toast("Guardado");});
   // Elegir la voz de este equipo (solo voces en español)
   const vsel=body.querySelector("[data-voice]");
@@ -2590,7 +2665,14 @@ if(DESKTOP && DESKTOP.onCloseRequest){
 }
 // Pedir al navegador que no borre los datos aunque falte espacio
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persisted().then(p=>{ if(!p) navigator.storage.persist(); }); }catch(e){}
-Promise.all([AUDIO.init(),PICTO.init(),initRecords(),initRecent()]).finally(()=>{
+// Pantalla de bienvenida al abrir la app (se quita sola en cuanto todo está listo, o al tocarla)
+const SPLASH=(()=>{ const d=document.createElement("div"); d.className="splash"+(sensible()?" calm":""); const t0=Date.now();
+  d.innerHTML=`<div class="sp-in"><img class="sp-icon" src="icon.svg" alt=""><div class="sp-name">Lectoescritura</div><div class="sp-sub">Leer · Escuchar · Escribir · Matemáticas · Geometría</div>
+    ${sensible()?"":`<div class="sp-masc">${["escucha","lectura","escritura","mates","geo"].map(a=>`<img src="img/mascotas/${a}-normal.svg" alt="">`).join("")}</div>`}</div>`;
+  document.body.appendChild(d);
+  const hide=()=>{ if(d.classList.contains("out")) return; d.classList.add("out"); setTimeout(()=>d.remove(),calmMotion()?0:500); };
+  d.onclick=hide; return { done:()=>setTimeout(hide,Math.max(0,1300-(Date.now()-t0))) }; })();
+Promise.all([AUDIO.init(),PICTO.init(),initRecords(),initRecent()]).finally(()=>{ SPLASH.done();
   // los pictogramas incluidos en la app mandan, salvo que el docente haya elegido otro o puesto una foto
   for(const w in PICTO.BUILTIN) if(!(DB.settings.ownImages||[]).includes(w)&&!(DB.settings.pickedPictos||{})[w]) PICTO.urls[w]=PICTO.BUILTIN[w];
   screenGroups(); autoBackup(); });

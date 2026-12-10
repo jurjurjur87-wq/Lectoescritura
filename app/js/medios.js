@@ -186,9 +186,7 @@ const ICON = (() => {
 })();
 
 /* Logotipo y escena de la portada (dibujos propios) */
-const LOGO_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="var(--primary)"/>
-<rect x="11" y="15" width="42" height="34" rx="6" fill="#fff"/><path d="M18 40 L25 22 L32 40 M21 34 H29" stroke="var(--primary)" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M37 28c5-4 10 1 5 6-4 4-1 8 5 4" stroke="#3E9E68" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M15 44 H49" stroke="#6AA2E8" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+const LOGO_SVG = `<img class="logo-img" src="icon.svg" alt="" draggable="false">`;
 const SCENE_SVG = `<svg viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid slice">
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE6FF"/><stop offset="1" stop-color="#FFF3DF"/></linearGradient></defs>
 <rect width="1200" height="260" fill="url(#sky)"/>
