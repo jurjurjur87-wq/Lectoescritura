@@ -128,7 +128,8 @@ app/                La aplicación web
   js/contenidos.js  Letras, niveles y actividades
   js/trazos.js      Forma y orden de cada letra (imprenta, mayúsculas y escolar)
   js/medios.js      Audios, pictogramas e iconos
-  js/iconos.js      Iconos de las actividades y de las clases
+  js/iconos.js      Iconos y dibujos de navegación
+  img/emoji/        Dibujos de color de las actividades, áreas y clases
   js/geometria.js   Geometría: Infantil y 1.º y 2.º
   js/geometria2.js  Geometría: de 3.º a 6.º
   js/geometria3.js  Tangram
@@ -147,5 +148,6 @@ docs/capturas/      Capturas de pantalla
 ## Licencias
 - Aplicación: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es). Se puede usar y compartir citando al autor, sin fines comerciales y sin distribuir versiones modificadas.
 - Fuentes Andika, Playwrite España e Inter (panel docente): SIL Open Font License 1.1.
-- Iconos de las actividades y de las clases: [Lucide](https://lucide.dev), licencia ISC (aviso completo en `app/js/iconos.js`).
+- Dibujos de las actividades, las áreas y las clases: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) de Microsoft, licencia MIT (aviso en `app/img/emoji/LICENSE.txt`).
+- Iconos de los botones y del panel docente: [Lucide](https://lucide.dev), licencia ISC (aviso completo en `app/js/iconos.js`).
 - Pictogramas (si se descargan): Sergio Palao. Origen: ARASAAC (https://arasaac.org). Licencia: CC BY-NC-SA. Propiedad: Gobierno de Aragón (España).

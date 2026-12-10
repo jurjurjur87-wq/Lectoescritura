@@ -479,11 +479,11 @@ function screenStudentHome(){
   h(`${topBar("¡Hola!",true)}
   <div class="main center">
     <div class="menu four five">
-      <button class="tile menu-tile listen" data-listen><span class="badge">${cnt("escucha")}</span><span class="ico-circle">${ICON.ear}</span>Escuchar</button>
-      <button class="tile menu-tile read" data-read><span class="badge">${cnt("lectura")}</span><span class="ico-circle">${ICON.book}</span>Leer</button>
-      <button class="tile menu-tile write" data-write><span class="badge">${cnt("escritura")}</span><span class="ico-circle">${ICON.pencil}</span>Escribir</button>
-      <button class="tile menu-tile maths" data-maths><span class="badge">${cnt("mates")}</span><span class="ico-circle">${svgIco("operaciones","ico")}</span>Matemáticas</button>
-      <button class="tile menu-tile geo" data-geo><span class="badge">${cnt("geo")}</span><span class="ico-circle">${svgIco("shapes","ico")}</span>Geometría</button>
+      <button class="tile menu-tile listen" data-listen><span class="badge">${cnt("escucha")}</span><span class="ico-circle">${emoImg("👂")}</span>Escuchar</button>
+      <button class="tile menu-tile read" data-read><span class="badge">${cnt("lectura")}</span><span class="ico-circle">${emoImg("📖")}</span>Leer</button>
+      <button class="tile menu-tile write" data-write><span class="badge">${cnt("escritura")}</span><span class="ico-circle">${emoImg("✏️")}</span>Escribir</button>
+      <button class="tile menu-tile maths" data-maths><span class="badge">${cnt("mates")}</span><span class="ico-circle">${emoImg("🧮")}</span>Matemáticas</button>
+      <button class="tile menu-tile geo" data-geo><span class="badge">${cnt("geo")}</span><span class="ico-circle">${emoImg("📐")}</span>Geometría</button>
     </div>
     ${S.demo?`<div class="panel demo-bar">
       <b>Toda la clase</b>

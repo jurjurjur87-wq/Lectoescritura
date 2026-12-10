@@ -1997,3 +1997,24 @@ body.sensible .main[class*="enter-"],body.sensible .progress-dots span.cur,body.
 .opt.ok:not(.off),.opt.ok:not(.off):hover{box-shadow:0 0 0 4px var(--ok),0 10px 24px color-mix(in srgb,var(--ok) 25%,transparent)}
 .opt.bad:not(.off),.opt.bad:not(.off):hover{box-shadow:0 0 0 4px var(--bad)}
 @media (min-width:900px) and (min-height:700px){ .n-geoplano{max-height:min(44vh,calc(100vh - 27.5em))} .slots{margin-bottom:1.3em} .tiles{gap:.75em} }
+
+/* Variante «dibujo»: dibujo de color sobre un cuadrado claro del color del nivel, con borde del mismo color */
+.act-ico .emo-img{width:2.25em;height:2.25em;display:block;filter:drop-shadow(0 2px 2px rgba(46,42,59,.12))}
+.act-tile .act-ico:has(> .emo-img){background:color-mix(in srgb,var(--lvc) 14%,#fff);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--lvc) 45%,transparent)}
+.act-tile .act-ico:has(> .emo-img){width:4em;height:4em}
+.act-ico .emo-img{width:2.7em;height:2.7em}
+@media (max-width:600px){ .act-tile .act-ico:has(> .emo-img){width:3.3em;height:3.3em} .act-ico .emo-img{width:2.2em;height:2.2em} }
+@media (orientation:landscape) and (max-height:520px){ .act-tile .act-ico:has(> .emo-img){width:2.8em;height:2.8em} .act-ico .emo-img{width:1.9em;height:1.9em} }
+
+/* Dibujos de color en el menú de áreas y en las clases */
+.ico-circle .emo-img{width:62%;height:62%;display:block}
+body.plus .ico-circle{background:#fff}
+.grp-ico{background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.grp-ico .emo-img{width:2.2em;height:2.2em}
+.gicon{background:#fff!important;box-shadow:inset 0 0 0 2px var(--gc)}
+.gicon .emo-img{width:1.05em;height:1.05em}
+.avpick .emo-img{width:1.2em;height:1.2em}
+.emo-img{-webkit-user-drag:none}
+body.sensible .emo-img{filter:saturate(.55)}
+body.sensible .grp-ico{background:var(--soft)}
+@media (max-width:600px){ .grp-ico .emo-img{width:1.8em;height:1.8em} }
