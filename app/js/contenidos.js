@@ -68,7 +68,7 @@ const ACT_NAMES = {"toca-letra":"Escucha y toca la letra","toca-silaba":"Escucha
   "intrusa":"La intrusa","rima":"Rimas","quita-silaba":"Quita una sílaba","da-la-vuelta":"Da la vuelta"};
 
 // Catálogo de actividades de cada área: nombre propio, icono y nivel
-const ALHAMBRA_ICO = `<svg class="ico-svg" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="8" fill="#FBF3E2" stroke="#8C5A2B" stroke-width="2.5"/><g fill="#1F6F8B"><path d="M2 10 a8 8 0 0 1 8 -8 h8 L2 18z"/><path d="M62 10 a8 8 0 0 0 -8 -8 h-8 L62 18z"/><path d="M2 54 a8 8 0 0 0 8 8 h8 L2 46z"/><path d="M62 54 a8 8 0 0 1 -8 8 h-8 L62 46z"/></g><g transform="translate(32 32)"><rect x="-19" y="-19" width="38" height="38" fill="#2E8B57" stroke="#3B2A1A" stroke-width="2.4" stroke-linejoin="round"/><rect x="-19" y="-19" width="38" height="38" transform="rotate(45)" fill="#2E8B57" stroke="#3B2A1A" stroke-width="2.4" stroke-linejoin="round"/><rect x="-17" y="-17" width="34" height="34" fill="#2E8B57"/><rect x="-11" y="-11" width="22" height="22" fill="#E8B23A" stroke="#3B2A1A" stroke-width="2"/><rect x="-11" y="-11" width="22" height="22" transform="rotate(45)" fill="#E8B23A" stroke="#3B2A1A" stroke-width="2"/><rect x="-9.8" y="-9.8" width="19.6" height="19.6" fill="#E8B23A"/><circle r="5" fill="#C0392B" stroke="#3B2A1A" stroke-width="1.6"/></g></svg>`;
+const ALHAMBRA_ICO = `<img class="emo-img" src="img/emoji/mosaico.svg" alt="" draggable="false">`;   // azulejo propio, mismo estilo que los dibujos de color
 const CATALOG = {
   geo:[
     {lvl:1,act:"g-formas",name:"Busca la forma",icon:"🔺"},
