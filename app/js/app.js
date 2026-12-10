@@ -2081,11 +2081,11 @@ function studentProgress(body,s){
   <div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Evolución de las últimas 8 semanas</h3><span class="muted small-t">Toca un área para mostrarla u ocultarla</span></div>${weeklyChart(A.wk)}${recs.length?"":`<p class="empty">Todavía no hay actividad registrada.</p>`}</div>
   <div class="panel">${heat(A.cellL,"Reconocimiento de letras (lectura)")}${heat(A.cellE,"Trazado de letras (escritura)")}${heatLegend}</div>
   ${A.hardest.length?`<div class="panel"><h3>Lo que más le cuesta (sílabas, palabras y frases)</h3>${A.hardest.map(x=>`<span class="chip pct" style="background:${pctColor(x.v)}">${{lectura:"Lectura",escritura:"Escritura",escucha:"Escuchar",mates:"Matemáticas",geo:"Geometría"}[x.area]} · ${esc(x.item)} · ${x.v} %</span>`).join(" ")}</div>`:""}
-  ${A.acts.length?`<div class="panel"><h3>Por actividad</h3><p class="muted small-t" style="margin-top:0">Escuchar y Leer: aciertos a la primera. Escribir: precisión del trazado.</p><div class="tw"><table><thead><tr><th>Área</th><th>Nivel</th><th>Actividad</th><th>Veces</th><th>Resultado</th><th>Sin terminar</th><th>Última vez</th></tr></thead><tbody>
-    ${A.acts.map(x=>`<tr><td>${AREA_TITLE[x.area]}</td><td>${esc(LEVELS[x.area][x.lvl]||"")}</td><td><b>${esc(x.name)}</b></td><td>${x.n}</td><td><span class="chip pct" style="background:${pctColor(x.v)}">${x.v} %</span></td><td>${x.fails||"—"}</td><td>${fmtDate(x.last)}</td></tr>`).join("")}
+  ${A.acts.length?`<div class="panel"><h3>Por actividad</h3><p class="muted small-t" style="margin-top:0">Escuchar y Leer: aciertos a la primera. Escribir: precisión del trazado.</p><div class="tw"><table class="card-t"><thead><tr><th>Área</th><th>Nivel</th><th>Actividad</th><th>Veces</th><th>Resultado</th><th>Sin terminar</th><th>Última vez</th></tr></thead><tbody>
+    ${A.acts.map(x=>`<tr><td data-lab="Área" class="ct-sub">${AREA_TITLE[x.area]}<span class="ct-lv"> · ${esc(LEVELS[x.area][x.lvl]||"")}</span></td><td data-lab="Nivel" class="ct-hide">${esc(LEVELS[x.area][x.lvl]||"")}</td><td data-lab="Actividad" class="ct-main"><b>${esc(x.name)}</b></td><td data-lab="Veces">${x.n}</td><td data-lab="Resultado"><span class="chip pct" style="background:${pctColor(x.v)}">${x.v} %</span></td><td data-lab="Sin terminar">${x.fails||"—"}</td><td data-lab="Última vez">${fmtDate(x.last)}</td></tr>`).join("")}
   </tbody></table></div></div>`:""}
-  <div class="panel"><h3>Actividad reciente</h3>${recs.length?`<div class="tw"><table><thead><tr><th>Fecha</th><th>Área</th><th>Actividad</th><th>Ejercicio</th><th>Intentos</th><th>Resultado</th></tr></thead><tbody>
-    ${recs.slice(-15).reverse().map(r=>`<tr><td>${new Date(r.t).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td>${{lectura:"Lectura",escritura:"Escritura",escucha:"Escuchar",mates:"Matemáticas",geo:"Geometría"}[r.area]}</td><td>${actName(r.area,r.lvl,r.act)}</td><td><b>${esc(r.item)}</b></td><td>${r.tries}</td><td>${r.fail?`<span class="chip pct" style="background:#F8D3D1">Sin terminar</span>`:r.acc+" %"}</td></tr>`).join("")}
+  <div class="panel"><h3>Actividad reciente</h3>${recs.length?`<div class="tw"><table class="card-t"><thead><tr><th>Fecha</th><th>Área</th><th>Actividad</th><th>Ejercicio</th><th>Intentos</th><th>Resultado</th></tr></thead><tbody>
+    ${recs.slice(-15).reverse().map(r=>`<tr><td data-lab="Fecha" class="ct-sub">${new Date(r.t).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td data-lab="Área">${{lectura:"Lectura",escritura:"Escritura",escucha:"Escuchar",mates:"Matemáticas",geo:"Geometría"}[r.area]}</td><td data-lab="Actividad" class="ct-main">${actName(r.area,r.lvl,r.act)}</td><td data-lab="Ejercicio"><b>${esc(r.item)}</b></td><td data-lab="Intentos">${r.tries}</td><td data-lab="Resultado">${r.fail?`<span class="chip pct" style="background:#F8D3D1">Sin terminar</span>`:r.acc+" %"}</td></tr>`).join("")}
   </tbody></table></div>`:`<div class="empty">Sin actividad.</div>`}</div>`);
   bindChart(body);
   body.querySelector("[data-backp]").onclick=()=>{S.tStudent=null;teacherPanel();};
@@ -2618,6 +2618,8 @@ function tabSettings(body){
     st.pictoMissing=missing.sort((a,b)=>a.localeCompare(b,"es")); st.pictos="auto"; save();
     toast(`Pictogramas descargados: ${ok}${fail?` (${fail} sin encontrar: se usa el emoji)`:""}`); rerender();
   };
+  const ver=(document.querySelector('meta[name="version"]')||{}).content||"dev";
+  body.insertAdjacentHTML("beforeend",`<p class="muted small-t app-ver">Versión instalada: <b>${esc(ver==="dev"?"de desarrollo":ver)}</b></p>`);
 }
 
 /* ---- Docentes ---- */

@@ -1,0 +1,22 @@
+# Comprueba la app sin publicar nada: se lanza al subir cambios a la rama «comprobar»
+# (o a mano desde la pestaña Actions). Es la misma comprobación que se hace antes de cada publicación.
+name: Comprobar sin publicar
+on:
+  push:
+    branches: [comprobar]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright==1.63.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Comprobar todas las actividades en tablet, pizarra y móvil
+        run: python tests/comprobar.py

@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Poner el número de versión
+        run: python tools/version.py ${{ github.run_number }}-escritorio
       - run: npm install
       - run: npm run ${{ matrix.cmd }}
         env:

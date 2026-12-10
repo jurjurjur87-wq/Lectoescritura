@@ -2377,3 +2377,31 @@ body.sensible img.fe{filter:saturate(.55)}
   .lx-order.lx-sent .lx-slot{min-height:1.7em}
   .n-split .options:not(.wide) .opt{padding-left:.15em;padding-right:.15em;font-size:.88em}
 }
+/* Lee y responde en móviles en horizontal: texto a la izquierda (se desplaza dentro) y pregunta a la derecha */
+@media (orientation:landscape) and (max-height:520px){
+  .lx-read{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  .lx-read .lx-text{max-height:calc(100vh - 6.2em);overflow:auto}
+}
+/* Panel docente · Audios en el móvil: cada fila es una tarjeta y los botones de grabar quedan a la vista */
+@media (max-width:600px){
+  .audio-t,.audio-t tbody,.audio-t tr,.audio-t td{display:block;width:auto;min-width:0!important}
+  .audio-t thead{display:none}
+  .audio-t tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2em .6em;align-items:center;padding:.6em .2em;border-bottom:1px solid var(--line)}
+  .audio-t td{padding:0;border:0}
+  .audio-t td.a-acts{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:.4em;white-space:normal;text-align:left} .audio-t td.a-acts .btn{margin-left:0}
+}
+/* Tablas de la ficha del alumno: en el escritorio, la columna «Área» no repite el nivel; en el móvil, cada fila es una tarjeta */
+.card-t .ct-hide{display:table-cell} .card-t td.ct-sub{white-space:nowrap}
+@media (min-width:601px){ .card-t td.ct-sub{font-size:inherit} }
+@media (max-width:600px){
+  .card-t{min-width:0!important;width:100%}
+  .card-t thead{display:none}
+  .card-t,.card-t tbody,.card-t tr,.card-t td{display:block}
+  .card-t tr{display:flex;flex-wrap:wrap;gap:.15em .9em;padding:.65em .1em;border-bottom:1px solid var(--line)}
+  .card-t td{padding:0;border:0;font-size:.86em;color:var(--muted)}
+  .card-t td.ct-hide{display:none}
+  .card-t td.ct-sub{order:-2;flex-basis:100%;font-size:.75em;text-transform:uppercase;letter-spacing:.04em}
+  .card-t td.ct-main{order:-1;flex-basis:100%;font-size:1em;color:var(--ink)}
+  .card-t td:not(.ct-sub):not(.ct-main)::before{content:attr(data-lab) ": ";font-weight:600}
+}
+.ct-lv{display:none} @media (max-width:600px){ .ct-lv{display:inline} }
