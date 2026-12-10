@@ -34,6 +34,7 @@ En todos los juegos, tocar una opción solo la marca (si es un dibujo, además l
 4. **Frases**: lee y toca el dibujo; ordena la frase; **las tijeras** (separa las palabras de una frase); ¿verdad o mentira? (más de 440 frases).
 
 **Novedades de la versión 83**
+- **Mascotas de las áreas:** búho (Leer), liebre (Escuchar), ardilla (Escribir), pulpo (Matemáticas) y tortuga (Geometría). Salen en el menú de áreas, en la cabecera de cada catálogo, al dar una pista, al acabar la ronda y en la portada. Dibujos propios de la app (`app/img/mascotas/`, generados con `docs/mascotas.py`).
 - **Leer · Letras:** mayúscula y minúscula, la letra distinta, letras que se confunden (b, d, p, q…).
 - **Leer · Sílabas:** sílabas trabadas (pla, bra, tre…) y lee la sílaba y busca el dibujo.
 - **Leer · Textos** (nivel nuevo, 3.º a 6.º): lee y responde, ordena el cuento, la idea principal, ¿qué significa? (vocabulario en contexto), sinónimos y antónimos.

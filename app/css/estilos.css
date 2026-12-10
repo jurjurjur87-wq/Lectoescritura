@@ -2265,3 +2265,64 @@ body.sensible .lx-im{filter:saturate(.55)}
 .opt.emo .lx-scene{font-size:1.6em}
 @media (max-width:600px){ .opt.emo .lx-scene{font-size:1em} }
 @media (orientation:landscape) and (max-height:520px){ .opt.emo .lx-scene{font-size:1.05em} }
+
+/* =========================================================
+   MASCOTAS (v83): búho, liebre, ardilla, pulpo y tortuga
+   ========================================================= */
+.masc{display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
+@keyframes masc-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes masc-pop{0%{transform:translateY(30px) scale(.7);opacity:0}60%{transform:translateY(-6px) scale(1.04);opacity:1}100%{transform:none}}
+@keyframes masc-in{from{transform:translate(40px,60px) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes masc-out{to{transform:translate(40px,60px);opacity:0}}
+/* menú de áreas */
+.menu-tile .masc-menu{width:5.2em;height:5.6em;margin:-.3em 0 -.2em;filter:drop-shadow(0 8px 10px rgba(46,42,59,.12))}
+.menu-tile:hover .masc-menu,.menu-tile:active .masc-menu{animation:masc-float 1.2s var(--ease-io) infinite}
+.menu-tile .mt-l{position:relative}
+@media (min-width:821px) and (min-height:560px){ .menu.five .menu-tile .masc-menu{width:clamp(5em,14vh,8.5em);height:clamp(5.4em,15vh,9.2em)} }
+@media (max-width:600px){ .menu-tile .masc-menu{width:4em;height:4.3em} }
+/* cabecera del catálogo */
+.cat-hero{display:flex;align-items:center;gap:1em;max-width:78em;margin:0 auto 1.3em;border-radius:24px;padding:.5em 1.4em .5em .7em;box-shadow:var(--ring);background:linear-gradient(160deg,var(--h1),var(--h2))}
+.cat-lectura{--h1:#EEF5FF;--h2:#D6E7FF} .cat-escucha{--h1:#FFF5EA;--h2:#FFE2C4} .cat-escritura{--h1:#EEFAF2;--h2:#D2F0DE} .cat-mates{--h1:#FFF8E6;--h2:#FFE9BC} .cat-geo{--h1:#EEF6FF;--h2:#D3E8FB}
+.cat-hero .masc-cat{width:4.6em;height:5em;flex:none;animation:masc-float 3.4s var(--ease-io) infinite}
+.masc-bub{position:relative;background:var(--card);border-radius:18px;padding:.6em 1em;font-weight:700;font-size:1.15em;box-shadow:var(--ring),0 2px 8px rgba(46,42,59,.08);line-height:1.25}
+.masc-bub small{display:block;font-weight:400;color:var(--muted);font-size:.72em;margin-top:.15em}
+.cat-hero .masc-bub::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:var(--card);border-left:0}
+@media (max-width:600px){ .cat-hero{padding:.4em .8em .4em .4em;gap:.6em;margin-bottom:.9em} .cat-hero .masc-cat{width:3.4em;height:3.7em} .masc-bub{font-size:1em} }
+@media (orientation:landscape) and (max-height:520px){ .cat-hero{display:none} }
+/* pista tras dos fallos */
+.hint-owl{position:fixed;right:1em;bottom:.8em;display:flex;align-items:flex-end;gap:.3em;z-index:45;pointer-events:none;animation:masc-in .45s var(--spring) both}
+.hint-owl.out{animation:masc-out .3s var(--ease-io) forwards}
+.hint-owl .masc-h{width:7em;height:7.6em;filter:drop-shadow(0 10px 14px rgba(46,42,59,.18))}
+.hint-owl .masc-bub{margin-bottom:5.4em;max-width:14em}
+.hint-owl .masc-bub::after{content:"";position:absolute;right:-7px;bottom:1em;border:8px solid transparent;border-left-color:var(--card);border-right:0}
+@media (max-width:600px){ .hint-owl .masc-h{width:5em;height:5.4em} .hint-owl .masc-bub{margin-bottom:4em;font-size:.9em;max-width:11em} }
+@media (orientation:landscape) and (max-height:520px){ .hint-owl .masc-h{width:4.4em;height:4.8em} .hint-owl .masc-bub{margin-bottom:3.4em;font-size:.85em} }
+/* fin de ronda */
+.re-card.with-masc{margin-top:4.5em}
+.re-card .masc-re{width:8.5em;height:9.2em;margin:-6.4em auto -.6em;animation:masc-pop .7s var(--spring) both;filter:drop-shadow(0 10px 12px rgba(46,42,59,.14))}
+@media (max-width:600px){ .re-card.with-masc{margin-top:3.5em} .re-card .masc-re{width:6.6em;height:7.2em;margin-top:-5em} }
+@media (orientation:landscape) and (max-height:520px){ .re-card.with-masc{margin-top:2.6em} .re-card .masc-re{width:5em;height:5.4em;margin:-3.6em auto -.3em} }
+/* portada: la pandilla asoma por abajo del dibujo */
+.home-masc{position:absolute;left:50%;bottom:-.1em;transform:translateX(-50%);display:flex;gap:.3em;z-index:1;pointer-events:none}
+.home-masc .masc{width:3.6em;height:3.9em;transform-origin:bottom center;animation:masc-pop .6s var(--spring) both}
+.home-masc .masc:nth-child(2){animation-delay:.08s} .home-masc .masc:nth-child(3){animation-delay:.16s} .home-masc .masc:nth-child(4){animation-delay:.24s} .home-masc .masc:nth-child(5){animation-delay:.32s}
+body:not(.plus) .home-masc{display:none}
+@media (max-width:900px){ .home-masc{display:none} }
+/* panel docente: pantallas vacías con el búho */
+.teacher .empty::before{content:"";display:block;width:4.6em;height:5em;margin:0 auto .6em;background:url("../img/mascotas/lectura-normal.svg") center/contain no-repeat}
+body.sensible .teacher .empty::before{display:none}
+/* sin movimiento */
+@media (prefers-reduced-motion:reduce){ .masc,.hint-owl,.hint-owl.out{animation:none!important} }
+body.sensible .masc{display:none}
+@media (orientation:landscape) and (max-height:520px){
+  .menu.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:.6em}
+  .menu.five .menu-tile{min-height:0;padding:.6em .3em;font-size:1.05em}
+  .menu-tile .masc-menu{width:3.4em;height:3.7em}
+  .menu.five .menu-tile.geo{grid-column:auto}
+  .re-card .masc-re{display:none} .re-card.with-masc{margin-top:0}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .menu.five .menu-tile{min-height:min(62vh,15em);justify-content:center}
+  .menu.five .menu-tile .badge{position:static;order:-1;margin:0 auto .2em;font-size:.55em}
+  .menu-tile .masc-menu{width:4em;height:4.3em}
+}

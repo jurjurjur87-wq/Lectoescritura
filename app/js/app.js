@@ -247,6 +247,7 @@ let NAV_DIR="fwd", H_SEQ=null, H_KEY=null;
 function navBack(fn){ return (...a)=>{ NAV_DIR="back"; return fn(...a); }; }
 function calmMotion(){ return document.body.classList.contains("sensible") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
 function h(html,key){
+  document.querySelectorAll(".hint-owl").forEach(x=>x.remove());
   const seq=S.screenSeq; let kind=seq===H_SEQ?"step":NAV_DIR; NAV_DIR="fwd"; H_SEQ=seq;
   const sameKey=key!==undefined&&key===H_KEY; H_KEY=key;
   const oldMain=app.querySelector(".main"), oldTitle=(app.querySelector(".top h1")||{}).textContent, oldDots=app.querySelectorAll(".progress-dots .on").length;
@@ -264,6 +265,16 @@ function h(html,key){
   document.body.appendChild(ghost); ghost.scrollTop=ghost.__top; ghost.classList.add("ghost","ghost-"+k);
   if(nm){ nm.classList.add("enter-"+k); nm.addEventListener("animationend",()=>nm.classList.remove("enter-"+k),{once:true}); }
   setTimeout(()=>ghost.remove(),200);
+}
+/* Mascotas de las áreas: búho (Leer), liebre (Escuchar), ardilla (Escribir), pulpo (Matemáticas), tortuga (Geometría).
+   Posturas: normal, celebra, pista. No salen en el aspecto Sensible. */
+const MASCOT_NAME={lectura:"el búho",escucha:"la liebre",escritura:"la ardilla",mates:"el pulpo",geo:"la tortuga"};
+function mascota(area,pose="normal",cls=""){ if(!MASCOT_NAME[area]||sensible()) return ""; return `<img class="masc ${cls}" src="img/mascotas/${area}-${pose}.svg" alt="" draggable="false">`; }
+function mascotHint(text){
+  const area=S.area; const im=mascota(area,"pista","masc-h"); if(!im) return;
+  document.querySelectorAll(".hint-owl").forEach(x=>x.remove());
+  const d=document.createElement("div"); d.className="hint-owl"; d.innerHTML=`<div class="masc-bub">${esc(text)}</div>${im}`; document.body.appendChild(d);
+  setTimeout(()=>{ d.classList.add("out"); setTimeout(()=>d.remove(),calmMotion()?0:350); },3600);
 }
 function toast(msg){
   document.querySelectorAll(".toast").forEach(x=>x.remove());     // un aviso cada vez, sin amontonarse
@@ -408,7 +419,8 @@ function letterOfDay(){ const d=new Date(); const doy=Math.floor((d-new Date(d.g
 function homeHero(){
   const l=letterOfDay(), w=wordOf(LETTER_WORD[l]);
   const date=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
-  return `<div class="home-hero">
+  const pandilla=sensible()?"":`<div class="home-masc" aria-hidden="true">${["escucha","lectura","escritura","mates","geo"].map(a=>mascota(a)).join("")}</div>`;
+  return `<div class="home-hero">${pandilla}
     <div class="home-scene" aria-hidden="true">${SCENE_SVG}</div>
     <div class="home-head">
       <div class="home-logo">${LOGO_SVG}</div>
@@ -479,11 +491,11 @@ function screenStudentHome(){
   h(`${topBar("¡Hola!",true)}
   <div class="main center">
     <div class="menu four five">
-      <button class="tile menu-tile listen" data-listen><span class="badge">${cnt("escucha")}</span><span class="ico-circle">${emoImg("👂")}</span>Escuchar</button>
-      <button class="tile menu-tile read" data-read><span class="badge">${cnt("lectura")}</span><span class="ico-circle">${emoImg("📖")}</span>Leer</button>
-      <button class="tile menu-tile write" data-write><span class="badge">${cnt("escritura")}</span><span class="ico-circle">${emoImg("✏️")}</span>Escribir</button>
-      <button class="tile menu-tile maths" data-maths><span class="badge">${cnt("mates")}</span><span class="ico-circle">${emoImg("🧮")}</span>Matemáticas</button>
-      <button class="tile menu-tile geo" data-geo><span class="badge">${cnt("geo")}</span><span class="ico-circle">${emoImg("📐")}</span>Geometría</button>
+      <button class="tile menu-tile listen" data-listen><span class="badge">${cnt("escucha")}</span>${mascota("escucha","normal","masc-menu")||`<span class="ico-circle">${emoImg("👂")}</span>`}<span class="mt-l">Escuchar</span></button>
+      <button class="tile menu-tile read" data-read><span class="badge">${cnt("lectura")}</span>${mascota("lectura","normal","masc-menu")||`<span class="ico-circle">${emoImg("📖")}</span>`}<span class="mt-l">Leer</span></button>
+      <button class="tile menu-tile write" data-write><span class="badge">${cnt("escritura")}</span>${mascota("escritura","normal","masc-menu")||`<span class="ico-circle">${emoImg("✏️")}</span>`}<span class="mt-l">Escribir</span></button>
+      <button class="tile menu-tile maths" data-maths><span class="badge">${cnt("mates")}</span>${mascota("mates","normal","masc-menu")||`<span class="ico-circle">${emoImg("🧮")}</span>`}<span class="mt-l">Matemáticas</span></button>
+      <button class="tile menu-tile geo" data-geo><span class="badge">${cnt("geo")}</span>${mascota("geo","normal","masc-menu")||`<span class="ico-circle">${emoImg("📐")}</span>`}<span class="mt-l">Geometría</span></button>
     </div>
     ${S.demo?`<div class="panel demo-bar">
       <b>Toda la clase</b>
@@ -524,8 +536,11 @@ function screenArea(area){
           <span class="act-name">${esc(e.name)}</span>
         </button>`).join("")}</div>
     </section>`;
+  const VERB={lectura:"¡Vamos a leer",escucha:"¡Vamos a escuchar",escritura:"¡Vamos a escribir",mates:"¡Vamos a pensar y contar",geo:"¡Vamos a jugar con las formas"};
+  const mh=mascota(area,"normal","masc-cat");
+  const hero=mh?`<div class="cat-hero cat-${area}">${mh}<div class="masc-bub">${VERB[area]}${S.demo?"":", "+esc(st.name)}!<small>${lv.includes(my)?`${S.demo?"Nivel elegido":"Tu nivel"}: ${esc(LEVELS[area][my])}`:"Elige una actividad"}</small></div></div>`:"";
   h(`${topBar(AREA_TITLE[area],true)}
-  <div class="main area-main">${order.map(sec).join("")}</div>`);
+  <div class="main area-main">${hero}${order.map(sec).join("")}</div>`);
   bindBack(screenStudentHome);
   app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>startActivity(area,CATALOG[area][+b.dataset.a]));
 }
@@ -655,7 +670,8 @@ function roundEnd(area,good,total,again,title){
   const tp=turnsPanel(st);
   h(`${topBar(AREA_TITLE[area]+(title?" · "+esc(title):""),true)}
   <div class="main center re-main ${tp?"with-turns":""}">
-    <section class="re-card">
+    <section class="re-card ${mascota(area)?"with-masc":""}">
+      ${mascota(area,stars>=2?"celebra":"normal","masc-re")}
       <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?"on":""}">${ICON.star}</span>`).join("")}</div>
       <h2>${stars===3?"¡Perfecto":"¡Muy bien"}, ${esc(st.name)}!</h2>
       <div class="re-score"><b>${good}</b><span>de ${total} a la primera</span></div>
@@ -701,6 +717,7 @@ function giveHint(btns,isOk){
   const live=btns.filter(b=>!b.disabled); if(live.length<=2) return false;
   const wrong=shuffle(live.filter(b=>!isOk(+b.dataset.i))); wrong.slice(0,wrong.length-1).forEach(b=>{ b.disabled=true; b.classList.add("off"); b.classList.remove("picked","sel"); });
   if(S.pending) S.pending.tries++;
+  mascotHint(pick(["Te quito unas cuantas. ¡Piensa otra vez!","¡Una pista! Ya quedan menos.","Fíjate bien, tú puedes."]));
   setTimeout(()=>speak([I("ayuda")]),900); return true;
 }
 const okBar=(label="Comprobar")=>`<div class="row okbar"><button class="btn ok big-btn" data-ok>${ICON.check} ${label}</button></div>`;
