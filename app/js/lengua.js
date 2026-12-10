@@ -386,7 +386,8 @@
   const LUG = [["la silla", "🪑"], ["la caja", "📦"], ["la cama", "🛏️"], ["el árbol", "🌳"], ["el coche", "🚗"], ["la papelera", "🗑️"]];
   const REL = { encima: "encima de", debajo: "debajo de", lado: "al lado de" };
   const deL = l => l.startsWith("el ") ? "del " + l.slice(3) : "de " + l;
-  const sceneRel = (s, l, r) => `<span class="lx-scene lx-${r}">${r === "encima" ? `<span class="lx-obj">${s[1]}</span><span class="lx-place">${l[1]}</span>` : `<span class="lx-place">${l[1]}</span><span class="lx-obj">${s[1]}</span>`}</span>`;
+  const dr = (e, c) => emoImg(e, "lx-im " + c) || `<span class="${c}">${e}</span>`;
+  const sceneRel = (s, l, r) => `<span class="lx-scene lx-${r}">${r === "encima" ? dr(s[1], "lx-obj") + dr(l[1], "lx-place") : dr(l[1], "lx-place") + dr(s[1], "lx-obj")}<i class="lx-floor"></i></span>`;
   NUEVAS["e-donde"] = {
     make: () => { const s = rpick(SUJ), l = rpick(LUG), r = rpick(Object.keys(REL)); return { s, l, r, key: "donde " + s[0] + r + l[0] }; },
     show: (it, ctx, title) => {
@@ -454,10 +455,13 @@
       applyLook(); const [tt, tx, , qs] = CUENTOS[it.k]; const t0 = performance.now(); let q = -1, fails = 0;
       const listen = () => {
         h(`${actHeader(ctx, title)}<div class="main act-main n-act">${dots(ctx.idx, ctx.n)}
-          <div class="lx-listen"><div class="lx-ear">${emoImg("👂") || "👂"}</div><div class="lx-ttitle">${esc(tt)}</div><p class="muted">Escucha el cuento con atención. Después te haré unas preguntas.</p>
-          <div class="row" style="justify-content:center;gap:.8em"><button class="btn big-btn" data-again>${ICON.speaker} Escuchar</button><button class="btn primary big-btn" data-go>Preguntas ➜</button></div></div></div>`);
+          <div class="lx-listen"><div class="lx-ear"><span class="lx-wave"></span><span class="lx-wave w2"></span>${emoImg("👂", "lx-earimg") || "👂"}</div>
+          <div class="lx-kicker">Cuento para escuchar</div><div class="lx-ttitle">${esc(tt)}</div><p class="muted">Escucha el cuento con atención. Después te haré unas preguntas.</p>
+          <div class="row lx-lacts"><button class="btn big-btn" data-again>${ICON.speaker} Escuchar otra vez</button><button class="btn primary big-btn" data-go>Preguntas ${svgIco("arrow-right", "ico")}</button></div></div></div>`);
         bindBack(backToArea); if (S.pending) S.pending.touched = true;
-        app.querySelector("[data-again]").onclick = () => say(tt + ". " + tx); setTimeout(() => say(tt + ". " + tx), 700);
+        const card = app.querySelector(".lx-listen");
+        const play = () => { say(tt + ". " + tx); card.classList.add("playing"); clearTimeout(card._t); card._t = setTimeout(() => card.classList.remove("playing"), Math.min(30000, (tt + " " + tx).split(" ").length * 380)); };
+        app.querySelector("[data-again]").onclick = play; setTimeout(play, 700);
         app.querySelector("[data-go]").onclick = () => { q = 0; ask1(); };
       };
       const ask1 = () => {

@@ -2159,3 +2159,109 @@ body.sensible .grp-ico{background:var(--soft)}
 }
 @media (orientation:landscape) and (max-height:520px){ .lx-para{font-size:.9em;line-height:1.4} }
 .lx-big{line-height:1.15;padding-bottom:.08em;display:inline-block}
+
+/* =========================================================
+   LENGUA · ACABADO (v83): mismas tarjetas, sombras y jerarquía que el resto
+   ========================================================= */
+/* respuestas de texto: filas anchas con su letra (A, B, C), texto legible alineado a la izquierda */
+.options.wide{counter-reset:opt}
+.options.wide .opt:has(.lx-otxt),.lx-topts .opt{counter-increment:opt;display:flex;align-items:center;justify-content:flex-start;gap:.35em;text-align:left;padding:.35em .45em .35em .35em}
+.options.wide .opt:has(.lx-otxt)::before,.lx-topts .opt::before{content:counter(opt,upper-alpha);flex:none;width:1.25em;height:1.25em;border-radius:.4em;display:grid;place-items:center;font-family:"Andika",sans-serif;font-weight:700;font-size:.42em;color:var(--primary);background:var(--soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--primary) 18%,transparent)}
+.options.wide .opt.ok::before,.lx-topts .opt.ok::before{background:var(--ok);color:#fff}
+.options.wide .opt.bad::before,.lx-topts .opt.bad::before{background:var(--bad);color:#fff}
+.lx-otxt{font-size:.5em;line-height:1.35;padding:0;text-align:left;flex:1;min-width:0}
+.opt .lx-otxt .n-flow{justify-content:flex-start}
+.options.wide{gap:.7em}
+body.plus .options.wide .opt:has(.lx-otxt),body.plus .lx-topts .opt{border-top:0;box-shadow:var(--ring),var(--shadow)}
+/* textos: hoja de lectura y tarjeta de preguntas */
+.lx-text{padding:1.3em 1.6em 1.5em;border-radius:24px}
+.lx-ttitle{font-size:1.35em;letter-spacing:-.01em}
+.lx-tbody{line-height:1.75}
+.lx-text::after{content:"";position:absolute;left:1.6em;right:1.6em;top:3.4em;height:1px;background:var(--line)}
+.lx-tbody{margin-top:.9em}
+.lx-q{background:color-mix(in srgb,var(--card) 60%,transparent);border-radius:24px;padding:.8em;box-shadow:var(--ring)}
+.lx-q .prompt{box-shadow:none;background:none;padding:.2em .3em}
+.lx-qn{display:inline-grid;place-items:center;min-width:2.4em;height:1.6em;border-radius:999px;background:var(--soft);font-size:.85em;margin-right:.45em}
+.lx-para{background:color-mix(in srgb,var(--soft) 55%,transparent);border-radius:16px;padding:.7em .9em;line-height:1.6}
+.lx-mark{box-shadow:0 0 0 2px #F5CF4B;border-radius:.35em}
+/* tocar en orden: huecos y piezas como tarjetas */
+.lx-order{gap:1.2em}
+.lx-slot{background:color-mix(in srgb,var(--card) 65%,transparent);border-radius:18px;border-width:2px;min-height:3.2em;transition:border-color .2s,background .2s,box-shadow .2s,transform .2s var(--spring)}
+.lx-slot.full{background:var(--card);border-style:solid;border-color:color-mix(in srgb,var(--primary) 35%,transparent);box-shadow:var(--ring),0 4px 12px rgba(46,42,59,.06)}
+.lx-slot.full .lx-in{animation:rise .3s var(--ease-out)}
+.lx-n{background:var(--card);box-shadow:var(--ring);font-size:.9em}
+.lx-slot.full .lx-n{background:var(--primary);color:#fff}
+.lx-bank{gap:.6em;padding:.8em;border-radius:20px;background:color-mix(in srgb,var(--soft) 50%,transparent)}
+.lx-piece{background:var(--card);border-radius:16px;box-shadow:var(--ring),0 3px 0 rgba(46,42,59,.07);min-height:2.8em;font-weight:400}
+.lx-piece.used{opacity:.18;transform:scale(.96);box-shadow:none}
+.lx-words .lx-slots{gap:.45em}
+.lx-words .lx-slot{border-radius:14px}
+.lx-events .lx-slot{border-radius:20px;min-width:10em;min-height:9em}
+.lx-events .lx-piece{border-radius:20px;padding:.6em .8em;min-width:9em;gap:.25em}
+.lx-events .emoji{font-size:2.8em}
+.lx-evt{font-size:.9em;line-height:1.25}
+.lx-sent .lx-piece{line-height:1.4}
+/* ¿dónde está?: dibujos de color con suelo */
+.lx-scene{position:relative;padding-bottom:.35em}
+.lx-im.lx-place{width:2.9em;height:2.9em;display:block}
+.lx-im.lx-obj{width:1.55em;height:1.55em;display:block}
+.lx-lado .lx-im.lx-obj{margin-bottom:.1em}
+.lx-floor{position:absolute;left:12%;right:12%;bottom:.1em;height:.22em;border-radius:50%;background:rgba(46,42,59,.10);filter:blur(1px)}
+.lx-encima .lx-im.lx-obj{margin-bottom:-.35em;position:relative;z-index:1}
+.lx-debajo .lx-im.lx-obj{margin-top:-.2em}
+.opt.emo .lx-scene{font-size:1.5em}
+/* cuento para escuchar */
+.lx-listen{border-radius:32px;padding:2em 2.2em 1.8em;box-shadow:var(--ring),0 4px 0 rgba(46,42,59,.04),0 24px 60px rgba(46,42,59,.12)}
+.lx-ear{position:relative;width:6em;height:6em;margin:0 auto .4em;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--primary) 10%,var(--card))}
+.lx-earimg{width:3.6em;height:3.6em;position:relative;z-index:1}
+.lx-wave{position:absolute;inset:0;border-radius:50%;border:3px solid color-mix(in srgb,var(--primary) 35%,transparent);opacity:0}
+.lx-listen.playing .lx-wave{animation:wave 1.8s var(--ease-out) infinite}
+.lx-listen.playing .lx-wave.w2{animation-delay:.9s}
+@keyframes wave{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.lx-kicker{font-size:.78em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lx-listen .lx-ttitle{font-size:1.8em;margin:.15em 0 .3em}
+.lx-lacts{justify-content:center;gap:.8em;margin-top:1em}
+/* sigue las instrucciones */
+.lx-shapes{gap:1em}
+.lx-sh .lx-shape{filter:drop-shadow(0 3px 4px rgba(46,42,59,.15))}
+.lx-shn{width:1.5em;height:1.5em;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#fff;font-size:1em;top:.35em;right:.35em}
+.lx-shn:empty{display:none}
+/* clases de palabra y signos: tarjeta con título y explicación */
+.lx-cls b{color:var(--primary)}
+/* aspectos Básico y Sensible */
+body:not(.plus) .lx-bank{background:var(--soft)}
+body.sensible .lx-listen,body.sensible .lx-text,body.sensible .lx-q,body.sensible .lx-piece,body.sensible .lx-slot.full{box-shadow:none;border:2px solid var(--line)}
+body.sensible .lx-wave{display:none}
+body.sensible .lx-mark{background:var(--soft);box-shadow:0 0 0 2px var(--line)}
+body.sensible .lx-im{filter:saturate(.55)}
+@media (max-width:600px){
+  .lx-text{padding:1em 1.1em} .lx-text::after{left:1.1em;right:1.1em;top:3em}
+  .lx-q{padding:.5em}
+  .lx-otxt{font-size:.62em}
+  .lx-events .lx-slot{min-width:6.5em;min-height:6.5em} .lx-events .lx-piece{min-width:6.5em}
+  .lx-listen{padding:1.4em 1.1em}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .lx-text{padding:.6em .9em} .lx-text::after{display:none} .lx-tbody{margin-top:.3em;line-height:1.5}
+  .lx-q{padding:.4em}
+  .lx-listen{padding:1em 1.4em} .lx-ear{width:4em;height:4em} .lx-earimg{width:2.4em;height:2.4em} .lx-listen .lx-ttitle{font-size:1.3em}
+  .lx-bank{padding:.4em}
+  .lx-events .lx-slot{min-width:7em;min-height:4em} .lx-events .emoji{font-size:1.7em} .lx-events .lx-piece{min-width:7em;padding:.3em .5em}
+}
+.lx-read .lx-text{align-self:start}
+.n-split .options.wide{grid-template-columns:1fr!important;gap:.55em}
+.n-split .options.wide .opt,.n-split .options.wide .opt.emo{height:auto!important;min-height:0!important;font-size:2.2em}
+.n-split .options.wide .opt .lx-otxt{font-size:.52em}
+@media (orientation:landscape) and (max-height:520px){ .n-split .options.wide .opt{font-size:1.7em} }
+.lx-scene .lx-obj,.lx-scene .lx-place{left:auto!important;right:auto!important;top:auto!important;bottom:auto!important}
+@media (max-width:600px){
+  .lx-read .lx-text{max-height:42vh;overflow:auto}
+  .opt.emo .lx-scene{font-size:.9em}
+  .lx-shapes{gap:.4em;max-width:100%}
+  .lx-sh{aspect-ratio:auto;min-height:4.2em!important;padding:.15em}
+}
+.lx-scene .lx-im{font-size:1em!important}
+.lx-im.lx-place{width:3.3em;height:3.3em} .lx-im.lx-obj{width:1.8em;height:1.8em}
+.opt.emo .lx-scene{font-size:1.6em}
+@media (max-width:600px){ .opt.emo .lx-scene{font-size:1em} }
+@media (orientation:landscape) and (max-height:520px){ .opt.emo .lx-scene{font-size:1.05em} }
