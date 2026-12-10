@@ -258,20 +258,20 @@ function actGeo(it, ctx) {
   if (a === "formas") {
     const others = G.rshuf(["circulo", "cuadrado", "triangulo", "rectangulo"].filter(k => k !== it.kind)).slice(0, 2);
     const cols = G.rshuf(G.COL);
-    const opts = G.rshuf([it.kind, ...others]).map((k, i) => ({ html: G.shapeSVG(k, { fill: cols[i], size: G.rint(58, 84) }), ok: k === it.kind }));
+    const opts = G.rshuf([it.kind, ...others]).map((k, i) => ({ html: G.shapeSVG(k, { fill: cols[i], size: G.rint(58, 84) }), label: G.NAMES[k], ok: k === it.kind }));
     const q = `Toca el ${G.NAMES[it.kind]}`;
     return choiceScreen(ctx, { title, prompt: geoSpeak(q), options: opts, emo: true, onSay: () => say(q), record: geoRec(ctx, it) });
   }
   if (a === "objetos") {
     const o = it.obj; const others = G.rshuf(["circulo", "cuadrado", "triangulo", "rectangulo"].filter(k => k !== o.f)).slice(0, 2);
     const cols = G.rshuf(G.COL);
-    const opts = G.rshuf([o.f, ...others]).map((k, i) => ({ html: G.shapeSVG(k, { fill: cols[i], size: 74, rot: 0, ratio: 1.8, variant: "equi" }) + `<span hidden data-word="${G.NAMES[k]}"></span>`, ok: k === o.f }));
+    const opts = G.rshuf([o.f, ...others]).map((k, i) => ({ html: G.shapeSVG(k, { fill: cols[i], size: 74, rot: 0, ratio: 1.8, variant: "equi" }) + `<span hidden data-word="${G.NAMES[k]}"></span>`, label: G.NAMES[k], ok: k === o.f }));
     const q = `¿Qué forma tiene ${o.art} ${o.k}?`;
     return choiceScreen(ctx, { title, prompt: G.objSVG(o, "g-big") + geoSpeak(q), options: opts, emo: true, onSay: () => say(q), record: geoRec(ctx, it) });
   }
   if (a === "posicion") {
     const rels = G.REFS[it.ref].rel; const q = `Toca donde ${it.who.n} está ${it.rel} ${G.REFS[it.ref].de}`;
-    const opts = G.rshuf(rels).map(r => ({ html: G.sceneSVG(it.ref, r, it.who), ok: r === it.rel }));
+    const opts = G.rshuf(rels).map(r => ({ html: G.sceneSVG(it.ref, r, it.who), label: `${it.who.n} ${r} ${G.REFS[it.ref].de}`, ok: r === it.rel }));
     return choiceScreen(ctx, { title, prompt: geoSpeak(q), options: opts, emo: true, two: rels.length === 2, onSay: () => say(q), record: geoRec(ctx, it) });
   }
   if (a === "serie") {
@@ -290,7 +290,7 @@ function actGeo(it, ctx) {
       return choiceScreen(ctx, { title, prompt: G.shapeSVG(it.kind, { cls: "g-big", size: 80 }) + geoSpeak(q), options: opts, wide: true, onSay: () => say(q), record: geoRec(ctx, it) });
     }
     const q = `Toca el ${G.NAMES[it.kind]}`; const cols = G.rshuf(G.COL);
-    const opts = kinds.map((k, i) => ({ html: G.shapeSVG(k, { fill: cols[i], size: G.rint(64, 84) }), ok: k === it.kind }));
+    const opts = kinds.map((k, i) => ({ html: G.shapeSVG(k, { fill: cols[i], size: G.rint(64, 84) }), label: G.NAMES[k], ok: k === it.kind }));
     return choiceScreen(ctx, { title, prompt: `<span class="g-word" style="font-family:${fontOf(st).css}">${txt(st, G.NAMES[it.kind])}</span>` + geoSpeak(q), options: opts, emo: true, onSay: () => say(q), record: geoRec(ctx, it) });
   }
   if (a === "lineas") {

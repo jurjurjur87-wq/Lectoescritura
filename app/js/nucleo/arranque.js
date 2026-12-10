@@ -16,7 +16,7 @@ if(DESKTOP && DESKTOP.onCloseRequest){
 // Pedir al navegador que no borre los datos aunque falte espacio
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persisted().then(p=>{ if(!p) navigator.storage.persist(); }); }catch(e){}
 // Pantalla de bienvenida al abrir la app (se quita sola en cuanto todo está listo, o al tocarla)
-const SPLASH=(()=>{ const d=document.createElement("div"); d.className="splash"+(sensible()?" calm":""); const t0=Date.now();
+const SPLASH=(()=>{ const d=document.createElement("div"); d.className="splash"+(sensible()?" calm":""); d.setAttribute("aria-hidden","true"); const t0=Date.now();
   d.innerHTML=`<div class="sp-in"><img class="sp-icon" src="icon.svg" alt=""><div class="sp-name">Lectoescritura</div><div class="sp-sub">Leer · Escuchar · Escribir · Matemáticas · Geometría</div>
     ${sensible()?"":`<div class="sp-masc">${["escucha","lectura","escritura","mates","geo"].map(a=>`<img src="img/mascotas/${a}-normal.svg" alt="">`).join("")}</div>`}</div>`;
   document.body.appendChild(d);

@@ -20,7 +20,7 @@ function openReport(s){
   const nivel=(area,n)=>`<li><i style="background:${AREA_COLOR[area]}"></i><span>${AREA_TITLE[area]}</span><b>${n}. ${esc(LEVELS[area][n]||"")}</b></li>`;
   const ayudas=[hp.calma&&"Modo sensible",hp.grande&&"Botones grandes",hp.lenta&&"Voz lenta",!hp.picto&&"Sin dibujos","Trazado "+TOLERANCE[hp.tol].label.toLowerCase()].filter(Boolean).join(" · ");
   const chips=(arr,cls)=>arr.length?`<div class="r-chips">${arr.map(x=>`<span class="r-chip ${cls}">${x}</span>`).join("")}</div>`:"";
-  const el=document.createElement("div"); el.id="report";
+  const el=document.createElement("div"); el.id="report"; el.setAttribute("role","main"); permitirZoom(true);
   el.innerHTML=`<div class="report-bar no-print"><button class="btn" data-close>${ICON.back} Volver</button><span style="flex:1"></span><button class="btn primary" data-print>${ICON.print} Imprimir o guardar PDF</button></div>
   <article class="report r2">
     ${printHead("Informe de progreso",`Lectoescritura y matemáticas · ${hoyLargo()}`,`<span class="r-av">${avIcon(s.avatar)}</span><span><b>${esc(s.name)}</b><small>${esc(clase)}</small><small>${periodo}</small></span>`)}
@@ -98,7 +98,7 @@ function sheetLine(text,font,blank){
 }
 function openSheet(s,o){
   const items=sheetItems(s,o); const t=me();
-  const el=document.createElement("div"); el.id="report";
+  const el=document.createElement("div"); el.id="report"; el.setAttribute("role","main"); permitirZoom(true);
   el.innerHTML=`<div class="report-bar no-print"><button class="btn" data-close>${ICON.back} Volver</button><button class="btn" data-again>${ICON.again} Otra ficha</button><span style="flex:1"></span><button class="btn primary" data-print>${ICON.print} Imprimir o guardar PDF</button></div>
   <article class="report sheet r2">
     ${printHead("Ficha de repaso",`Escribir · ${{palabras:"palabras",silabas:"sílabas",letras:"letras",flojas:"lo que más le cuesta"}[o.kind]} · ${hoyLargo()}`,`<span class="r-av">${avIcon(s.avatar)}</span><span><small>Nombre</small><b>${esc(s.name)}</b></span>`,"escritura")}
@@ -187,7 +187,7 @@ function openMathSheet(o){
   const sols=o.sol?`<article class="report msheet msol r2">${printHead("Soluciones",`${esc(typeName)} · ${esc(LEVELS.mates[o.lvl])}`,`<span><small>Para el docente</small></span>`,"mates")}
       ${sets.map(({st,ps})=>`${st&&sets.length>1?`<h3>${esc(st.name)}</h3>`:""}<table class="mp-st"><thead><tr><th>Nº</th><th>Operación</th><th>Solución</th></tr></thead><tbody>${ps.map(mathSheetSolution).join("")}</tbody></table>`).join("")}
       ${printFoot(t)}</article>`:"";
-  const el=document.createElement("div"); el.id="report";
+  const el=document.createElement("div"); el.id="report"; el.setAttribute("role","main"); permitirZoom(true);
   el.innerHTML=`<div class="report-bar no-print"><button class="btn" data-close>${ICON.back} Volver</button><button class="btn" data-again>${ICON.again} Otra ficha</button><span style="flex:1"></span><button class="btn primary" data-print>${ICON.print} Imprimir o guardar PDF</button></div>
     ${sets.map(({st,ps})=>page(st,ps)).join("")}${sols}`;
   document.body.appendChild(el); document.body.classList.add("reporting");

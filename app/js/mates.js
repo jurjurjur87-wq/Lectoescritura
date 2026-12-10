@@ -501,12 +501,12 @@ function actMath(it, ctx) {
         <div class="m-prob"><button class="speak" data-say aria-label="Escuchar">${ICON.speaker}</button>
           <div class="m-txt"><p>${text}</p><p class="m-q">${esc(p.q)}</p></div><span class="m-pic emoji">${p.e}</span></div>
         ${L1 ? "" : `<div class="m-row2">
-          <section class="m-box m-datos"><h4>Datos <span>🔍</span></h4><div class="m-chips" data-datos><span class="m-ph">Toca los números del problema</span></div></section>
-          <section class="m-box m-op"><h4>Operación <span class="m-opico">+ − × :</span></h4>${opSlots}<div class="m-expr" data-expr></div></section></div>`}
-        <section class="m-box m-sol"><h4>Solución <span>✅</span></h4><div class="m-fields">${fields}${okBar()}</div><div class="m-keys ${L1 ? "m-tiles" : ""}">${keys}</div></section>
+          <section class="m-box m-datos"><h4 aria-level="2">Datos <span>🔍</span></h4><div class="m-chips" data-datos><span class="m-ph">Toca los números del problema</span></div></section>
+          <section class="m-box m-op"><h4 aria-level="2">Operación <span class="m-opico">+ − × :</span></h4>${opSlots}<div class="m-expr" data-expr></div></section></div>`}
+        <section class="m-box m-sol"><h4 aria-level="2">Solución <span>✅</span></h4><div class="m-fields">${fields}${okBar()}</div><div class="m-keys ${L1 ? "m-tiles" : ""}">${keys}</div></section>
       </div>
       <div class="m-right">
-        <section class="m-box m-res"><h4>${L1 ? "Cuenta con el dedo" : "Resuelvo"} <span>✏️</span><button class="btn small m-clear" data-mclear>${ICON.eraser} Borrar</button></h4>
+        <section class="m-box m-res"><h4 aria-level="2">${L1 ? "Cuenta con el dedo" : "Resuelvo"} <span>✏️</span><button class="btn small m-clear" data-mclear>${ICON.eraser} Borrar</button></h4>
           ${L1 ? `<div class="m-count" data-count></div>` : `<div class="m-grid"><canvas data-mink></canvas></div>`}</section>
       </div>
     </div>
@@ -655,11 +655,11 @@ function explain(p, ctx, ok, firstTry) {
     <div class="xp-head"><div class="xp-ht">${ok ? `<span class="xp-ok">${ICON.check} ¡Bien resuelto!</span>` : `<span class="xp-help">Vamos a verlo juntos</span>`}<span class="xp-prob">${MATES.render(p)} <b>${esc(p.q)}</b></span></div>
       <div class="xp-btns"><button class="btn" data-replay>${ICON.again} Repetir</button><button class="btn primary big-btn" data-next>${ICON.next} Siguiente</button></div></div>
     <div class="xp-steps${exprs.length > 1 ? " two" : ""}">
-      <section class="xp s1"><h4>1 · Datos</h4><div class="m-chips">${Object.keys(p.v).map(k => `<span class="m-chip">${fmt(p.v[k])} ${esc(MATES.unitFor(p, p.v[k], p.u[k]))}</span>`).join("")}</div></section>
-      <section class="xp s2"><h4>2 · Lo dibujamos <span class="xunit">${d.k === "groups" && d.c && d.unk !== "groups" ? `${d.c.e} ${esc(d.c.p)} · ` : ""}${p.e} ${esc(d.k === "groups" && d.unk === "groups" ? (p.o && p.o.p || "") : p.au)}</span></h4><div class="xp-dg" data-dg>${diagram(p, small)}</div></section>
-      <section class="xp s3"><h4>3 · Operación</h4><div class="xp-ops">${exprs.map((s, i) => `<div class="xp-expr" data-ex="${i}">${fmt(s[0])} ${s[1]} ${fmt(s[2])} = <span class="xp-r">?</span></div>`).join("")}</div></section>
-      <section class="xp s4"><h4>4 · Resuelvo</h4><div class="xp-cols">${exprs.map((s, i) => `<div class="xp-col" data-col="${i}">${blocksFit(lvl, s) ? `<div class="xp-dg xp-blk" data-blk data-pace="slow">${blocks(s[0], s[1], s[2])}</div>` : ""}${column(s[0], s[1], s[2])}</div>`).join("")}</div></section>
-      <section class="xp s5"><h4>5 · Solución</h4><div class="xp-sol">${esc(solTxt)}</div></section>
+      <section class="xp s1"><h4 aria-level="2">1 · Datos</h4><div class="m-chips">${Object.keys(p.v).map(k => `<span class="m-chip">${fmt(p.v[k])} ${esc(MATES.unitFor(p, p.v[k], p.u[k]))}</span>`).join("")}</div></section>
+      <section class="xp s2"><h4 aria-level="2">2 · Lo dibujamos <span class="xunit">${d.k === "groups" && d.c && d.unk !== "groups" ? `${d.c.e} ${esc(d.c.p)} · ` : ""}${p.e} ${esc(d.k === "groups" && d.unk === "groups" ? (p.o && p.o.p || "") : p.au)}</span></h4><div class="xp-dg" data-dg>${diagram(p, small)}</div></section>
+      <section class="xp s3"><h4 aria-level="2">3 · Operación</h4><div class="xp-ops">${exprs.map((s, i) => `<div class="xp-expr" data-ex="${i}">${fmt(s[0])} ${s[1]} ${fmt(s[2])} = <span class="xp-r">?</span></div>`).join("")}</div></section>
+      <section class="xp s4"><h4 aria-level="2">4 · Resuelvo</h4><div class="xp-cols">${exprs.map((s, i) => `<div class="xp-col" data-col="${i}">${blocksFit(lvl, s) ? `<div class="xp-dg xp-blk" data-blk data-pace="slow">${blocks(s[0], s[1], s[2])}</div>` : ""}${column(s[0], s[1], s[2])}</div>`).join("")}</div></section>
+      <section class="xp s5"><h4 aria-level="2">5 · Solución</h4><div class="xp-sol">${esc(solTxt)}</div></section>
     </div>
   </div>`);
   bindBack(backToArea);

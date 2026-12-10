@@ -12,6 +12,32 @@ const app=document.getElementById("app");
 let NAV_DIR="fwd", H_SEQ=null, H_KEY=null;
 function navBack(fn){ return (...a)=>{ NAV_DIR="back"; return fn(...a); }; }
 function calmMotion(){ return document.body.classList.contains("sensible") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+/* Accesibilidad: lo que se revisa cada vez que se pinta una pantalla
+   - botones sin texto (solo dibujo): «Opción N» si no traen nombre propio
+   - títulos vacíos y cabeceras de tabla vacías: texto solo para lectores de pantalla
+   - filas y tarjetas que se tocan (no son botones): se pueden usar con el teclado */
+function a11yFix(root){
+  root.querySelectorAll("button:not([aria-label]):not([aria-labelledby])").forEach(b=>{
+    const c=b.cloneNode(true); c.querySelectorAll('[aria-hidden="true"]').forEach(x=>x.remove());
+    if(c.textContent.trim()||c.querySelector('img[alt]:not([alt=""]),[aria-label]')) return;
+    const sib=[...b.parentElement.children].filter(x=>x.tagName==="BUTTON"); b.setAttribute("aria-label","Opción "+(sib.indexOf(b)+1)); });
+  root.querySelectorAll("h1,h2,h3").forEach(x=>{ if(!x.textContent.trim()&&!x.getAttribute("aria-label")) x.setAttribute("aria-label","Lectoescritura"); });
+  root.querySelectorAll("th").forEach(x=>{ if(!x.textContent.trim()) x.innerHTML=`<span class="sr-only">${x.cellIndex===0?"Foto":"Acciones"}</span>`; });
+  root.querySelectorAll("tr.click,tr[data-s]").forEach(x=>{ if(x.querySelector("button,a,input,select")) return; x.tabIndex=0; x.setAttribute("role","button"); });
+  // en el panel docente y en las ventanas, los títulos de cada bloque cuentan como segundo nivel
+  root.querySelectorAll(".teacher h3:not([aria-level]),.modal h3:not([aria-level])").forEach(x=>x.setAttribute("aria-level","2"));
+  root.querySelectorAll(".teacher h4:not([aria-level]),.modal h4:not([aria-level])").forEach(x=>x.setAttribute("aria-level","3"));
+  root.querySelectorAll(".modal-bg:not([aria-label])").forEach(x=>{ const t=x.querySelector("h2,h3"); x.setAttribute("aria-label",t?t.textContent.trim():"Ventana"); });
+}
+// también lo que se añade después de pintar (pestañas del panel, ventanas, ejercicios que se completan)
+let A11Y_PEND=false;
+new MutationObserver(()=>{ if(A11Y_PEND) return; A11Y_PEND=true; requestAnimationFrame(()=>{ A11Y_PEND=false; a11yFix(document.body); }); })
+  .observe(document.body,{childList:true,subtree:true});
+document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches('[role="button"]:not(button)')){ e.preventDefault(); e.target.click(); } });
+// El zoom con dos dedos se permite en el panel docente y en los impresos; en las pantallas del alumnado se bloquea
+// para que los niños no amplíen sin querer en mitad de un ejercicio.
+const VIEWPORT_ALUMNO="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no";
+function permitirZoom(si){ const m=document.querySelector('meta[name="viewport"]'); if(m) m.content=si?"width=device-width, initial-scale=1":VIEWPORT_ALUMNO; }
 function h(html,key){
   document.querySelectorAll(".hint-owl").forEach(x=>x.remove());
   const seq=S.screenSeq; let kind=seq===H_SEQ?"step":NAV_DIR; NAV_DIR="fwd"; H_SEQ=seq;
@@ -20,7 +46,7 @@ function h(html,key){
   let ghost=null;
   if(!calmMotion() && oldMain && !sameKey){ const r=oldMain.getBoundingClientRect(); ghost=oldMain.cloneNode(true); ghost.__top=oldMain.scrollTop;
     Object.assign(ghost.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",margin:"0",pointerEvents:"none",zIndex:"30",overflow:"hidden",boxSizing:"border-box"}); }
-  app.innerHTML=html;
+  app.innerHTML=html; a11yFix(app); permitirZoom(!!app.querySelector(".teacher"));
   if(!ghost) return;
   const nm=app.querySelector(".main");
   // el mismo ejercicio que se vuelve a pintar (p. ej. tras tocar algo): sin transición
@@ -70,7 +96,7 @@ function fluentize(root){
     if(!parts.some(g=>EMO_RE.test(g)&&emoFile(g))) return;
     const frag=document.createDocumentFragment(); let buf="";
     parts.forEach(g=>{ const f=EMO_RE.test(g)&&emoFile(g);
-      if(f){ if(buf){ frag.appendChild(document.createTextNode(buf)); buf=""; } const im=document.createElement("img"); im.className="fe"; im.src="img/emoji/"+f; im.alt=""; im.draggable=false; frag.appendChild(im); }
+      if(f){ if(buf){ frag.appendChild(document.createTextNode(buf)); buf=""; } const im=document.createElement("img"); im.className="fe"; im.src="img/emoji/"+f; im.alt=g; im.draggable=false; frag.appendChild(im); }
       else buf+=g; });
     if(buf) frag.appendChild(document.createTextNode(buf));
     n.parentNode.replaceChild(frag,n);
@@ -93,11 +119,11 @@ function mascotHint(text){
 }
 function toast(msg){
   document.querySelectorAll(".toast").forEach(x=>x.remove());     // un aviso cada vez, sin amontonarse
-  const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t);
+  const t=document.createElement("div"); t.className="toast"; t.setAttribute("role","status"); t.textContent=msg; document.body.appendChild(t);
   setTimeout(()=>{ t.classList.add("out"); setTimeout(()=>t.remove(),calmMotion()?0:220); },2700);
 }
 function modal(html,onMount,cls=""){
-  const bg=document.createElement("div"); bg.className="modal-bg";
+  const bg=document.createElement("div"); bg.className="modal-bg"; bg.setAttribute("role","dialog"); bg.setAttribute("aria-modal","true");
   bg.innerHTML=`<div class="modal ${cls}">${html}</div>`;
   document.body.appendChild(bg);
   const close=()=>{ if(bg.classList.contains("closing")) return; bg.classList.add("closing"); setTimeout(()=>bg.remove(),calmMotion()?0:170); };
@@ -163,7 +189,7 @@ function pic(word,emoji,cls="emoji"){
   if(hasImg(word)) return `<img class="${cls.replace(/\bemoji\b/,"picto")}" src="${PICTO.urls[word]}" alt="${esc(word)}" draggable="false">`;
   return `<span class="${cls}" role="img" aria-label="${esc(word)}">${emoji||""}</span>`;
 }
-function dots(i,n){ return `<div class="progress-dots" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${i}">${Array.from({length:n},(_,k)=>`<span class="${k<i?"on":k===i?"cur":""}"></span>`).join("")}</div>`; }
+function dots(i,n){ return `<div class="progress-dots" role="progressbar" aria-label="Progreso de la ronda" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${i}">${Array.from({length:n},(_,k)=>`<span class="${k<i?"on":k===i?"cur":""}"></span>`).join("")}</div>`; }
 
 function toggleFullscreen(){
   try{

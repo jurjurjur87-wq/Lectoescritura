@@ -15,7 +15,7 @@ function homeHero(){
     <div class="home-head">
       <div class="home-logo">${LOGO_SVG}</div>
       <div class="home-greet"><div class="greet">${greeting()}</div><div class="date">${date}</div></div>
-      <button class="lotd" data-lotd aria-label="Letra del día">
+      <button class="lotd" data-lotd>
         <span class="lotd-t">Letra del día</span>
         <span class="lotd-body"><span class="lotd-l">${l.toLocaleUpperCase("es")}${l}</span>${w?pic(w.w,w.e,"emoji lotd-pic"):""}</span>
         <span class="lotd-w">${w?esc(w.w):""}</span>

@@ -182,7 +182,7 @@ function choiceScreen(ctx,{title,prompt,options,correct,fontCss,emo,onSay,sayKey
   <div class="main act-main">
     ${dots(ctx.idx,ctx.n)}
     <div class="prompt">${prompt}</div>
-    <div class="options ${four?"four":""} ${wide?"wide":""} ${two?"two-opt":""}">${options.map((o,i)=>`<button class="opt ${emo?"emo":""}" data-i="${i}" style="${fontCss?`font-family:${fontCss}`:""}">${o.html}</button>`).join("")}</div>
+    <div class="options ${four?"four":""} ${wide?"wide":""} ${two?"two-opt":""}">${options.map((o,i)=>`<button class="opt ${emo?"emo":""}" data-i="${i}"${o.label?` aria-label="${esc(o.label)}"`:""} style="${fontCss?`font-family:${fontCss}`:""}">${o.html}</button>`).join("")}</div>
     ${okBar()}
   </div>`);
   if(ctx.area==="geo"){ const m=app.querySelector(".act-main"); m.classList.add("n-act"); if(/<svg|g-word|g-row/.test(prompt)) m.classList.add("n-split"); }

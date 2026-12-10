@@ -99,7 +99,7 @@ const NUEVAS = {};
       if (it.mode === "toca") {
         const others = rshuf([50, 100, 200, 500, 1000, 20].filter(v => v !== it.v)).slice(0, 2);
         return choose(it, ctx, title, { q: `Toca ${it.v >= 500 ? "el billete" : "la moneda"} de ${eur(it.v)}`, sayQ: `Toca ${it.v >= 500 ? "el billete" : "la moneda"} de ${eurSay(it.v)}`,
-          opts: rshuf([it.v, ...others]), ok: it.v, emo: true, label: v => `<span class="n-money">${moneySVG(v)}</span>` });
+          opts: rshuf([it.v, ...others]), ok: it.v, emo: true, label: v => `<span class="n-money">${moneySVG(v)}</span><span class="sr-only">${eurSay(v)}</span>` });
       }
       if (it.mode === "vuelta" || it.mode === "lista") {
         const tot = it.mode === "lista" ? it.tot : it.p.c, ok = it.pay - tot;
@@ -120,7 +120,7 @@ const NUEVAS = {};
       const body = `<div class="n-store">
         <div class="n-counter" data-counter><span class="n-ph">${give ? "Pon aquí la vuelta" : "Pon aquí el dinero"}</span></div>
         <div class="n-sum" data-sum ${showSum ? "" : "hidden"}></div>
-        <div class="n-purse">${purse.map(v => `<button class="n-pb" data-v="${v}" aria-label="${eurSay(v)}">${moneySVG(v)}</button>`).join("")}</div></div>`;
+        <div class="n-purse">${purse.map(v => `<button class="n-pb" data-v="${v}" ><span aria-hidden="true">${moneySVG(v)}</span><span class="sr-only">${eurSay(v)}</span></button>`).join("")}</div></div>`;
       ownScreen(it, ctx, title, { q, sayQ, body, fig,
         check: tries => { const s = given.reduce((a, b) => a + b, 0);
           if (s === target) return true;
@@ -130,7 +130,7 @@ const NUEVAS = {};
         onReady: (root, touch) => {
           const counter = root.querySelector("[data-counter]"), sum = root.querySelector("[data-sum]");
           const draw = () => { const s = given.reduce((a, b) => a + b, 0);
-            counter.innerHTML = given.length ? given.map((v, i) => `<button class="n-cb" data-i="${i}" aria-label="Quitar ${eurSay(v)}">${moneySVG(v)}</button>`).join("") : `<span class="n-ph">${give ? "Pon aquí la vuelta" : "Pon aquí el dinero"}</span>`;
+            counter.innerHTML = given.length ? given.map((v, i) => `<button class="n-cb" data-i="${i}" ><span aria-hidden="true">${moneySVG(v)}</span><span class="sr-only">Quitar ${eurSay(v)}</span></button>`).join("") : `<span class="n-ph">${give ? "Pon aquí la vuelta" : "Pon aquí el dinero"}</span>`;
             sum.textContent = `Llevas ${price(s)}`;
             counter.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { given.splice(+b.dataset.i, 1); draw(); }); };
           root.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { if (given.length >= 24) return; given.push(+b.dataset.v); touch(); draw(); say(eurSay(+b.dataset.v)); });

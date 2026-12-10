@@ -33,6 +33,16 @@ En todos los juegos, tocar una opción solo la marca (si es un dibujo, además l
 3. **Palabras**: elige la palabra del dibujo; forma la palabra con sílabas; completa la letra que falta; une palabra y dibujo; la tarjeta equivocada.
 4. **Frases**: lee y toca el dibujo; ordena la frase; **las tijeras** (separa las palabras de una frase); ¿verdad o mentira? (más de 440 frases).
 
+**Novedades (diciembre de 2026, tras la v84)**
+- **Comprobación automática antes de publicar:** cada vez que se sube un cambio a `main`, GitHub abre las 170 actividades en tablet, pizarra, móvil en vertical, móvil en horizontal y móvil pequeño. Si algo da error, se sale de la pantalla o no cabe, no se publica. Se puede lanzar a mano con `python3 tests/comprobar.py`, o en GitHub subiendo a la rama `comprobar` (no publica nada).
+- **Versión automática:** el número de versión lo pone GitHub al publicar (`tools/version.py`). Se ve en Panel docente → Ajustes.
+- **Arranque más ligero:** al instalar solo se guarda lo imprescindible. Los dibujos se guardan después, en segundo plano, y se conservan entre versiones.
+- **Mascotas con vida:** parpadean y dan un saltito por turnos y celebran al acabar la ronda. Durante los ejercicios, en el aspecto Sensible y con «movimiento reducido» están quietas.
+- **Informe y fichas imprimibles** con el acabado de la app: cabecera con el logo, tarjetas por área, barras de color y la mascota del área. La ficha de problemas ya no falla con «Variados».
+- **Accesibilidad** revisada con axe-core en todas las pantallas: contraste, nombres de botones y dibujos para lectores de pantalla, zonas de la página y uso con teclado en el panel docente. En el panel y en los impresos se puede ampliar con dos dedos; en las pantallas del alumnado no, para que no se amplíe sin querer.
+- **Código ordenado:** núcleo dividido en `js/nucleo/`, contenidos aparte en `datos/` y hoja de estilos ordenada por componentes.
+- **Móvil:** la tabla de audios y las tablas de la ficha del alumno se ven como tarjetas; «Lee y responde» cabe en móviles pequeños en horizontal.
+
 **Novedades de la versión 83**
 - **Mascotas de las áreas:** búho (Leer), liebre (Escuchar), ardilla (Escribir), pulpo (Matemáticas) y tortuga (Geometría). Salen en el menú de áreas, en la cabecera de cada catálogo, al dar una pista, al acabar la ronda y en la portada. Dibujos propios de la app (`app/img/mascotas/`, generados con `docs/mascotas.py`).
 - **Leer · Letras:** mayúscula y minúscula, la letra distinta, letras que se confunden (b, d, p, q…).
